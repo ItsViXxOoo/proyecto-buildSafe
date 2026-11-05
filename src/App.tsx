@@ -14,11 +14,13 @@ import { UsoStep } from './builder-rapido/UsoStep'
 import { ResolucionStep } from './builder-rapido/ResolucionStep'
 import { DetallesStep } from './builder-rapido/DetallesStep'
 import { FinalizarStep } from './builder-rapido/FinalizarStep'
+import { BuilderAvanzadoPage } from './builder-avanzado/BuilderAvanzadoPage'
 import './App.css'
 import './components/chrome.css'
 import './pages/pages.css'
 import './pages/detalle-componente.css'
 import './builder-rapido/builder-rapido.css'
+import './builder-avanzado/builder-avanzado.css'
 
 function Layout() {
   const { loading } = useAuth()
@@ -50,6 +52,7 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/registro" element={<RegisterPage />} />
           <Route path="/builder" element={<BuilderInfoPage />} />
+          <Route path="/builder-avanzado" element={<BuilderAvanzadoPage />} />
           <Route path="/builder-rapido" element={<BuilderRapidoWizard />}>
             <Route path="presupuesto" element={<PresupuestoStep />} />
             <Route path="uso" element={<UsoStep />} />
