@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync } from 'fs'
+import { formatosQueEntran, normalizarFormato } from './formato-placas.mjs'
 
 const rows = JSON.parse(readFileSync('data/supabase_insert.json', 'utf-8'))
 const typeIds = {
@@ -17,11 +18,20 @@ const USD_CLP_RATE = 950
 const escapeSql = (s) => (s ? String(s).replace(/'/g, "''") : null)
 const jsonEscape = (obj) => (obj ? JSON.stringify(obj).replace(/'/g, "''") : null)
 
+// SoloTodo devuelve 0 en las medidas que no informa. Las columnas tienen
+// CHECK (> 0): un 0 debe guardarse como NULL y no como dato real.
+const numPos = (v) => {
+  const n = Number(v)
+  return Number.isFinite(n) && n > 0 ? n : undefined
+}
+
+// Un gabinete acepta su formato mayor y todos los menores; ver formato-placas.mjs.
+
 // Campos compactos a conservar en specs por tipo (el resto es ruido de la API)
 const SPEC_KEEP = {
   cpu: ['frequency', 'max_turbo_frequency', 'core_count_value', 'thread_count_value', 'tdp', 'architecture', 'graphics_name', 'turbo', 'cores', 'threads', 'socket_unicode', 'part_number'],
   gpu: ['gpu_name', 'memory_quantity_unicode', 'memory_quantity_value', 'memory_type_name', 'gpu_tdp', 'length', 'bus_unicode', 'tdp', 'gpu', 'vram', 'vram_gb', 'memory_type'],
-  motherboard: ['chipset_name', 'chipset_unicode', 'memory_slots_unicode', 'form_factor', 'ram_type', 'socket', 'wifi'],
+  motherboard: ['chipset_name', 'chipset_unicode', 'memory_slots_unicode', 'memory_slots_quantity', 'format_unicode', 'memory_slots_mtype_itype_type_name', 'form_factor', 'ram_type', 'socket', 'wifi'],
   ram: ['capacity_total_capacity_value', 'bus_frequency_value', 'latency_cl_value', 'part_number'],
   storage: ['capacity_value', 'type_name', 'bus_unicode'],
   psu: ['power_value', 'certification_unicode', 'is_modular'],
@@ -44,44 +54,6 @@ function compactSpecs(specs, type) {
 
 // Deriva columnas planas (compatibilidad + filtros) desde specs de la API,
 // con fallback a valores ya presentes y al parseo del nombre
-function deriveFlat(r) {
-  const s = r.specs || {}
-  const f = {}
-  const num = (v) => {
-    const n = Number(v)
-    return Number.isFinite(n) ? n : undefined
-  }
-  if (r.typeSlug === 'cpu') {
-    f.socket = r.socket || s.socket_unicode
-    f.tdp_w = r.tdp_w ?? num(s.tdp)
-  } else if (r.typeSlug === 'gpu') {
-    f.gpu_len_mm = r.gpu_len_mm ?? num(s.length)
-    f.tdp_w = r.tdp_w ?? num(s.gpu_tdp)
-  } else if (r.typeSlug === 'motherboard') {
-    f.socket = r.socket || s.chipset_northbridge_family_socket_socket_unicode || s.chipset_northbridge_family_socket_unicode
-    f.chipset = r.chipset || s.chipset_name
-    f.form_factor = r.form_factor || s.format_unicode
-    f.ram_type = r.ram_type || s.memory_slots_mtype_itype_type_name
-  } else if (r.typeSlug === 'ram') {
-    f.ram_type = r.ram_type || s.bus_bus_bus_type_name
-    f.capacity_gb = r.capacity_gb
-    f.speed_mts = r.speed_mts
-  } else if (r.typeSlug === 'storage') {
-    f.capacity_gb = r.capacity_gb
-    f.interface = r.interface || s.type_name
-  } else if (r.typeSlug === 'psu') {
-    f.psu_watts = r.psu_watts
-  } else if (r.typeSlug === 'case') {
-    f.max_gpu_len_mm = num(s.max_video_card_length)
-    f.max_cooler_height_mm = num(s.max_cpu_cooler_height)
-    const ff = s.largest_motherboard_format_format_name
-    if (ff) f.supported_form_factors = [ff]
-  } else if (r.typeSlug === 'cooler') {
-    f.cooler_height_mm = num(s.height)
-  }
-  return f
-}
-
 const getTypeSlug = (name) => {
   const n = name.toLowerCase()
   if (n.includes('ryzen') || n.includes('core') || n.includes('celeron') || n.includes('athlon')) return 'cpu'
@@ -101,8 +73,8 @@ const values = rows.map((r) => {
   const typeId = typeIds[slug];
   const s = r.specs || {};
   const num = (v) => {
-    const n = Number(v);
-    return Number.isFinite(n) ? Math.round(n) : undefined;
+    const n = numPos(v);
+    return n === undefined ? undefined : Math.round(n);
   };
   const pick = (...vals) => {
     for (const v of vals) {
@@ -117,6 +89,7 @@ const values = rows.map((r) => {
   let socket = g('socket', 'socket'), formFactor = g('form_factor', 'formFactor'), ramType = g('ram_type', 'ramType'), chipset = g('chipset', 'chipset');
   let capacityGb = g('capacity_gb', 'capacityGb'), speedMts = g('speed_mts', 'speedMts');
   let gpuLenMm = g('gpu_len_mm', 'gpuLenMm'), psuWatts = g('psu_watts', 'psuWatts'), tdpW = g('tdp_w', 'tdpW'), interfaceCol = r.interface;
+  let memorySlots = g('memory_slots', 'memorySlots');
   let maxGpuLenMm, maxCoolerH, coolerH, supFF;
   if (slug === 'cpu') {
     socket = r.socket || s.socket_unicode;
@@ -127,8 +100,10 @@ const values = rows.map((r) => {
   } else if (slug === 'motherboard') {
     socket = r.socket || s.chipset_northbridge_family_socket_socket_unicode || s.chipset_northbridge_family_socket_unicode;
     chipset = r.chipset || s.chipset_name;
-    formFactor = r.form_factor || s.format_unicode;
+    formFactor = normalizarFormato(r.form_factor || s.format_unicode);
     ramType = r.ram_type || s.memory_slots_mtype_itype_type_unicode || s.memory_slots_mtype_unicode;
+    // Ranuras de memoria: el origen las expone como `memory_slots_quantity`.
+    memorySlots = r.memory_slots ?? num(s.memory_slots_quantity);
   } else if (slug === 'ram') {
     ramType = r.ram_type || s.bus_bus_bus_type_name;
     speedMts = r.speed_mts ?? num(s.bus_frequency_value);
@@ -138,8 +113,8 @@ const values = rows.map((r) => {
   } else if (slug === 'case') {
     maxGpuLenMm = num(s.max_video_card_length);
     maxCoolerH = num(s.max_cpu_cooler_height);
-    const ff = s.largest_motherboard_format_format_name;
-    if (ff) supFF = [ff];
+    // El gabinete acepta su formato mayor y los menores.
+    supFF = r.supported_form_factors || formatosQueEntran(s.largest_motherboard_format_format_name);
   } else if (slug === 'cooler') {
     coolerH = num(s.height);
   }
@@ -150,20 +125,47 @@ const values = rows.map((r) => {
   const currentPriceUSD = r.priceCLP ? Math.round(r.priceCLP / USD_CLP_RATE) : 'NULL';
   const supFFArr = supFF ? `ARRAY[${supFF.map((x) => `'${String(x).replace(/'/g, "''")}'`).join(',')}]` : 'NULL';
 
-  return `('${escapeSql(r.name)}', '${escapeSql(r.brand)}', '${typeId}', 'USD', ${specs}, ${socket ? `'${escapeSql(socket)}'` : 'NULL'}, ${formFactor ? `'${escapeSql(formFactor)}'` : 'NULL'}, ${ramType ? `'${escapeSql(ramType)}'` : 'NULL'}, ${chipset ? `'${escapeSql(chipset)}'` : 'NULL'}, ${capacityGb ?? 'NULL'}, ${speedMts ?? 'NULL'}, ${gpuLenMm ?? 'NULL'}, ${supFFArr}, ${maxGpuLenMm ?? 'NULL'}, ${maxCoolerH ?? 'NULL'}, ${coolerH ?? 'NULL'}, ${psuWatts ?? 'NULL'}, ${tdpW ?? 'NULL'}, ${interfaceCol ? `'${escapeSql(interfaceCol)}'` : 'NULL'}, ${imageUrl ? `'${imageUrl}'` : 'NULL'}, ${currentPriceUSD}, true)`
+  return `('${escapeSql(r.name)}', '${escapeSql(r.brand)}', '${typeId}', 'USD', ${specs}, ${socket ? `'${escapeSql(socket)}'` : 'NULL'}, ${formFactor ? `'${escapeSql(formFactor)}'` : 'NULL'}, ${ramType ? `'${escapeSql(ramType)}'` : 'NULL'}, ${chipset ? `'${escapeSql(chipset)}'` : 'NULL'}, ${capacityGb ?? 'NULL'}, ${speedMts ?? 'NULL'}, ${gpuLenMm ?? 'NULL'}, ${supFFArr}, ${maxGpuLenMm ?? 'NULL'}, ${maxCoolerH ?? 'NULL'}, ${coolerH ?? 'NULL'}, ${psuWatts ?? 'NULL'}, ${tdpW ?? 'NULL'}, ${interfaceCol ? `'${escapeSql(interfaceCol)}'` : 'NULL'}, ${imageUrl ? `'${imageUrl}'` : 'NULL'}, ${currentPriceUSD}, ${memorySlots ?? 'NULL'}, true)`
 })
 
-const header = 'INSERT INTO components (name, brand, type_id, price_currency, specs, socket, form_factor, ram_type, chipset, capacity_gb, speed_mts, gpu_len_mm, supported_form_factors, max_gpu_len_mm, max_cooler_height_mm, cooler_height_mm, psu_watts, tdp_w, interface, image_url, current_price, is_active) VALUES'
+const header = 'INSERT INTO components (name, brand, type_id, price_currency, specs, socket, form_factor, ram_type, chipset, capacity_gb, speed_mts, gpu_len_mm, supported_form_factors, max_gpu_len_mm, max_cooler_height_mm, cooler_height_mm, psu_watts, tdp_w, interface, image_url, current_price, memory_slots, is_active) VALUES'
+
+// COALESCE: si el origen no informa un dato, se conserva el que ya está en la
+// base. Así una nueva pasada del scrapeo no borra correcciones manuales.
+const onConflict =
+  'ON CONFLICT (name, brand) DO UPDATE SET ' +
+  [
+    'image_url = COALESCE(EXCLUDED.image_url, components.image_url)',
+    'current_price = EXCLUDED.current_price',
+    'specs = EXCLUDED.specs',
+    'socket = COALESCE(EXCLUDED.socket, components.socket)',
+    'form_factor = COALESCE(EXCLUDED.form_factor, components.form_factor)',
+    'ram_type = COALESCE(EXCLUDED.ram_type, components.ram_type)',
+    'chipset = COALESCE(EXCLUDED.chipset, components.chipset)',
+    'capacity_gb = COALESCE(EXCLUDED.capacity_gb, components.capacity_gb)',
+    'speed_mts = COALESCE(EXCLUDED.speed_mts, components.speed_mts)',
+    'gpu_len_mm = COALESCE(EXCLUDED.gpu_len_mm, components.gpu_len_mm)',
+    'supported_form_factors = COALESCE(EXCLUDED.supported_form_factors, components.supported_form_factors)',
+    'max_gpu_len_mm = COALESCE(EXCLUDED.max_gpu_len_mm, components.max_gpu_len_mm)',
+    'max_cooler_height_mm = COALESCE(EXCLUDED.max_cooler_height_mm, components.max_cooler_height_mm)',
+    'cooler_height_mm = COALESCE(EXCLUDED.cooler_height_mm, components.cooler_height_mm)',
+    'psu_watts = COALESCE(EXCLUDED.psu_watts, components.psu_watts)',
+    'tdp_w = COALESCE(EXCLUDED.tdp_w, components.tdp_w)',
+    'interface = COALESCE(EXCLUDED.interface, components.interface)',
+    'memory_slots = COALESCE(EXCLUDED.memory_slots, components.memory_slots)',
+    'is_active = true',
+  ].join(', ') +
+  ';'
 const batchSize = 50
 const fs = await import('fs')
 
 for (let i = 0; i < values.length; i += batchSize) {
   const batch = values.slice(i, i + batchSize)
   const batchNum = Math.floor(i / batchSize) + 1
-  const batchSql = header + '\n' + batch.join(',\n') + '\nON CONFLICT (name, brand) DO UPDATE SET image_url = EXCLUDED.image_url, current_price = EXCLUDED.current_price, specs = EXCLUDED.specs, socket = EXCLUDED.socket, form_factor = EXCLUDED.form_factor, ram_type = EXCLUDED.ram_type, chipset = EXCLUDED.chipset, capacity_gb = EXCLUDED.capacity_gb, speed_mts = EXCLUDED.speed_mts, gpu_len_mm = EXCLUDED.gpu_len_mm, supported_form_factors = EXCLUDED.supported_form_factors, max_gpu_len_mm = EXCLUDED.max_gpu_len_mm, max_cooler_height_mm = EXCLUDED.max_cooler_height_mm, cooler_height_mm = EXCLUDED.cooler_height_mm, psu_watts = EXCLUDED.psu_watts, tdp_w = EXCLUDED.tdp_w, interface = EXCLUDED.interface, is_active = true;'
+  const batchSql = header + '\n' + batch.join(',\n') + '\n' + onConflict
   fs.writeFileSync(`data/batch_${batchNum}.sql`, batchSql)
 }
 
-const fullSql = header + '\n' + values.join(',\n') + ';'
+const fullSql = header + '\n' + values.join(',\n') + '\n' + onConflict
 writeFileSync('data/insert_components.sql', fullSql)
 console.log('Batches generados:', Math.ceil(values.length / batchSize))

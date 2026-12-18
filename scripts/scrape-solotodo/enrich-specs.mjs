@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync, existsSync } from 'fs'
 import fetch from 'node-fetch'
+import { formatosQueEntran, normalizarFormato } from './formato-placas.mjs'
 
 const INPUT = 'data/output.json'
 const OUTPUT = 'data/supabase_insert.json'
@@ -16,11 +17,17 @@ function productIdFromImageUrl(url) {
   return m ? m[1] : null
 }
 
+// SoloTodo usa `0` como "no informado" en las medidas (length, height,
+// max_video_card_length...). Las columnas tienen CHECK (> 0), así que un 0
+// debe quedar como NULL y no como dato real: si no, el motor avisa de una
+// medida "conocida" que en realidad nadie informó.
 function num(v) {
   if (v === null || v === undefined) return undefined
   const n = Number(v)
-  return Number.isFinite(n) ? n : undefined
+  return Number.isFinite(n) && n > 0 ? n : undefined
 }
+
+// Formatos de placa: helper compartido con generate-sql.mjs y la auditoría.
 
 function str(v) {
   if (v === null || v === undefined) return undefined
@@ -93,8 +100,11 @@ function mapRow(base, api) {
   } else if (type === 'motherboard') {
     row.socket = str(specs?.chipset_northbridge_family_socket_socket_unicode) || str(specs.socket_socket_unicode)
     row.chipset = str(specs.chipset_name)
-    row.form_factor = str(specs.format_unicode)
+    row.form_factor = normalizarFormato(specs.format_unicode)
     row.ram_type = str(specs?.memory_slots_mtype_itype_type_name)
+    // "4x DDR4" viene como `memory_slots_quantity = 4`; antes se ignoraba y el
+    // motor avisaba de ranuras desconocidas en cada build con RAM.
+    row.memory_slots = num(specs.memory_slots_quantity)
     row.specs.wifi = /wifi/i.test(JSON.stringify(specs).slice(0, 2000)) || undefined
   } else if (type === 'ram') {
     const mCap = base.name.match(/(\d+)\s*GB/i)
@@ -109,6 +119,16 @@ function mapRow(base, api) {
   } else if (type === 'psu') {
     const m = base.name.match(/(\d+)\s*W/i)
     if (m) row.psu_watts = parseInt(m[1], 10)
+  } else if (type === 'case') {
+    row.max_gpu_len_mm = num(specs.max_video_card_length)
+    row.max_cooler_height_mm = num(specs.max_cpu_cooler_height)
+    row.supported_form_factors = formatosQueEntran(
+      specs.largest_motherboard_format_format_name,
+    )
+  } else if (type === 'cooler') {
+    // Un AIO informa height = 0: no tiene altura de torre y debe quedar NULL
+    // para que la regla de altura no dispare un aviso espurio.
+    row.cooler_height_mm = num(specs.height)
   }
 
   // Limpia undefined para JSON compacto

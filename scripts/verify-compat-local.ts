@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import { createClient } from '@supabase/supabase-js'
 import {
   CATEGORIA_SLUGS,
+  esRefrigeracionLiquida,
   evaluarBuild,
   type CategoriaSlug,
   type ComponenteCompat,
@@ -147,11 +148,91 @@ for (let i = 0; i < 28; i++) {
   await comparar(sel, `rec:${uso}:${resolucion}:${presupuesto}`)
 }
 
-console.log(`Comparaciones: ${total} · Fallos: ${fallos}`)
+// 5) Casos dirigidos a los bugs de datos y a la regla de altura del AIO
+//    (paridad + expectativa explícita: un aviso espurio podría coincidir en
+//    local y RPC y aun así ser un error).
+const fallosDirigidos: string[] = []
+
+async function dirigido(
+  etiqueta: string,
+  sel: Seleccion,
+  esperado: { avisoProhibido?: RegExp; avisoEsperado?: RegExp },
+) {
+  await comparar(sel, etiqueta)
+  const msgs = localMensajes(sel)
+  if (esperado.avisoProhibido && msgs.some((m) => esperado.avisoProhibido!.test(m))) {
+    fallosDirigidos.push(`${etiqueta}: aviso que no correspondía (${esperado.avisoProhibido})`)
+  }
+  if (esperado.avisoEsperado && !msgs.some((m) => esperado.avisoEsperado!.test(m))) {
+    fallosDirigidos.push(`${etiqueta}: falta el aviso esperado (${esperado.avisoEsperado})`)
+  }
+}
+
+const uno = (slug: CategoriaSlug, pred: (c: ComponenteCompat) => boolean) =>
+  (porSlug.get(slug) ?? []).find(pred)
+
+const aio = uno('cooler', (c) => esRefrigeracionLiquida(c))
+const gpuSinLargo = uno('gpu', (c) => c.gpu_len_mm == null)
+const cajaSinDatos = uno(
+  'case',
+  (c) => c.max_gpu_len_mm == null && c.max_cooler_height_mm == null,
+)
+const cajaConAltura = uno('case', (c) => (c.max_cooler_height_mm ?? 0) > 0)
+
+// Base completa y coherente: sin esto el RPC corta en "falta un componente
+// esencial" y ninguna regla llega a evaluarse.
+const placa =
+  uno('motherboard', (c) => c.socket != null && c.ram_type != null && c.memory_slots === 4) ??
+  uno('motherboard', (c) => c.socket != null && c.ram_type != null)
+const cpu = uno('cpu', (c) => c.socket != null && c.socket === placa?.socket)
+const ram = uno('ram', (c) => c.ram_type != null && c.ram_type === placa?.ram_type)
+const psu = uno('psu', (c) => (c.psu_watts ?? 0) >= 600)
+
+const base: Seleccion = {}
+if (cpu) base.cpu = cpu
+if (placa) base.motherboard = placa
+if (ram) base.ram = ram
+if (psu) base.psu = psu
+
+if (placa && placa.memory_slots === 4) {
+  await dirigido('dirigido:placa-4-ranuras', base, { avisoProhibido: /falta memory_slots\./ })
+}
+
+if (aio && cajaConAltura) {
+  await dirigido('dirigido:aio+caja', { ...base, cooler: aio, case: cajaConAltura }, {
+    avisoProhibido: /cooler_height_mm/,
+  })
+}
+
+if (gpuSinLargo && cajaConAltura) {
+  await dirigido('dirigido:gpu-sin-largo', { ...base, gpu: gpuSinLargo, case: cajaConAltura }, {
+    avisoEsperado: /falta gpu_len_mm\./,
+    avisoProhibido: /falta max_gpu_len_mm\./,
+  })
+}
+
+if (cajaSinDatos && aio) {
+  const gpuConLargo = uno('gpu', (c) => (c.gpu_len_mm ?? 0) > 0)
+  await dirigido(
+    'dirigido:caja-sin-datos',
+    { ...base, case: cajaSinDatos, cooler: aio, ...(gpuConLargo ? { gpu: gpuConLargo } : {}) },
+    { avisoEsperado: /falta max_gpu_len_mm\./ },
+  )
+}
+
+console.log(`Comparaciones: ${total} · Fallos de paridad: ${fallos}`)
 if (ejemplos.length > 0) {
   console.log('\nEjemplos de divergencia:')
   for (const e of ejemplos) console.log('- ' + e)
 }
+if (fallosDirigidos.length > 0) {
+  console.log('\nFallos en casos dirigidos:')
+  for (const e of fallosDirigidos) console.log('- ' + e)
+} else {
+  console.log('Casos dirigidos (AIO, GPU sin largo, caja sin datos, placa 4 ranuras): OK')
+}
 console.log(
   `Categorías cubiertas: ${CATEGORIA_SLUGS.map((s) => `${ETIQUETAS[s]}(${porSlug.get(s)?.length ?? 0})`).join(' · ')}`,
 )
+
+process.exit(fallos === 0 && fallosDirigidos.length === 0 ? 0 : 1)
