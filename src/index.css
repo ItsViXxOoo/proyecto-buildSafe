@@ -181,3 +181,9 @@ img {
 main {
   flex: 1;
 }
+
+@media (max-width: 560px) {
+  .container {
+    padding: 0 16px;
+  }
+}

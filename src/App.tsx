@@ -1,4 +1,4 @@
-import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { Outlet, Route, Routes } from 'react-router-dom'
 import { Header } from './components/Header'
 import { Footer } from './components/Footer'
 import { useAuth } from './lib/auth-context'
@@ -16,6 +16,7 @@ import { DetallesStep } from './builder-rapido/DetallesStep'
 import { FinalizarStep } from './builder-rapido/FinalizarStep'
 import { BuilderAvanzadoPage } from './builder-avanzado/BuilderAvanzadoPage'
 import { PerfilPage } from './pages/PerfilPage'
+import { EnConstruccionPage } from './pages/EnConstruccionPage'
 import { PageSkeleton } from './components/PageSkeleton'
 import './App.css'
 import './components/chrome.css'
@@ -62,7 +63,13 @@ export default function App() {
             <Route path="finalizar" element={<FinalizarStep />} />
           </Route>
           <Route path="/componente/:id" element={<ComponenteDetallePage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="/en-construccion" element={<EnConstruccionPage generica />} />
+          <Route path="/en-construccion/:seccion" element={<EnConstruccionPage />} />
+          <Route path="/montajes" element={<EnConstruccionPage seccion="montajes" />} />
+          <Route path="/guias" element={<EnConstruccionPage seccion="guias" />} />
+          <Route path="/comparador" element={<EnConstruccionPage seccion="comparador" />} />
+          <Route path="/simulador" element={<EnConstruccionPage seccion="simulador" />} />
+          <Route path="*" element={<EnConstruccionPage />} />
         </Route>
       </Routes>
     </BuilderRapidoProvider>

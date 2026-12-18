@@ -181,6 +181,8 @@
   cursor: pointer;
   padding: 4px;
   display: flex;
+  align-items: center;
+  justify-content: center;
   border-radius: var(--radius-sm);
 }
 
@@ -394,4 +396,120 @@
   font-size: 14px;
   color: var(--color-muted);
   line-height: 1.6;
+}
+
+/* Pantalla de secciones en construcción */
+.en-construccion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100svh - var(--header-h) - 260px);
+  padding: 56px 24px 72px;
+}
+
+.en-construccion-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(560px, 100%);
+  padding: 40px 32px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-card);
+  box-shadow: 0 10px 30px rgba(25, 27, 35, 0.06);
+  text-align: center;
+}
+
+.en-construccion-icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: #eff6ff;
+  color: var(--color-primary);
+  font-size: 52px;
+}
+
+.en-construccion-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.en-construccion-card h1 {
+  margin: 4px 0 0;
+  font-size: clamp(26px, 4vw, 34px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--color-on-surface);
+  overflow-wrap: anywhere;
+}
+
+.en-construccion-card p {
+  margin: 0;
+  max-width: 440px;
+  color: var(--color-on-surface-variant);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.en-construccion-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 12px;
+}
+
+@media (max-width: 560px) {
+  .en-construccion {
+    min-height: 0;
+    padding: 32px 16px 48px;
+  }
+
+  .en-construccion-card {
+    padding: 32px 20px;
+  }
+
+  .en-construccion-icono {
+    width: 80px;
+    height: 80px;
+    font-size: 44px;
+  }
+
+  .en-construccion-acciones {
+    flex-direction: column;
+  }
+
+  .en-construccion-acciones .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+
+@media (pointer: coarse) {
+  .password-toggle {
+    right: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+
+  .password-wrap input {
+    min-height: 44px;
+    padding-right: 48px;
+  }
 }

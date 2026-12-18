@@ -272,3 +272,40 @@
   margin-top: 4px;
   text-align: right;
 }
+
+@media (max-width: 720px) {
+  .field input[type='text'],
+  .field input[type='email'],
+  .field input[type='password'],
+  .field input[type='date'] {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 560px) {
+  .page-center {
+    padding: 32px 16px;
+  }
+
+  .card {
+    padding: 24px 20px;
+  }
+}
+
+@media (pointer: coarse) {
+  .btn {
+    min-height: 44px;
+  }
+
+  .checkbox-row input {
+    width: 20px;
+    height: 20px;
+  }
+
+  .auth-footer-link a,
+  .form-error-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

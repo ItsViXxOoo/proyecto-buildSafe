@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 export function HomePage() {
   return (
     <div className="home">
@@ -11,9 +13,9 @@ export function HomePage() {
             compatible antes de comprar.
           </p>
           <div className="hero-actions">
-            <a href="/registro" className="btn btn-primary">
+            <Link to="/registro" className="btn btn-primary">
               Armar mi PC
-            </a>
+            </Link>
             <a href="#como-funciona" className="btn btn-ghost">
               Ver cómo funciona
             </a>
@@ -75,9 +77,9 @@ export function HomePage() {
             Empezá por el Modo Rápido: te guiamos paso a paso, con palabras
             simples y sin compromiso.
           </p>
-          <a href="/builder" className="btn btn-primary">
+          <Link to="/builder" className="btn btn-primary">
             Ver los dos modos
-          </a>
+          </Link>
         </div>
       </section>
     </div>

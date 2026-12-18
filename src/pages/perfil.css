@@ -1133,3 +1133,51 @@
     width: 100%;
   }
 }
+
+@media (max-width: 560px) {
+  .perfil-modal-body,
+  .perfil-modal-eliminar-body {
+    padding: 16px;
+  }
+
+  .perfil-modal textarea {
+    font-size: 16px;
+  }
+
+  .perfil-modal-footer {
+    padding: 12px 16px;
+  }
+}
+
+@media (pointer: coarse) {
+  .perfil-bio-editar {
+    width: 44px;
+    height: 44px;
+  }
+
+  .perfil-tab {
+    min-height: 44px;
+    padding-top: 8px;
+  }
+
+  .perfil-filtro {
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+
+  .perfil-menu-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .perfil-menu-item {
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+
+  .perfil-continuar {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

@@ -3,23 +3,47 @@ import { Link } from 'react-router-dom'
 const COLUMNS = [
   {
     title: 'Plataforma',
-    links: ['PC Builder', 'Montajes', 'Comparador', 'Simulador'],
+    links: [
+      { label: 'PC Builder', to: '/builder' },
+      { label: 'Montajes', to: '/montajes' },
+      { label: 'Comparador', to: '/comparador' },
+      { label: 'Simulador', to: '/simulador' },
+    ],
   },
   {
     title: 'Recursos',
-    links: ['Guías', 'Blog', 'Centro de ayuda', 'FAQ'],
+    links: [
+      { label: 'Guías', to: '/guias' },
+      { label: 'Blog', to: '/blog' },
+      { label: 'Centro de ayuda', to: '/centro-de-ayuda' },
+      { label: 'FAQ', to: '/faq' },
+    ],
   },
   {
     title: 'Comunidad',
-    links: ['Montajes de la comunidad', 'Perfil público', 'Notificaciones'],
+    links: [
+      { label: 'Montajes de la comunidad', to: '/montajes' },
+      { label: 'Perfil público', to: '/perfil-publico' },
+      { label: 'Notificaciones', to: '/notificaciones' },
+    ],
   },
   {
     title: 'Soporte',
-    links: ['Contacto', 'Términos', 'Privacidad'],
+    links: [
+      { label: 'Contacto', to: '/contacto' },
+      { label: 'Términos', to: '/terminos' },
+      { label: 'Privacidad', to: '/privacidad' },
+    ],
   },
   {
     title: 'Compañía',
-    links: ['Centro de ayuda', 'Contacto', 'FAQ', 'Términos', 'Privacidad'],
+    links: [
+      { label: 'Centro de ayuda', to: '/centro-de-ayuda' },
+      { label: 'Contacto', to: '/contacto' },
+      { label: 'FAQ', to: '/faq' },
+      { label: 'Términos', to: '/terminos' },
+      { label: 'Privacidad', to: '/privacidad' },
+    ],
   },
 ]
 
@@ -45,9 +69,9 @@ export function Footer() {
           <div key={col.title} className="site-footer-col">
             <h3>{col.title}</h3>
             <ul>
-              {col.links.map((label) => (
-                <li key={label}>
-                  <a href="#">{label}</a>
+              {col.links.map((link) => (
+                <li key={link.label}>
+                  <Link to={link.to}>{link.label}</Link>
                 </li>
               ))}
             </ul>
