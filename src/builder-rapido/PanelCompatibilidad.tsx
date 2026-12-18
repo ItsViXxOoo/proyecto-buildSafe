@@ -1,5 +1,6 @@
 ﻿import { useEffect, useState } from 'react'
 import { useCompatibility } from '../hooks/useCompatibility'
+import { esAvisoDeDatosTexto, mensajeLegible } from '../lib/compat-local'
 
 export type CompatPart = { id: string; quantity?: number }
 
@@ -10,8 +11,8 @@ type CheckRow = {
 }
 
 /**
- * Panel de compatibilidad en vivo (Modo RÃ¡pido): valida la combinaciÃ³n actual
- * contra el motor SQL vÃ­a `preview_build_compatibility`, sin persistir nada.
+ * Panel de compatibilidad en vivo (Modo Rápido): valida la combinación actual
+ * contra el motor SQL vía `preview_build_compatibility`, sin persistir nada.
  */
 export function PanelCompatibilidad({ parts }: { parts: CompatPart[] }) {
   const { preview, checking, error } = useCompatibility()
@@ -38,19 +39,28 @@ export function PanelCompatibilidad({ parts }: { parts: CompatPart[] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clave])
 
+  // Los avisos por datos que el catálogo no informa no son advertencias de
+  // compatibilidad: se muestran aparte y no cuentan en el resumen.
   const errores = resultados.filter((r) => r.severity === 'error')
-  const advertencias = resultados.filter((r) => r.severity === 'warning')
+  const advertencias = resultados.filter(
+    (r) => r.severity === 'warning' && !esAvisoDeDatosTexto(r.message),
+  )
+  const notas = resultados.filter((r) => esAvisoDeDatosTexto(r.message))
   const totalAvisos = errores.length + advertencias.length
 
   return (
     <div className="compat-panel">
       <div className="compat-panel-header">
         <span className="material-symbols-outlined">fact_check</span>
-        <h3>Compatibilidad</h3>
+        <h3>¿Todo encaja?</h3>
         {checking && (
           <span className="material-symbols-outlined compat-chequeando">autorenew</span>
         )}
       </div>
+
+      {checking && (
+        <p className="compat-revisando">Revisando que todas las piezas encajen…</p>
+      )}
 
       {error && (
         <div className="compat-row-warning">
@@ -59,42 +69,47 @@ export function PanelCompatibilidad({ parts }: { parts: CompatPart[] }) {
         </div>
       )}
 
-      {!checking && !error && resultados.length === 0 && (
+      {!checking && !error && errores.length === 0 && advertencias.length === 0 && (
         <div className="compat-ok">
           <span className="material-symbols-outlined">check_circle</span>
-          <p>Sin problemas de compatibilidad detectados.</p>
+          <p>Sí, estas piezas son compatibles entre sí.</p>
         </div>
       )}
 
-      {resultados
-        .filter((r) => r.severity === 'error')
-        .map((r, i) => (
-          <div key={`e${i}`} className="compat-row-error">
-            <span className="material-symbols-outlined">error</span>
-            <p>{r.message}</p>
-          </div>
-        ))}
+      {errores.map((r, i) => (
+        <div key={`e${i}`} className="compat-row-error">
+          <span className="material-symbols-outlined">error</span>
+          <p>{mensajeLegible(r.message)}</p>
+        </div>
+      ))}
 
-      {resultados
-        .filter((r) => r.severity === 'warning')
-        .map((r, i) => (
-          <div key={`w${i}`} className="compat-row-warning">
-            <span className="material-symbols-outlined">warning</span>
-            <p>{r.message}</p>
-          </div>
-        ))}
+      {advertencias.map((r, i) => (
+        <div key={`w${i}`} className="compat-row-warning">
+          <span className="material-symbols-outlined">warning</span>
+          <p>{mensajeLegible(r.message)}</p>
+        </div>
+      ))}
 
-      {!error && resultados.length > 0 && (
+      {notas.map((r, i) => (
+        <div key={`d${i}`} className="compat-row-dato">
+          <span className="material-symbols-outlined">info</span>
+          <p>{mensajeLegible(r.message)}</p>
+        </div>
+      ))}
+
+      {(notas.length > 0 || (!error && resultados.length > 0)) && (
         <p className="compat-resumen">
-          {totalAvisos} aviso{totalAvisos !== 1 ? 's' : ''} Â·{' '}
-          {errores.length > 0
-            ? 'corrige los errores antes de guardar.'
-            : advertencias.length > 0
-              ? 'la build funciona, pero revisa los avisos.'
-              : 'todo en orden.'}
+          {totalAvisos > 0
+            ? `${totalAvisos} cosa${totalAvisos !== 1 ? 's' : ''} para revisar · ${
+                errores.length > 0
+                  ? 'corregí los errores antes de guardar.'
+                  : 'la PC funciona, pero revisá los avisos.'
+              }`
+            : 'Todo en orden.'}
+          {notas.length > 0 &&
+            ` ${notas.length} dato${notas.length !== 1 ? 's' : ''} que el catálogo no informa.`}
         </p>
       )}
     </div>
   )
 }
-

@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { authErrorMessage } from '../lib/authErrors'
+import { authErrorMessage, EMAIL_YA_REGISTRADO } from '../lib/authErrors'
 
 function passwordScore(password: string): number {
   if (!password) return 0
@@ -15,9 +15,18 @@ function passwordScore(password: string): number {
 
 const SCORE_LABELS = ['', 'Débil', 'Regular', 'Buena', 'Fuerte']
 
+/** Fecha de hoy en horario local, en formato YYYY-MM-DD (sin UTC). */
+function fechaHoyISO(): string {
+  const hoy = new Date()
+  const mes = String(hoy.getMonth() + 1).padStart(2, '0')
+  const dia = String(hoy.getDate()).padStart(2, '0')
+  return `${hoy.getFullYear()}-${mes}-${dia}`
+}
+
 export function RegisterPage() {
   const navigate = useNavigate()
   const errorRef = useRef<HTMLDivElement>(null)
+  const successRef = useRef<HTMLDivElement>(null)
   const [username, setUsername] = useState('')
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
@@ -26,6 +35,7 @@ export function RegisterPage() {
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [emailDuplicado, setEmailDuplicado] = useState(false)
   const [success, setSuccess] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
@@ -48,7 +58,9 @@ export function RegisterPage() {
     if (!birthDate) {
       return 'Ingresá tu fecha de nacimiento.'
     }
-    if (new Date(birthDate) >= new Date(new Date().toDateString())) {
+    // Comparación de strings ISO locales: evita que la zona horaria deje pasar
+    // el día de hoy o una fecha futura.
+    if (birthDate >= fechaHoyISO()) {
       return 'La fecha de nacimiento debe ser anterior a hoy.'
     }
     if (!password) {
@@ -63,49 +75,58 @@ export function RegisterPage() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setError(null)
+    setEmailDuplicado(false)
     setSuccess(null)
+
+    function scrollAlMensaje(ref: { current: HTMLDivElement | null }) {
+      setTimeout(() => {
+        ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }, 120)
+    }
 
     const validationError = validate()
     if (validationError) {
       setError(validationError)
-      setTimeout(() => {
-        errorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      }, 100)
+      scrollAlMensaje(errorRef)
       return
     }
 
     setLoading(true)
     const fullName = `${firstName.trim()} ${lastName.trim()}`.trim()
+    const emailNormalizado = email.trim().toLowerCase()
 
     const { data, error: signUpError } = await supabase.auth.signUp({
-      email: email.trim(),
+      email: emailNormalizado,
       password,
       options: {
         data: {
           username: username.trim(),
           full_name: fullName,
+          birth_date: birthDate,
         },
       },
     })
 
     if (signUpError) {
       setLoading(false)
+      const duplicado = /already registered/i.test(signUpError.message)
+      setEmailDuplicado(duplicado)
       setError(authErrorMessage(signUpError))
+      scrollAlMensaje(errorRef)
       return
     }
 
-    if (data.session) {
-      const { error: profileError } = await supabase
-        .from('profiles')
-        .update({ birth_date: birthDate })
-        .eq('id', data.user?.id ?? '')
-
-      if (profileError) {
-        console.error('No se pudo guardar birth_date:', profileError)
-      }
-    }
-
     setLoading(false)
+
+    // Con la confirmación por email activa, Supabase no devuelve error cuando
+    // el correo ya existe: devuelve un usuario sin identidades para no revelar
+    // qué correos están registrados. Lo interpretamos como correo ocupado.
+    if (Array.isArray(data.user?.identities) && data.user.identities.length === 0) {
+      setEmailDuplicado(true)
+      setError(EMAIL_YA_REGISTRADO)
+      scrollAlMensaje(errorRef)
+      return
+    }
 
     if (data.session) {
       navigate('/')
@@ -113,6 +134,7 @@ export function RegisterPage() {
     }
 
     setSuccess('Revisá tu email para confirmar tu cuenta y luego iniciá sesión.')
+    scrollAlMensaje(successRef)
   }
 
   return (
@@ -126,8 +148,21 @@ export function RegisterPage() {
           <p>Únete a BuildSafe para planificar tu próxima PC.</p>
         </div>
 
-        {error && <div ref={errorRef} className="form-error">{error}</div>}
-        {success && <div className="form-success">{success}</div>}
+        {error && (
+          <div ref={errorRef} className="form-error" role="alert">
+            <span>{error}</span>{' '}
+            {emailDuplicado && (
+              <Link to="/login" className="form-error-link">
+                Iniciá sesión con ese correo
+              </Link>
+            )}
+          </div>
+        )}
+        {success && (
+          <div ref={successRef} className="form-success" role="status">
+            {success}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} noValidate>
           <div className="field">
@@ -179,6 +214,7 @@ export function RegisterPage() {
               id="birth-date"
               type="date"
               required
+              max={fechaHoyISO()}
               value={birthDate}
               onChange={(e) => setBirthDate(e.target.value)}
             />

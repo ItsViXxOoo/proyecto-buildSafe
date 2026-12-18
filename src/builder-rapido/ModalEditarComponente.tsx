@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
+import { fmtPrecio } from '../lib/formato'
+import { NivelBadge } from './NivelBadge'
 
 type Alternativa = {
   id: string
@@ -64,7 +66,7 @@ export function ModalEditarComponente({
         <div className="modal-header">
           <div>
             <h3>Cambiar {tipoLabel.toLowerCase()}</h3>
-            <p>Opciones compatibles con tu configuración (ordenadas por precio)</p>
+            <p>Opciones que encajan con tu PC (ordenadas por precio)</p>
           </div>
           <button
             type="button"
@@ -113,15 +115,11 @@ export function ModalEditarComponente({
                   <span className="modal-item-nombre">{c.name}</span>
                   <span className="modal-item-meta">
                     {c.brand && <span>{c.brand}</span>}
-                    {c.performance_tier && (
-                      <span className={`modal-item-tier tier-${c.performance_tier}`}>
-                        Tier {c.performance_tier}
-                      </span>
-                    )}
+                    <NivelBadge tier={c.performance_tier} className="modal-item-tier" />
                   </span>
                 </span>
                 <span className="modal-item-precio">
-                  {c.current_price != null ? `$${c.current_price.toLocaleString()}` : '—'}
+                  {c.current_price != null ? fmtPrecio(c.current_price) : '—'}
                 </span>
               </button>
               {onVerDetalle && (

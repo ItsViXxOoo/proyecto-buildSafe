@@ -1,16 +1,8 @@
 import type { KeyboardEvent } from 'react'
 import type { ComponenteCore } from '../lib/recomendacion-core'
-
-const TIPO_LABELS: Record<string, string> = {
-  cpu: 'Procesador',
-  motherboard: 'Placa Base',
-  ram: 'Memoria RAM',
-  gpu: 'Tarjeta Gráfica',
-  storage: 'Almacenamiento',
-  psu: 'Fuente de Alimentación',
-  case: 'Gabinete',
-  cooler: 'Refrigeración',
-}
+import { fmtPrecio } from '../lib/formato'
+import { NivelBadge } from './NivelBadge'
+import { TIPO_INFO } from './contenido'
 
 /** Icono por tipo de componente (placeholders y referencia en el detalle). */
 export const TIPO_ICONOS: Record<string, string> = {
@@ -36,6 +28,8 @@ interface ComponenteRecomendadoProps {
   /** Si se entrega, la card es clipeable y abre el detalle del componente */
   onAbrirDetalle?: () => void
   editado?: boolean
+  /** Explicación breve de por qué se eligió esta pieza para el uso indicado. */
+  motivo?: string
 }
 
 export function ComponenteRecomendado({
@@ -44,8 +38,9 @@ export function ComponenteRecomendado({
   onEditar,
   onAbrirDetalle,
   editado,
+  motivo,
 }: ComponenteRecomendadoProps) {
-  const label = TIPO_LABELS[tipo] ?? tipo
+  const label = TIPO_INFO[tipo]?.label ?? tipo
   const precio = componente.current_price
   const clipeable = typeof onAbrirDetalle === 'function'
 
@@ -60,7 +55,9 @@ export function ComponenteRecomendado({
       aria-label={clipeable ? `Ver detalle de ${label}: ${componente.name}` : undefined}
     >
       <div className="componente-recomendado-header">
-        <span className="componente-recomendado-tipo">{label}</span>
+        <span className="componente-recomendado-tipo" title={TIPO_INFO[tipo]?.explicacion}>
+          {label}
+        </span>
         <div className="componente-recomendado-header-derecha">
           {editado && (
             <span className="componente-recomendado-editado" title="Componente elegido manualmente">
@@ -69,7 +66,7 @@ export function ComponenteRecomendado({
             </span>
           )}
           {precio != null && (
-            <span className="componente-recomendado-precio">${precio.toLocaleString()}</span>
+            <span className="componente-recomendado-precio">{fmtPrecio(precio)}</span>
           )}
           {onEditar && (
             <button
@@ -104,18 +101,15 @@ export function ComponenteRecomendado({
         <div className="componente-recomendado-info">
           <h4 className="componente-recomendado-nombre">{componente.name}</h4>
           <div className="componente-recomendado-tags">
-            {componente.performance_tier && (
-              <span
-                className={`componente-recomendado-tier tier-${componente.performance_tier}`}
-                title="Nivel de rendimiento relativo dentro de su categoría (1-5)"
-              >
-                Tier {componente.performance_tier}
-              </span>
-            )}
+            <NivelBadge
+              tier={componente.performance_tier}
+              className="componente-recomendado-tier"
+            />
             {componente.brand && (
               <span className="componente-recomendado-marca">{componente.brand}</span>
             )}
           </div>
+          {motivo && <p className="componente-recomendado-motivo">{motivo}</p>}
         </div>
       </div>
     </article>

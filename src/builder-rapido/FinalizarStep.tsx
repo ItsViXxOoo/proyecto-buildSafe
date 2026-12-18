@@ -5,35 +5,25 @@ import { useRecomendacion } from '../hooks/useRecomendacion'
 import { useBuilds } from '../hooks/useBuilds'
 import { useCompatibility } from '../hooks/useCompatibility'
 import { useAuth } from '../lib/auth-context'
+import { fmtPrecio } from '../lib/formato'
 import { ComponenteRecomendado } from './ComponenteRecomendado'
 import { ModalEditarComponente } from './ModalEditarComponente'
 import { PanelCompatibilidad, type CompatPart } from './PanelCompatibilidad'
 import type { RecomendacionItem } from '../lib/recomendacion-core'
-
-const USO_LABELS: Record<string, string> = {
-  gaming: 'Gaming',
-  oficina: 'Oficina / Productividad',
-  edicion: 'Edición de Video',
-  streaming: 'Streaming',
-}
-
-const RESOLUCION_LABELS: Record<string, string> = {
-  '1080p': '1080p Full HD',
-  '1440p': '1440p QHD',
-  '4k': '4K UHD',
-}
-
-const PRIORIDAD_LABELS: Record<string, string> = {
-  rendimiento: 'Rendimiento',
-  silencio: 'Silencio',
-  equilibrio: 'Equilibrio',
-}
+import {
+  motivoComponente,
+  PRIORIDAD_LABELS,
+  RESOLUCION_LABELS,
+  textoRelajacion,
+  USO_LABELS,
+} from './contenido'
 
 export function FinalizarStep() {
   const { state, setOverride } = useBuilderRapido()
   const navigate = useNavigate()
   const { user, showToast } = useAuth()
-  const { recomendaciones, loading, error, precioTotal, alternativas } = useRecomendacion()
+  const { recomendaciones, loading, error, precioTotal, alternativas, relajaciones } =
+    useRecomendacion()
   const { createBuild, addComponent } = useBuilds()
   const { check: checkYGuardarCompat } = useCompatibility()
 
@@ -68,10 +58,10 @@ export function FinalizarStep() {
         month: 'short',
         year: 'numeric',
       })
-      const titulo = `Modo Rápido · ${USO_LABELS[state.uso]} · $${(state.presupuesto ?? 0).toLocaleString()} (${fecha})`
+      const titulo = `Modo Rápido · ${USO_LABELS[state.uso]} · ${fmtPrecio(state.presupuesto ?? 0)} (${fecha})`
       const build = await createBuild({
         title: titulo,
-        description: `Modo Rápido · Presupuesto $${(state.presupuesto ?? 0).toLocaleString()} · ${RESOLUCION_LABELS[state.resolucion ?? '1080p'] ?? ''} · ${PRIORIDAD_LABELS[state.detalles.prioridad]}`,
+        description: `Modo Rápido · Presupuesto ${fmtPrecio(state.presupuesto ?? 0)} · ${RESOLUCION_LABELS[state.resolucion ?? '1080p'] ?? ''} · ${PRIORIDAD_LABELS[state.detalles.prioridad]}`,
       })
       for (const rec of recomendaciones) {
         await addComponent(
@@ -81,10 +71,17 @@ export function FinalizarStep() {
           rec.componente.current_price ?? undefined,
         )
       }
-      // Persiste los resultados de compatibilidad del build guardado
-      await checkYGuardarCompat(build.id)
       setGuardada({ id: build.id, title: titulo })
       showToast('Build guardada correctamente')
+      // El build ya existe: si falla el guardado de resultados de
+      // compatibilidad no se reporta como error (evita duplicados al reintentar).
+      try {
+        await checkYGuardarCompat(build.id)
+      } catch {
+        showToast(
+          'Build guardada. No se pudieron registrar los resultados de compatibilidad.',
+        )
+      }
     } catch (e) {
       setGuardarError(e instanceof Error ? e.message : String(e))
     } finally {
@@ -148,12 +145,21 @@ export function FinalizarStep() {
 
   const parts: CompatPart[] = recomendaciones.map((r) => ({ id: r.componente.id, quantity: 1 }))
 
+  const extras = [
+    state.detalles.rgb ? 'RGB' : null,
+    state.detalles.wifi ? 'WiFi' : null,
+    state.detalles.overclock ? 'Overclock' : null,
+  ].filter((x): x is string => Boolean(x))
+
+  const diferencia = (state.presupuesto ?? 0) - precioTotal
+  const ajustes = Array.from(new Set(relajaciones.map(textoRelajacion)))
+
   return (
     <div className="wizard-step-content">
-      <h2>Tu build recomendada</h2>
+      <h2>Tu PC recomendada</h2>
       <p className="wizard-description">
-        Basado en tus respuestas, estos son los componentes que recomendamos. Puedes cambiar
-        cualquiera con el botón de cambio, y revisaremos la compatibilidad al instante.
+        Esto elegimos para vos según tu presupuesto y tu uso. Podés cambiar
+        cualquier pieza y te avisamos si algo no encaja.
       </p>
 
       <div className="resumen-configuracion">
@@ -162,7 +168,7 @@ export function FinalizarStep() {
           <div className="resumen-item">
             <span className="resumen-label">Presupuesto</span>
             <span className="resumen-valor">
-              ${state.presupuesto?.toLocaleString() ?? '-'}
+              {fmtPrecio(state.presupuesto)}
             </span>
           </div>
           <div className="resumen-item">
@@ -183,20 +189,70 @@ export function FinalizarStep() {
               {PRIORIDAD_LABELS[state.detalles.prioridad]}
             </span>
           </div>
+          <div className="resumen-item">
+            <span className="resumen-label">Extras</span>
+            <span className="resumen-valor">
+              {extras.length > 0 ? extras.join(' · ') : 'Sin extras'}
+            </span>
+          </div>
         </div>
       </div>
 
       <div className="recomendacion-total">
         <span>Precio total estimado:</span>
         <span className="recomendacion-precio-total">
-          ${precioTotal.toLocaleString()}
+          {fmtPrecio(precioTotal)}
         </span>
       </div>
 
-          {loading && (
-        <div className="recomendacion-loading">
-          <span className="material-symbols-outlined icon-spin">autorenew</span>
-          <p>Generando recomendaciones...</p>
+      {recomendaciones.length > 0 && state.presupuesto !== null && (
+        <p
+          className={`presupuesto-comparacion${diferencia < 0 ? ' presupuesto-comparacion-excedido' : ''}`}
+        >
+          {diferencia > 0
+            ? `Te quedan ${fmtPrecio(diferencia)} del presupuesto.`
+            : diferencia === 0
+              ? 'Usaste todo el presupuesto.'
+              : `Te pasás ${fmtPrecio(Math.abs(diferencia))} del presupuesto.`}
+        </p>
+      )}
+
+      {ajustes.length > 0 && recomendaciones.length > 0 && (
+        <div className="relajaciones-panel">
+          <div className="relajaciones-header">
+            <span className="material-symbols-outlined" aria-hidden="true">tune</span>
+            <h3>Ajustes que hicimos para respetar tu presupuesto</h3>
+          </div>
+          <ul>
+            {ajustes.map((ajuste) => (
+              <li key={ajuste}>{ajuste}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {loading && (
+        <div
+          className="recomendaciones-grid recomendaciones-skeleton"
+          aria-busy="true"
+          aria-label="Generando recomendaciones"
+        >
+          {[0, 1, 2, 3].map((i) => (
+            <div className="recomendacion-skeleton-card" key={i}>
+              <div className="recomendacion-skeleton-header">
+                <div className="skeleton recomendacion-skeleton-tipo" />
+                <div className="skeleton recomendacion-skeleton-precio" />
+              </div>
+              <div className="recomendacion-skeleton-body">
+                <div className="skeleton recomendacion-skeleton-foto" />
+                <div className="recomendacion-skeleton-texto">
+                  <div className="skeleton recomendacion-skeleton-nombre" />
+                  <div className="skeleton recomendacion-skeleton-marca" />
+                  <div className="skeleton recomendacion-skeleton-tier" />
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       )}
 
@@ -222,6 +278,7 @@ export function FinalizarStep() {
               componente={rec.componente}
               tipo={rec.tipo}
               editado={state.overrides[rec.tipoSlug] === rec.componente.id}
+              motivo={motivoComponente(rec.tipoSlug, state.uso)}
               onEditar={() => setModalTipo(rec)}
               onAbrirDetalle={() => abrirDetalle(rec.componente.id)}
             />
@@ -242,24 +299,26 @@ export function FinalizarStep() {
             <span className={`material-symbols-outlined${guardando ? ' icon-spin' : ''}`}>
               {guardando ? 'autorenew' : 'save'}
             </span>
-            {guardando ? 'Guardando...' : 'Guardar build'}
+            {guardando ? 'Guardando...' : 'Guardar mi PC'}
           </button>
-          {!user && <span className="finalizar-login-hint">Inicia sesión para guardar tu build</span>}
+          {!user && <span className="finalizar-login-hint">Iniciá sesión para guardar tu PC</span>}
           <button
             type="button"
             className="finalizar-boton"
             onClick={() => exportar('csv')}
+            title="Archivo compatible con Excel"
           >
             <span className="material-symbols-outlined">table_view</span>
-            Exportar CSV
+            Descargar lista (CSV)
           </button>
           <button
             type="button"
             className="finalizar-boton"
             onClick={() => exportar('json')}
+            title="Archivo de datos para uso técnico"
           >
             <span className="material-symbols-outlined">data_object</span>
-            Exportar JSON
+            Descargar datos (JSON)
           </button>
         </div>
       )}
@@ -268,8 +327,8 @@ export function FinalizarStep() {
         <div className="finalizar-guardada">
           <span className="material-symbols-outlined">check_circle</span>
           <p>
-            <strong>{guardada.title}</strong> guardada correctamente. El resultado de compatibilidad
-            quedó registrado en tu build.
+            <strong>{guardada.title}</strong> guardada en tu perfil. También
+            registramos el resultado de compatibilidad.
           </p>
         </div>
       )}

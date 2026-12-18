@@ -6,11 +6,11 @@ const MODOS = [
     icono: 'bolt',
     titulo: 'Modo Rápido',
     descripcion:
-      'Ideal para quienes quieren un PC funcionando sin complicaciones. Cuéntanos tu presupuesto y para qué lo usarás (gaming, diseño, ofimática), y nosotros armamos la mejor configuración.',
+      'Para vos si querés una PC lista sin pensar en piezas. Contanos tu presupuesto y para qué la vas a usar, y armamos una configuración completa.',
     caracteristicas: [
-      'Basado en presupuesto objetivo',
-      'Optimizado por caso de uso',
-      'Listo en menos de 1 minuto',
+      'No necesitás saber de tecnología',
+      'Lista en menos de 1 minuto',
+      'Podés cambiar cualquier pieza',
     ],
     cta: 'Iniciar Modo Rápido',
     ruta: '/builder-rapido/presupuesto',
@@ -21,11 +21,11 @@ const MODOS = [
     icono: 'build',
     titulo: 'Modo Avanzado',
     descripcion:
-      'Control total para entusiastas. Selecciona cada componente manualmente con nuestra herramienta de validación de compatibilidad en vivo para asegurar que todo encaje a la perfección.',
+      'Para vos si ya sabés qué querés. Elegí cada pieza y revisá la compatibilidad mientras armás la PC.',
     caracteristicas: [
-      'Selección pieza por pieza',
-      'Validación de compatibilidad estricta',
-      'Análisis de cuellos de botella',
+      'Elegís pieza por pieza',
+      'Avisos de compatibilidad al instante',
+      'Ideal si tenés preferencias o piezas en mente',
     ],
     cta: 'Iniciar Modo Avanzado',
     ruta: '/builder-avanzado',
@@ -36,21 +36,21 @@ const MODOS = [
 const BENEFICIOS = [
   {
     icono: 'verified_user',
-    titulo: 'Cero Incompatibilidades',
+    titulo: 'Piezas que encajan',
     descripcion:
-      'Nuestro algoritmo cruza miles de datos técnicos (sockets, dimensiones, consumo) para garantizar que tu build funcione sin sorpresas.',
+      'Revisamos que el procesador, la placa, la memoria y la fuente sean compatibles antes de que compres.',
   },
   {
     icono: 'savings',
-    titulo: 'Optimización de Presupuesto',
+    titulo: 'Presupuesto bien usado',
     descripcion:
-      'Te ayudamos a invertir tu dinero donde importa, evitando gastar de más en componentes que no necesitas para tu uso específico.',
+      'Te mostramos en qué conviene gastar según tu uso, y qué ajustamos si el dinero no alcanza.',
   },
   {
-    icono: 'inventory_2',
-    titulo: 'Base de Datos Actualizada',
+    icono: 'menu_book',
+    titulo: 'Datos claros',
     descripcion:
-      'Contamos con las últimas piezas del mercado, integrando precios y disponibilidad en tiempo real para que siempre tengas opciones.',
+      'Precios del catálogo y explicaciones simples: sabés qué estás eligiendo y por qué.',
   },
 ]
 
@@ -58,12 +58,11 @@ export function BuilderInfoPage() {
   return (
     <div className="builder-info">
       <section className="builder-info-hero container">
-        <h1>Construye tu PC Ideal</h1>
+        <h1>Elegí cómo querés armar tu PC</h1>
         <p>
-          Nuestro PC Builder te ofrece dos caminos para diseñar tu equipo
-          perfecto. Ya seas un principiante buscando recomendaciones o un
-          experto armando pieza por pieza, BuildSafe garantiza compatibilidad al
-          100%.
+          Dos caminos, la misma seguridad: en ambos revisamos que las piezas sean
+          compatibles. Elegí el que se adapte a lo que sabés y al tiempo que
+          querés dedicarle.
         </p>
       </section>
 
@@ -99,6 +98,10 @@ export function BuilderInfoPage() {
             </article>
           ))}
         </div>
+        <p className="modos-ayuda">
+          Si es tu primera PC, empezá por el Modo Rápido. Siempre podés cambiar
+          al Avanzado después.
+        </p>
       </section>
 
       <section className="beneficios-section">

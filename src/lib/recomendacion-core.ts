@@ -162,7 +162,13 @@ export const cpuEsDesbloqueada = (c: ComponenteCore): boolean => {
   return false
 }
 
-/** Campos significativos por tipo para el 10% de penal por datos incompletos */
+/** Placa madre con WiFi integrado (dato del catálogo: `specs.wifi`). */
+export const tieneWifi = (c: ComponenteCore): boolean => {
+  const w = specsOf(c)['wifi'] ?? specsOf(c)['wireless']
+  return w === true || w === 1 || w === 'true' || w === '1'
+}
+
+/** Campos significativos por tipo: si faltan, la pieza pierde puntuación. */
 const SIGNIFICATIVOS: Record<string, string[]> = {
   cpu: ['tdp_w', 'socket'],
   motherboard: ['socket', 'form_factor', 'ram_type', 'chipset'],
@@ -174,17 +180,30 @@ const SIGNIFICATIVOS: Record<string, string[]> = {
   cooler: ['cooler_height_mm'],
 }
 
+/**
+ * Un AIO no tiene altura de torre: no es un dato faltante y no debe penalizar
+ * la recomendación (antes quedaba detrás de cualquier disipador de aire).
+ */
+function camposSignificativos(c: ComponenteCore, slug: string): string[] {
+  const campos = SIGNIFICATIVOS[slug] ?? []
+  if (slug === 'cooler') {
+    const specs = (c.specs ?? {}) as Record<string, unknown>
+    if (/l[ií]quida/i.test(String(specs.type_name ?? ''))) return []
+  }
+  return campos
+}
+
 function scoreComponente(c: ComponenteCore, slug: string, target: number, pesoTier: number): number {
   const tierNorm = ((c.performance_tier ?? 3) - 1) / 4
   const precio = precioDe(c)
   const tight =
     precio <= target ? 1 - Math.abs(precio - target) / Math.max(target, 1) : clamp01(0.3 - (precio - target) / Math.max(target, 1) * 0.3)
-  const campos = SIGNIFICATIVOS[slug] ?? []
+  const campos = camposSignificativos(c, slug)
   const completitud =
     campos.length === 0
       ? 1
       : clamp01(campos.filter((k) => campo(c, k) !== null && campo(c, k) !== undefined).length / campos.length)
-  return pesoTier * tierNorm + 0.35 * tight + 0.1 * completitud
+  return pesoTier * tierNorm + 0.35 * tight + 0.22 * completitud
 }
 
 interface PickResult {
@@ -231,8 +250,6 @@ export function buildRecomendacion(
   }
 
   const objetivo = (slug: string) => presupuesto * (dist[slug] ?? 0)
-  // NOTA: detalles.wifi queda SIN cablear por ahora (requiere re-verificación E2E
-  // del algoritmo tras tocar la selección de placas); filtrar por specs['wifi'].
   const requiereRgb = (c: ComponenteCore): boolean =>
     detalles.rgb ? specsOf(c)['illumination_unicode'] !== undefined || /rgb/i.test(c.name) : true
 
@@ -314,45 +331,67 @@ export function buildRecomendacion(
     else relajaciones.push('overclock: sin CPUs desbloqueadas en rango; filtro relajado')
   }
 
-  const mbs = porTipo('motherboard')
+  const mbsTodas = porTipo('motherboard')
+  const mbsConWifi = mbsTodas.filter(tieneWifi)
+  let mbs = mbsTodas
+  if (detalles.wifi) {
+    if (mbsConWifi.length > 0) mbs = mbsConWifi
+    else relajaciones.push('wifi: sin placas con WiFi en el catálogo; filtro relajado')
+  }
+
   const gpuReserve = tierGpuObj !== null ? minPrecio(gpus.filter((g) => (g.performance_tier ?? 1) >= tierGpuObj)) : 0
   const reservaSinRam = () =>
     presupuesto * 0.985 - minStorageReserva() - minPrecio(porTipo('psu')) - minPrecio(porTipo('case')) -
     minCooler() - gpuReserve
-
-  let mejorPar: { cpu: ComponenteCore; mb: ComponenteCore; s: number } | null = null
-  for (const cpu of cpuCands) {
-    if (igpuForzada && !cpuTieneIgpu(cpu)) continue
-    const socket = normalizarSocket(cpu.socket)
-    const mbCands = mbs.filter((m) => !socket || normalizarSocket(m.socket) === socket)
-    if (mbCands.length === 0) continue
-    for (const mb of mbCands) {
-      // reserva la RAM REAL del tipo de ESA placa (no el mínimo global del catálogo)
-      const topePar = reservaSinRam() - minRamReserva(mb.ram_type)
-      const total = precioDe(cpu) + precioDe(mb)
-      if (total > topePar) continue
-      const s = scoreComponente(cpu, 'cpu', objetivo('cpu'), pesos.cpu) + scoreComponente(mb, 'motherboard', objetivo('motherboard'), pesos.motherboard)
-      if (!mejorPar || s > mejorPar.s) mejorPar = { cpu, mb, s }
-    }
+  /** Mínimo de RAM sin exigir la capacidad objetivo (para presupuestos muy ajustados). */
+  const minRamRelajada = (ramType: string | null | undefined): number => {
+    const soloTipo = ramEscritorio(ramType ? porTipo('ram').filter((r) => r.ram_type === ramType) : porTipo('ram'))
+    return soloTipo.length > 0 ? minPrecio(soloTipo) : minPrecio(porTipo('ram'))
   }
-  // Intento 2: flexibilizar la reserva de RAM (capacidad menor a la objetivo)
-  if (!mejorPar) {
-    relajaciones.push('Presupuesto muy ajustado: se flexibilizó la reserva de RAM para armar la pareja CPU+MB')
+
+  const buscarPar = (
+    mbPool: ComponenteCore[],
+    relajarRam: boolean,
+  ): { cpu: ComponenteCore; mb: ComponenteCore; s: number } | null => {
+    let mejor: { cpu: ComponenteCore; mb: ComponenteCore; s: number } | null = null
     for (const cpu of cpuCands) {
       if (igpuForzada && !cpuTieneIgpu(cpu)) continue
       const socket = normalizarSocket(cpu.socket)
-      const mbCands = mbs.filter((m) => !socket || normalizarSocket(m.socket) === socket)
+      const mbCands = mbPool.filter((m) => !socket || normalizarSocket(m.socket) === socket)
       if (mbCands.length === 0) continue
       for (const mb of mbCands) {
-        const soloTipo = ramEscritorio(mb.ram_type ? porTipo('ram').filter((r) => r.ram_type === mb.ram_type) : porTipo('ram'))
-        const minRamRelajada = soloTipo.length > 0 ? minPrecio(soloTipo) : minPrecio(porTipo('ram'))
-        const topePar = reservaSinRam() - minRamRelajada
+        // reserva la RAM REAL del tipo de ESA placa (no el mínimo global del catálogo)
+        const ramReserva = relajarRam ? minRamRelajada(mb.ram_type) : minRamReserva(mb.ram_type)
+        const topePar = reservaSinRam() - ramReserva
         const total = precioDe(cpu) + precioDe(mb)
         if (total > topePar) continue
         const s = scoreComponente(cpu, 'cpu', objetivo('cpu'), pesos.cpu) + scoreComponente(mb, 'motherboard', objetivo('motherboard'), pesos.motherboard)
-        if (!mejorPar || s > mejorPar.s) mejorPar = { cpu, mb, s }
+        if (!mejor || s > mejor.s) mejor = { cpu, mb, s }
       }
     }
+    return mejor
+  }
+
+  let mejorPar = buscarPar(mbs, false)
+  let ramRelajada = false
+  // Intento 2: flexibilizar la reserva de RAM (capacidad menor a la objetivo)
+  if (!mejorPar) {
+    mejorPar = buscarPar(mbs, true)
+    ramRelajada = Boolean(mejorPar)
+  }
+  // WiFi es una preferencia fuerte, no un requisito que pueda dejar el build vacío:
+  // si ninguna placa con WiFi empareja con el procesador, se relaja el filtro.
+  if (!mejorPar && detalles.wifi && mbs !== mbsTodas) {
+    relajaciones.push('wifi: no hubo placa con WiFi compatible con el procesador; se usó una sin WiFi')
+    mbs = mbsTodas
+    mejorPar = buscarPar(mbs, false)
+    if (!mejorPar) {
+      mejorPar = buscarPar(mbs, true)
+      ramRelajada = Boolean(mejorPar)
+    }
+  }
+  if (ramRelajada) {
+    relajaciones.push('Presupuesto muy ajustado: se flexibilizó la reserva de RAM para armar la pareja CPU+MB')
   }
   if (!mejorPar) {
     // Fallback último: la pareja más barata del socket más común

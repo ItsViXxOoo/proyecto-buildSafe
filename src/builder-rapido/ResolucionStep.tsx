@@ -1,35 +1,53 @@
 import { useBuilderRapido, type Resolucion } from '../context/BuilderRapidoContext'
+import { AyudaContextual } from './AyudaContextual'
 
-const RESOLUCIONES: { valor: Resolucion; label: string; descripcion: string; rendimiento: string }[] = [
+const RESOLUCIONES: {
+  valor: Resolucion
+  label: string
+  descripcion: string
+  rendimiento: string
+}[] = [
   {
     valor: '1080p',
-    label: '1080p Full HD',
+    label: 'Monitor común (Full HD)',
     descripcion: '1920 x 1080 píxeles',
-    rendimiento: '60+ FPS en altos / 144+ FPS en medios',
+    rendimiento: 'Se ve bien y es más fácil de mover',
   },
   {
     valor: '1440p',
-    label: '1440p QHD',
+    label: 'Monitor 2K',
     descripcion: '2560 x 1440 píxeles',
-    rendimiento: '60+ FPS en altos / 100+ FPS en medios',
+    rendimiento: 'Pide una placa de video más potente',
   },
   {
     valor: '4k',
-    label: '4K UHD',
+    label: 'Monitor 4K',
     descripcion: '3840 x 2160 píxeles',
-    rendimiento: '60+ FPS en medios / 30+ FPS en altos',
+    rendimiento: 'Solo si ya tenés un monitor 4K',
   },
 ]
 
 export function ResolucionStep() {
   const { state, setResolucion } = useBuilderRapido()
+  const esOficina = state.uso === 'oficina'
 
   return (
     <div className="wizard-step-content">
-      <h2>¿Qué resolución necesitas?</h2>
+      <h2>¿Qué monitor vas a usar?</h2>
       <p className="wizard-description">
-        La resolución de tu monitor determina qué tan potente debe ser tu GPU y CPU.
+        La resolución es la nitidez de la imagen. Cuanto más alta, más potencia
+        necesita la PC para mover los juegos.
       </p>
+
+      {esOficina && (
+        <div className="aviso-inline">
+          <span className="material-symbols-outlined" aria-hidden="true">info</span>
+          <p>
+            Para trabajo y estudio esta elección <strong>no cambia las piezas</strong>.
+            Igual guardamos tu respuesta para el resumen.
+          </p>
+        </div>
+      )}
 
       <div className="resolucion-grid">
         {RESOLUCIONES.map((res) => (
@@ -46,6 +64,27 @@ export function ResolucionStep() {
           </button>
         ))}
       </div>
+
+      <button
+        type="button"
+        className="resolucion-no-se"
+        onClick={() => setResolucion('1080p')}
+      >
+        <span className="material-symbols-outlined" aria-hidden="true">help</span>
+        No sé qué monitor tengo — usar Full HD
+      </button>
+
+      <AyudaContextual titulo="¿Cómo sé qué monitor tengo?">
+        <p>
+          Mirá la caja o la etiqueta del monitor. Si dice <strong>1920 x 1080</strong>{' '}
+          es Full HD; si dice <strong>2560 x 1440</strong> es 2K; y si dice{' '}
+          <strong>3840 x 2160</strong> es 4K.
+        </p>
+        <p>
+          Si no lo encontrás, elegí Full HD: es la opción más común y la que
+          funciona bien en la mayoría de los monitores.
+        </p>
+      </AyudaContextual>
     </div>
   )
 }

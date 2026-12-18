@@ -1,4 +1,5 @@
 import { stEsHdd, stEsNvme } from '../lib/recomendacion-core'
+import { esRefrigeracionLiquida as esLiquida } from '../lib/compat-local'
 import type { CategoriaSlug, ComponenteCompat } from '../lib/compat-local'
 
 export interface Chip {
@@ -25,10 +26,6 @@ export function fabricanteGpu(c: ComponenteCompat): FabricanteGpu {
   if (/\b(rx|radeon|amd)\b/i.test(nombre)) return 'AMD'
   if (/\barc\b/i.test(nombre)) return 'Intel'
   return 'Otras'
-}
-
-function esLiquida(c: ComponenteCompat): boolean {
-  return /l[ií]quida/i.test(texto(c, 'type_name'))
 }
 
 function esAire(c: ComponenteCompat): boolean {

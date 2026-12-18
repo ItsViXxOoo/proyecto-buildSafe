@@ -1,12 +1,14 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useBuilderRapido } from '../context/BuilderRapidoContext'
+import { GlosarioModal } from '../builder-rapido/GlosarioModal'
+import { ResumenElecciones } from '../builder-rapido/ResumenElecciones'
 
 const PASOS = [
   { path: 'presupuesto', label: 'Presupuesto', icon: 'payments' },
-  { path: 'uso', label: 'Uso', icon: 'sports_esports' },
-  { path: 'resolucion', label: 'Resolución', icon: 'monitor' },
-  { path: 'detalles', label: 'Detalles', icon: 'tune' },
+  { path: 'uso', label: 'Para qué', icon: 'sports_esports' },
+  { path: 'resolucion', label: 'Monitor', icon: 'monitor' },
+  { path: 'detalles', label: 'Extras', icon: 'tune' },
   { path: 'finalizar', label: 'Finalizar', icon: 'check_circle' },
 ] as const
 
@@ -23,6 +25,7 @@ function WizardContent() {
   const { state } = useBuilderRapido()
   const location = useLocation()
   const navigate = useNavigate()
+  const [glosarioAbierto, setGlosarioAbierto] = useState(false)
 
   // Registrar el paso actual para que el detalle de componente
   // pueda volver a donde el usuario estaba (fallback sin ?volver=)
@@ -82,6 +85,18 @@ function WizardContent() {
         })}
       </div>
 
+      <div className="wizard-utilidades">
+        <ResumenElecciones />
+        <button
+          type="button"
+          className="wizard-glosario"
+          onClick={() => setGlosarioAbierto(true)}
+        >
+          <span className="material-symbols-outlined" aria-hidden="true">menu_book</span>
+          Glosario
+        </button>
+      </div>
+
       <div className="wizard-content">
         <Outlet />
       </div>
@@ -94,7 +109,7 @@ function WizardContent() {
             onClick={() => navigate(PASOS[currentIndex - 1].path)}
           >
             <span className="material-symbols-outlined">arrow_back</span>
-            Atras
+            Atrás
           </button>
         )}
         {currentIndex < PASOS.length - 1 && (
@@ -109,6 +124,10 @@ function WizardContent() {
           </button>
         )}
       </div>
+
+      {glosarioAbierto && (
+        <GlosarioModal onCerrar={() => setGlosarioAbierto(false)} />
+      )}
     </div>
   )
 }

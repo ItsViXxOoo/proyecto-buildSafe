@@ -13,34 +13,61 @@ interface UseComponentsResult {
   refresh: () => Promise<void>
 }
 
+/** Tamaño de página: PostgREST corta en 1000 filas por respuesta. */
+const PAGINA = 1000
+
+/**
+ * Descarga todo el catálogo activo paginando con `range`.
+ *
+ * Sin paginación, PostgREST devuelve como máximo 1000 filas: con el catálogo
+ * justo en ese límite, cualquier inserción nueva quedaba fuera del builder.
+ */
+async function fetchComponents(typeSlug?: string): Promise<Component[]> {
+  let typeId: string | null = null
+  if (typeSlug) {
+    const { data, error } = await supabase
+      .from('component_types')
+      .select('id')
+      .eq('slug', typeSlug)
+      .single()
+    if (error) throw error
+    typeId = data.id
+  }
+
+  const filas: Component[] = []
+  for (let desde = 0; ; desde += PAGINA) {
+    let query = supabase
+      .from('components')
+      .select('*')
+      .eq('is_active', true)
+      // `id` como desempate: sin un orden total la paginación puede repetir
+      // o saltar filas con el mismo nombre.
+      .order('name')
+      .order('id')
+      .range(desde, desde + PAGINA - 1)
+    if (typeId) query = query.eq('type_id', typeId)
+
+    const { data, error } = await query
+    if (error) throw error
+    const pagina = data ?? []
+    filas.push(...pagina)
+    if (pagina.length < PAGINA) break
+  }
+
+  return filas
+}
+
 async function fetchAll(typeSlug?: string) {
-  const [typesRes, compsRes] = await Promise.all([
+  const [typesRes, components] = await Promise.all([
     supabase.from('component_types').select('*').order('name'),
-    (async () => {
-      let query = supabase
-        .from('components')
-        .select('*')
-        .eq('is_active', true)
-        .order('name')
-      if (typeSlug) {
-        const { data: typeRow, error: typeErr } = await supabase
-          .from('component_types')
-          .select('id')
-          .eq('slug', typeSlug)
-          .single()
-        if (typeErr) throw typeErr
-        query = query.eq('type_id', typeRow.id)
-      }
-      return query
-    })(),
+    fetchComponents(typeSlug),
   ])
 
   if (typesRes.error) throw typesRes.error
-  if (compsRes.error) throw compsRes.error
 
   return {
     types: typesRes.data ?? [],
-    components: compsRes.data ?? [],
+    components,
   }
 }
 

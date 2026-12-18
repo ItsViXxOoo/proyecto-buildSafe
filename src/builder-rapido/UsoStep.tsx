@@ -1,33 +1,40 @@
 import { useBuilderRapido, type UsoPrincipal } from '../context/BuilderRapidoContext'
+import { AyudaContextual } from './AyudaContextual'
 
-const USOS: { valor: UsoPrincipal; label: string; icon: string; descripcion: string; implicacion: string }[] = [
+const USOS: {
+  valor: UsoPrincipal
+  label: string
+  icon: string
+  descripcion: string
+  implicacion: string
+}[] = [
   {
     valor: 'gaming',
     label: 'Gaming',
     icon: 'sports_esports',
-    descripcion: 'Jugar videojuegos con altos FPS',
-    implicacion: 'Prioriza GPU y CPU de alto rendimiento',
+    descripcion: 'Jugar con buena fluidez',
+    implicacion: 'En simple: la placa de video se lleva la mayor parte del presupuesto.',
   },
   {
     valor: 'oficina',
-    label: 'Oficina / Productividad',
+    label: 'Trabajo y estudio',
     icon: 'business_center',
-    descripcion: 'Trabajo, navegación, multitarea',
-    implicacion: 'Prioriza CPU, RAM y silencio',
+    descripcion: 'Navegador, planillas, documentos y videollamadas',
+    implicacion: 'En simple: no necesita una placa de video aparte.',
   },
   {
     valor: 'edicion',
-    label: 'Edición de Video',
+    label: 'Edición de video',
     icon: 'movie',
-    descripcion: 'Edición de video, renderizado 3D',
-    implicacion: 'Prioriza CPU cores, RAM y almacenamiento rápido',
+    descripcion: 'Editar video, fotos o trabajar en 3D',
+    implicacion: 'En simple: prioriza procesador, memoria y disco rápido.',
   },
   {
     valor: 'streaming',
     label: 'Streaming',
     icon: 'live_tv',
-    descripcion: 'Transmisión en vivo y contenido',
-    implicacion: 'Equilibrio CPU/GPU para codificación',
+    descripcion: 'Jugar y transmitir al mismo tiempo',
+    implicacion: 'En simple: reparte la potencia entre procesador y placa de video.',
   },
 ]
 
@@ -36,9 +43,10 @@ export function UsoStep() {
 
   return (
     <div className="wizard-step-content">
-      <h2>¿Para qué usarás tu PC?</h2>
+      <h2>¿Para qué vas a usar la PC?</h2>
       <p className="wizard-description">
-        Selecciona el uso principal. Esto nos ayuda a priorizar los componentes adecuados.
+        Elegí la actividad que más tiempo le vas a dedicar. Con eso decidimos en
+        qué gastar más y en qué no hace falta gastar.
       </p>
 
       <div className="uso-grid">
@@ -56,6 +64,14 @@ export function UsoStep() {
           </button>
         ))}
       </div>
+
+      <AyudaContextual titulo="¿Y si hago varias cosas?">
+        <p>
+          Elegí la que más tiempo te lleve. Por ejemplo, si trabajás y también
+          jugás, pero jugás más, elegí Gaming. No hace falta que sea perfecto:
+          después podés cambiar piezas en el resumen final.
+        </p>
+      </AyudaContextual>
     </div>
   )
 }

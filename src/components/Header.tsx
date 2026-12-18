@@ -2,33 +2,24 @@ import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../lib/auth-context'
 import { supabase } from '../lib/supabase'
-import type { User } from '@supabase/supabase-js'
+import { iniciales } from '../lib/iniciales'
 
 const NAV_LINKS = [
   { to: '/', label: 'Inicio' },
   { to: '/builder', label: 'PC Builder' },
-  { to: '/builder-rapido/presupuesto', label: 'Modo Rápido' },
   { to: '/', label: 'Montajes' },
   { to: '/', label: 'Guías' },
   { to: '/', label: 'Comparador' },
   { to: '/', label: 'Simulador' },
 ]
 
-function getInitials(user: User): string {
-  const fullName = user.user_metadata?.full_name as string | undefined
-  if (fullName) {
-    const parts = fullName.trim().split(/\s+/)
-    if (parts.length >= 2) {
-      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
-    }
-    return parts[0][0]?.toUpperCase() ?? 'U'
-  }
-  return user.email?.[0]?.toUpperCase() ?? 'U'
-}
-
 export function Header() {
   const { user, loading, toast } = useAuth()
   const [logoutError, setLogoutError] = useState<string | null>(null)
+  const avatarUrl =
+    typeof user?.user_metadata?.avatar_url === 'string'
+      ? user.user_metadata.avatar_url
+      : undefined
 
   async function handleLogout() {
     try {
@@ -77,9 +68,21 @@ export function Header() {
           )}
           {!loading && user && (
             <>
-              <span className="user-chip" title={user.email ?? ''}>
-                {getInitials(user)}
-              </span>
+              <Link
+                to="/perfil"
+                className="user-chip"
+                title="Ir a mi perfil"
+                aria-label="Ir a mi perfil"
+              >
+                {avatarUrl ? (
+                  <img src={avatarUrl} alt="" />
+                ) : (
+                  iniciales(
+                    user.user_metadata?.full_name as string | undefined,
+                    user.email,
+                  )
+                )}
+              </Link>
               <button
                 type="button"
                 className="btn btn-ghost btn-sm logout-btn"

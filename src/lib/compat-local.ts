@@ -38,6 +38,12 @@ export interface Violacion {
   tipos: CategoriaSlug[]
   /** Categoría cuyo dato está incompleto (solo avisos de datos). */
   origen?: CategoriaSlug
+  /**
+   * `'dato'` marca los avisos por información faltante del catálogo. No son
+   * advertencias de compatibilidad: se muestran como nota neutral y nunca
+   * cuentan en el badge del montaje.
+   */
+  clase?: 'dato'
 }
 
 interface Categoria {
@@ -243,6 +249,79 @@ function numero(valor: unknown): number | null {
 
 const esNulo = (v: unknown) => v === null || v === undefined
 
+/**
+ * Etiquetas legibles de los atributos que puede faltar en el catálogo.
+ * El motor (local y SQL) sigue usando nombres de columna; esto es solo para
+ * que la interfaz hable en español y no muestre `gpu_len_mm`.
+ */
+const ETIQUETAS_ATRIBUTO: Record<string, string> = {
+  gpu_len_mm: 'la longitud de la tarjeta gráfica',
+  max_gpu_len_mm: 'la longitud máxima de tarjeta gráfica del gabinete',
+  cooler_height_mm: 'la altura del disipador',
+  max_cooler_height_mm: 'la altura máxima de disipador del gabinete',
+  memory_slots: 'el número de ranuras de memoria',
+  ram_modules: 'la cantidad de módulos de memoria',
+  psu_watts: 'la potencia de la fuente',
+  socket: 'el socket',
+  ram_type: 'el tipo de memoria',
+  form_factor: 'el factor de forma',
+  supported_form_factors: 'los formatos de placa soportados',
+  cooler_sockets: 'los sockets de refrigeración soportados',
+  tdp_w: 'el consumo (TDP)',
+}
+
+/** Cómo se nombra una categoría esencial cuando falta por completo. */
+const FALTA_ESENCIAL: Record<string, string> = {
+  cpu: 'el procesador',
+  motherboard: 'la placa base',
+  ram: 'la memoria RAM',
+  psu: 'la fuente de poder',
+}
+
+export function etiquetaAtributo(attr: string): string {
+  return ETIQUETAS_ATRIBUTO[attr] ?? attr
+}
+
+/** `true` si la violación es solo información faltante del catálogo. */
+export const esAvisoDeDatos = (v: Violacion): boolean => v.clase === 'dato'
+
+/**
+ * Reescribe los mensajes canónicos del motor (idénticos a los del RPC) en
+ * español legible. Acepta también las filas que llegan del RPC, donde solo
+ * tenemos el texto.
+ */
+export function mensajeLegible(message: string): string {
+  const incompleto = /^Datos incompletos en (.+): falta ([a-z_]+)\.$/i.exec(message)
+  if (incompleto) {
+    return `${incompleto[1]}: no tenemos ${etiquetaAtributo(incompleto[2])}.`
+  }
+  const noNumerico = /^No se pudo evaluar ([a-z_]+) vs ([a-z_]+) \(valores no numéricos\)\.$/i.exec(
+    message,
+  )
+  if (noNumerico) {
+    return `No pudimos comparar ${etiquetaAtributo(noNumerico[1])} con ${etiquetaAtributo(
+      noNumerico[2],
+    )}.`
+  }
+  // Variante del RPC para reglas de suma (`sum_lte`).
+  const noNumericoSimple = /^No se pudo evaluar ([a-z_]+) \(valor no numérico\)\.$/i.exec(message)
+  if (noNumericoSimple) {
+    return `No pudimos interpretar ${etiquetaAtributo(noNumericoSimple[1])}.`
+  }
+  const esencial = /^Falta un componente esencial: ([a-z]+)\.$/i.exec(message)
+  if (esencial && esCategoria(esencial[1])) {
+    return `Falta elegir ${FALTA_ESENCIAL[esencial[1]] ?? metaCategoria(esencial[1]).labelCorto}.`
+  }
+  return message
+}
+
+/** Igual que `esAvisoDeDatos`, pero a partir del texto (filas del RPC). */
+export function esAvisoDeDatosTexto(message: string): boolean {
+  return (
+    /^Datos incompletos en /i.test(message) || /^No se pudo evaluar /i.test(message)
+  )
+}
+
 function incompleto(
   c: ComponenteCompat,
   attr: string,
@@ -255,6 +334,7 @@ function incompleto(
     message: `Datos incompletos en ${c.name}: falta ${attr}.`,
     tipos: [origen],
     origen,
+    clase: 'dato',
   }
 }
 
@@ -273,7 +353,18 @@ function noNumerico(regla: Regla, tipos: CategoriaSlug[]): Violacion {
     severity: 'warning',
     message: `No se pudo evaluar ${regla.attrA} vs ${regla.attrB ?? regla.attrA} (valores no numéricos).`,
     tipos,
+    clase: 'dato',
   }
+}
+
+/**
+ * Refrigeración líquida (AIO): no tiene altura de torre, así que la regla de
+ * altura del gabinete no aplica y no debe generar avisos por dato faltante.
+ */
+export function esRefrigeracionLiquida(c: ComponenteCompat | undefined): boolean {
+  if (!c) return false
+  const specs = (c.specs ?? {}) as Record<string, unknown>
+  return /l[ií]quida/i.test(String(specs.type_name ?? ''))
 }
 
 /** Suma de TDP de todos los componentes salvo la fuente (igual que el RPC). */
@@ -322,6 +413,10 @@ export function evaluarBuild(sel: Seleccion): Violacion[] {
       if (Math.ceil(sumaTdp(sel) * MARGEN_PSU) > watts) out.push(violacion(regla, ['psu']))
       continue
     }
+
+    // Un AIO no tiene altura de torre: la regla de altura no le aplica ni debe
+    // avisar de un dato que no existe por diseño.
+    if (regla.attrA === 'cooler_height_mm' && esRefrigeracionLiquida(sel.cooler)) continue
 
     const a = sel[regla.tipoA]
     if (!a) continue
@@ -426,6 +521,7 @@ export function evaluarCandidato(
 export type EstadoTipo =
   | 'incompatible'
   | 'advertencia'
+  | 'sin-datos'
   | 'compatible'
   | 'seleccionado'
   | 'pendiente'
@@ -445,14 +541,32 @@ export function estadoCandidato(
   const violaciones = evaluarCandidato(slug, candidato, sel)
   const errores = violaciones.filter((v) => v.severity === 'error')
   if (errores.length > 0) {
-    return { tipo: 'incompatible', etiqueta: 'Incompatible', detalle: errores[0].message }
+    return {
+      tipo: 'incompatible',
+      etiqueta: 'Incompatible',
+      detalle: mensajeLegible(errores[0].message),
+    }
   }
-  const avisos = violaciones.filter((v) => v.severity === 'warning')
-  if (avisos.length > 0) {
-    return { tipo: 'advertencia', etiqueta: 'Advertencia', detalle: avisos[0].message }
-  }
+  // Lo ya elegido manda: una pieza seleccionada no debe verse "con problemas"
+  // por un dato que el catálogo no informa.
   if (sel[slug]?.id === candidato.id) {
     return { tipo: 'seleccionado', etiqueta: 'Seleccionado' }
+  }
+  const avisos = violaciones.filter((v) => v.severity === 'warning' && !esAvisoDeDatos(v))
+  if (avisos.length > 0) {
+    return {
+      tipo: 'advertencia',
+      etiqueta: 'Advertencia',
+      detalle: mensajeLegible(avisos[0].message),
+    }
+  }
+  const datos = violaciones.filter(esAvisoDeDatos)
+  if (datos.length > 0) {
+    return {
+      tipo: 'sin-datos',
+      etiqueta: 'Dato no informado',
+      detalle: mensajeLegible(datos[0].message),
+    }
   }
   const contraparte = CONTRAPARTE[slug]
   if (contraparte && !sel[contraparte]) {
@@ -465,43 +579,77 @@ export function estadoCandidato(
   return { tipo: 'compatible', etiqueta: 'Compatible' }
 }
 
-export interface CuelloBotella {
-  tipo: 'cpu' | 'gpu' | 'equilibrado' | 'sin-datos'
+export interface EstadoSlot {
+  tipo: 'vacio' | 'ok' | 'advertencia' | 'sin-datos' | 'error'
   etiqueta: string
-  detalle: string
+  detalle?: string
+  esencial: boolean
+  violaciones: Violacion[]
 }
 
-/** Comparación simple por tiers (1-5) entre CPU y GPU. */
-export function cuelloBotella(sel: Seleccion): CuelloBotella {
-  const cpuTier = sel.cpu?.performance_tier ?? null
-  const gpuTier = sel.gpu?.performance_tier ?? null
-  if (cpuTier === null || gpuTier === null) {
-    return {
-      tipo: 'sin-datos',
-      etiqueta: 'Sin datos',
-      detalle: 'Elige CPU y GPU para estimar el balance del equipo.',
+/**
+ * Estado por categoría de la build actual, atribuyendo cada violación a las
+ * categorías que participan en ella. Se usa en el resumen y en el stepper.
+ */
+export function estadosDeSlots(sel: Seleccion): Record<CategoriaSlug, EstadoSlot> {
+  const violaciones = evaluarBuild(sel)
+  const out = {} as Record<CategoriaSlug, EstadoSlot>
+
+  for (const slug of CATEGORIA_SLUGS) {
+    const esencial = ESENCIALES.includes(slug)
+    const comp = sel[slug]
+    if (!comp) {
+      out[slug] = {
+        tipo: 'vacio',
+        etiqueta: esencial ? 'Falta (esencial)' : 'Sin elegir',
+        esencial,
+        violaciones: [],
+      }
+      continue
+    }
+
+    const propias = violaciones.filter(
+      (v) => v.tipos.includes(slug) && (v.origen === undefined || v.origen === slug),
+    )
+    const errores = propias.filter((v) => v.severity === 'error')
+    const avisos = propias.filter((v) => v.severity === 'warning' && !esAvisoDeDatos(v))
+    const datos = propias.filter(esAvisoDeDatos)
+
+    if (errores.length > 0) {
+      out[slug] = {
+        tipo: 'error',
+        etiqueta: 'Incompatible',
+        detalle: mensajeLegible(errores[0].message),
+        esencial,
+        violaciones: propias,
+      }
+    } else if (avisos.length > 0) {
+      out[slug] = {
+        tipo: 'advertencia',
+        etiqueta: 'Advertencia',
+        detalle: mensajeLegible(avisos[0].message),
+        esencial,
+        violaciones: propias,
+      }
+    } else if (datos.length > 0) {
+      out[slug] = {
+        tipo: 'sin-datos',
+        etiqueta: 'Dato no informado',
+        detalle: mensajeLegible(datos[0].message),
+        esencial,
+        violaciones: propias,
+      }
+    } else {
+      out[slug] = {
+        tipo: 'ok',
+        etiqueta: 'Compatible',
+        esencial,
+        violaciones: [],
+      }
     }
   }
-  const diff = cpuTier - gpuTier
-  if (diff >= 2) {
-    return {
-      tipo: 'gpu',
-      etiqueta: `GPU −${diff} tiers`,
-      detalle: 'La GPU queda por debajo de la CPU: será el límite en juegos y render.',
-    }
-  }
-  if (diff <= -2) {
-    return {
-      tipo: 'cpu',
-      etiqueta: `CPU −${Math.abs(diff)} tiers`,
-      detalle: 'La CPU queda por debajo de la GPU: puede limitar el rendimiento.',
-    }
-  }
-  return {
-    tipo: 'equilibrado',
-    etiqueta: 'Equilibrado',
-    detalle: 'CPU y GPU están en niveles similares (diferencia menor a 2 tiers).',
-  }
+
+  return out
 }
 
 export interface CargaPsu {

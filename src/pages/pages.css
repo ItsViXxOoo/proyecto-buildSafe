@@ -386,3 +386,12 @@
     padding: 48px 0;
   }
 }
+
+.modos-ayuda {
+  margin: 20px auto 0;
+  max-width: 640px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--color-muted);
+  line-height: 1.6;
+}

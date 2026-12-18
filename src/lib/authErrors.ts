@@ -1,7 +1,10 @@
+/** Correo que ya pertenece a una cuenta. */
+export const EMAIL_YA_REGISTRADO = 'Ese correo ya tiene una cuenta.'
+
 const MESSAGES: Record<string, string> = {
   'Invalid login credentials': 'Correo o contraseña incorrectos.',
-  'user already registered': 'Ese email ya está registrado.',
-  'User already registered': 'Ese email ya está registrado.',
+  'user already registered': EMAIL_YA_REGISTRADO,
+  'User already registered': EMAIL_YA_REGISTRADO,
   'Password should be at least 6 characters.':
     'La contraseña debe tener al menos 8 caracteres.',
   'Email not confirmed': 'Tu email aún no fue confirmado. Revisá tu bandeja.',
@@ -15,7 +18,7 @@ export function authErrorMessage(error: unknown): string {
   if (error && typeof error === 'object' && 'message' in error) {
     const message = String((error as { message: unknown }).message)
     if (MESSAGES[message]) return MESSAGES[message]
-    if (/already registered/i.test(message)) return MESSAGES['user already registered']
+    if (/already registered/i.test(message)) return EMAIL_YA_REGISTRADO
     return message
   }
   return 'Ocurrió un error. Intentá de nuevo.'

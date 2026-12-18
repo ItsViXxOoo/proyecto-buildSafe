@@ -15,10 +15,13 @@ import { ResolucionStep } from './builder-rapido/ResolucionStep'
 import { DetallesStep } from './builder-rapido/DetallesStep'
 import { FinalizarStep } from './builder-rapido/FinalizarStep'
 import { BuilderAvanzadoPage } from './builder-avanzado/BuilderAvanzadoPage'
+import { PerfilPage } from './pages/PerfilPage'
+import { PageSkeleton } from './components/PageSkeleton'
 import './App.css'
 import './components/chrome.css'
 import './pages/pages.css'
 import './pages/detalle-componente.css'
+import './pages/perfil.css'
 import './builder-rapido/builder-rapido.css'
 import './builder-avanzado/builder-avanzado.css'
 
@@ -30,10 +33,7 @@ function Layout() {
       <Header />
       <main>
         {loading ? (
-          <div className="loading-screen">
-            <span className="material-symbols-outlined icon-spin">autorenew</span>
-            <p>Cargando...</p>
-          </div>
+          <PageSkeleton />
         ) : (
           <Outlet />
         )}
@@ -53,6 +53,7 @@ export default function App() {
           <Route path="/registro" element={<RegisterPage />} />
           <Route path="/builder" element={<BuilderInfoPage />} />
           <Route path="/builder-avanzado" element={<BuilderAvanzadoPage />} />
+          <Route path="/perfil" element={<PerfilPage />} />
           <Route path="/builder-rapido" element={<BuilderRapidoWizard />}>
             <Route path="presupuesto" element={<PresupuestoStep />} />
             <Route path="uso" element={<UsoStep />} />

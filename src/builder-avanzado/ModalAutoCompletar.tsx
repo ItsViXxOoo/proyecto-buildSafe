@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { Resolucion, UsoPrincipal } from '../lib/recomendacion-core'
+import { fmtPrecio } from '../lib/formato'
+import { useFocoModal } from '../lib/useFocoModal'
 
 export interface InputAutoCompletar {
   presupuesto: number
@@ -36,6 +38,8 @@ export function ModalAutoCompletar({ onCerrar, onAplicar, error }: Props) {
   const [presupuesto, setPresupuesto] = useState(1200)
   const [uso, setUso] = useState<UsoPrincipal>('gaming')
   const [resolucion, setResolucion] = useState<Resolucion>('1440p')
+  const ref = useRef<HTMLDivElement>(null)
+  useFocoModal(true, ref, onCerrar)
 
   const valido = Number.isFinite(presupuesto) && presupuesto >= 200
 
@@ -49,7 +53,7 @@ export function ModalAutoCompletar({ onCerrar, onAplicar, error }: Props) {
         if (e.target === e.currentTarget) onCerrar()
       }}
     >
-      <div className="modal-card avanzado-modal-auto">
+      <div className="modal-card avanzado-modal-auto" ref={ref} tabIndex={-1}>
         <div className="modal-header">
           <div>
             <h3>Auto-completar sugerencias</h3>
@@ -64,7 +68,7 @@ export function ModalAutoCompletar({ onCerrar, onAplicar, error }: Props) {
           <label className="avanzado-field">
             <span className="avanzado-field-label">Presupuesto (USD)</span>
             <div className="avanzado-presupuesto">
-              <span>$</span>
+              <span>US$</span>
               <input
                 type="number"
                 min={200}
@@ -82,7 +86,7 @@ export function ModalAutoCompletar({ onCerrar, onAplicar, error }: Props) {
                   className={`avanzado-preset${presupuesto === p ? ' activo' : ''}`}
                   onClick={() => setPresupuesto(p)}
                 >
-                  ${p.toLocaleString('es-CL')}
+                  {fmtPrecio(p)}
                 </button>
               ))}
             </div>
