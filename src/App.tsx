@@ -1,9 +1,9 @@
+import { lazy, Suspense } from 'react'
 import { Outlet, Route, Routes } from 'react-router-dom'
 import { Header } from './components/Header'
 import { Footer } from './components/Footer'
 import { useAuth } from './lib/auth-context'
 import { BuilderRapidoProvider } from './context/BuilderRapidoContext'
-import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { BuilderInfoPage } from './pages/BuilderInfoPage'
@@ -26,13 +26,22 @@ import './pages/perfil.css'
 import './builder-rapido/builder-rapido.css'
 import './builder-avanzado/builder-avanzado.css'
 
+// La landing usa motion + lucide + Tailwind; se carga en su propio chunk para
+// que el resto de la app no pague ese peso.
+const HomePage = lazy(() =>
+  import('./pages/HomePage').then((m) => ({ default: m.HomePage })),
+)
+
 function Layout() {
   const { loading } = useAuth()
 
   return (
     <>
       <Header />
-      <main>
+      <a href="#contenido-principal" className="skip-link">
+        Saltar al contenido
+      </a>
+      <main id="contenido-principal" tabIndex={-1}>
         {loading ? (
           <PageSkeleton />
         ) : (
@@ -49,7 +58,14 @@ export default function App() {
     <BuilderRapidoProvider>
       <Routes>
         <Route element={<Layout />}>
-          <Route path="/" element={<HomePage />} />
+          <Route
+            path="/"
+            element={
+              <Suspense fallback={<PageSkeleton />}>
+                <HomePage />
+              </Suspense>
+            }
+          />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/registro" element={<RegisterPage />} />
           <Route path="/builder" element={<BuilderInfoPage />} />

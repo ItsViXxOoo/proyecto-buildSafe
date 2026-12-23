@@ -7,11 +7,13 @@ import { iniciales } from '../lib/iniciales'
 const NAV_LINKS = [
   { to: '/', label: 'Inicio' },
   { to: '/builder', label: 'PC Builder' },
-  { to: '/montajes', label: 'Montajes' },
-  { to: '/guias', label: 'Guías' },
-  { to: '/comparador', label: 'Comparador' },
-  { to: '/simulador', label: 'Simulador' },
+  { to: '/montajes', label: 'Montajes', pronto: true },
+  { to: '/guias', label: 'Guías', pronto: true },
+  { to: '/comparador', label: 'Comparador', pronto: true },
+  { to: '/simulador', label: 'Simulador', pronto: true },
 ]
+
+const ESCRITORIO_MQ = '(min-width: 1240px)'
 
 export function Header() {
   const { user, loading, toast } = useAuth()
@@ -56,7 +58,7 @@ export function Header() {
   }, [menuAbierto])
 
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 961px)')
+    const mq = window.matchMedia(ESCRITORIO_MQ)
     const onCambio = (e: MediaQueryListEvent) => {
       if (e.matches) setMenuAbierto(false)
     }
@@ -93,6 +95,7 @@ export function Header() {
                 className={({ isActive }) => (isActive ? 'active' : undefined)}
               >
                 {item.label}
+                {item.pronto && <span className="nav-soon">Pronto</span>}
               </NavLink>
             ))}
           </nav>
@@ -165,6 +168,7 @@ export function Header() {
                 className={({ isActive }) => (isActive ? 'active' : undefined)}
               >
                 {item.label}
+                {item.pronto && <span className="nav-soon">Pronto</span>}
               </NavLink>
             ))}
           </nav>
