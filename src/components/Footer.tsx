@@ -1,23 +1,11 @@
 import { Link } from 'react-router-dom'
 
-const COLUMNS: {
-  title: string
-  links: { label: string; to: string; pronto?: boolean }[]
-}[] = [
+const COLUMNS = [
   {
     title: 'Plataforma',
     links: [
       { label: 'PC Builder', to: '/builder' },
-      { label: 'Modo Rápido', to: '/builder-rapido/presupuesto' },
-      { label: 'Modo Avanzado', to: '/builder-avanzado' },
-      { label: 'Cómo funciona', to: '/#como-funciona' },
-    ],
-  },
-  {
-    title: 'Próximamente',
-    links: [
       { label: 'Montajes', to: '/montajes' },
-      { label: 'Guías', to: '/guias' },
       { label: 'Comparador', to: '/comparador' },
       { label: 'Simulador', to: '/simulador' },
     ],
@@ -25,15 +13,34 @@ const COLUMNS: {
   {
     title: 'Recursos',
     links: [
-      { label: 'Preguntas frecuentes', to: '/#preguntas-frecuentes' },
-      { label: 'Compatibilidad', to: '/#compatibilidad' },
+      { label: 'Guías', to: '/guias' },
+      { label: 'Blog', to: '/blog' },
       { label: 'Centro de ayuda', to: '/centro-de-ayuda' },
-      { label: 'Contacto', to: '/contacto' },
+      { label: 'FAQ', to: '/faq' },
     ],
   },
   {
-    title: 'Legal',
+    title: 'Comunidad',
     links: [
+      { label: 'Montajes de la comunidad', to: '/montajes' },
+      { label: 'Perfil público', to: '/perfil-publico' },
+      { label: 'Notificaciones', to: '/notificaciones' },
+    ],
+  },
+  {
+    title: 'Soporte',
+    links: [
+      { label: 'Contacto', to: '/contacto' },
+      { label: 'Términos', to: '/terminos' },
+      { label: 'Privacidad', to: '/privacidad' },
+    ],
+  },
+  {
+    title: 'Compañía',
+    links: [
+      { label: 'Centro de ayuda', to: '/centro-de-ayuda' },
+      { label: 'Contacto', to: '/contacto' },
+      { label: 'FAQ', to: '/faq' },
       { label: 'Términos', to: '/terminos' },
       { label: 'Privacidad', to: '/privacidad' },
     ],
@@ -52,12 +59,10 @@ export function Footer() {
             <span>BuildSafe</span>
           </Link>
           <p>
-            Armá tu PC sin miedo: recomendaciones claras, cada elección explicada
-            y compatibilidad verificada antes de comprar.
+            La plataforma más precisa para diseñar y validar tu PC personalizado.
           </p>
           <p className="copyright">
-            © {new Date().getFullYear()} BuildSafe. Todos los derechos
-            reservados.
+            © 2024 BuildSafe. Todos los derechos reservados.
           </p>
         </div>
         {COLUMNS.map((col) => (
@@ -66,12 +71,7 @@ export function Footer() {
             <ul>
               {col.links.map((link) => (
                 <li key={link.label}>
-                  <Link to={link.to}>
-                    {link.label}
-                    {link.pronto && (
-                      <span className="footer-soon">Pronto</span>
-                    )}
-                  </Link>
+                  <Link to={link.to}>{link.label}</Link>
                 </li>
               ))}
             </ul>
