@@ -1,0 +1,125 @@
+/*
+ * ScrollGradientReveal: revelado de gradiente por scroll.
+ * Scopeado bajo .sgr. El canvas sticky ocupa una pantalla y el contenedor
+ * suma `scrollLength` pantallas para dar recorrido al efecto.
+ */
+
+.sgr {
+  position: relative;
+  height: calc(var(--sgr-len, 2) * 100vh);
+  height: calc(var(--sgr-len, 2) * 100svh);
+  background: var(--sgr-before, #faf8ff);
+}
+
+.sgr__sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--sgr-before, #faf8ff);
+}
+
+.sgr__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sgr__fallback {
+  position: absolute;
+  inset: 0;
+  display: none;
+  opacity: var(--sgr-p, 0);
+  background: linear-gradient(
+    180deg,
+    var(--sgr-grad-a, #2563eb) 0%,
+    var(--sgr-grad-b, #1e3a8a) 48%,
+    var(--sgr-after, #020617) 100%
+  );
+}
+
+.sgr[data-render='fallback'] .sgr__canvas {
+  display: none;
+}
+
+.sgr[data-render='fallback'] .sgr__fallback {
+  display: block;
+}
+
+.sgr__content {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.sgr__text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--header-h, 64px) + 24px) 24px 32px;
+  text-align: center;
+  will-change: opacity, transform;
+}
+
+.sgr__text--before {
+  color: #0f172a;
+  opacity: clamp(0, calc((0.46 - var(--sgr-p, 0)) * 7), 1);
+  transform: translate3d(0, calc(var(--sgr-p, 0) * -26px), 0);
+}
+
+.sgr__text--after {
+  color: #ffffff;
+  opacity: clamp(0, calc((var(--sgr-p, 0) - 0.56) * 6.5), 1);
+  transform: translate3d(0, calc((1 - var(--sgr-p, 0)) * 26px), 0);
+}
+
+.sgr .sgr__title {
+  margin: 0;
+  max-width: 17ch;
+  font-size: var(--sgr-title-size, clamp(1.9rem, 4.8vw, 3.6rem));
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.sgr .sgr__sub {
+  margin: 18px 0 0;
+  max-width: 34rem;
+  font-size: var(--sgr-sub-size, clamp(1rem, 2vw, 1.3rem));
+  font-weight: 500;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.sgr__text--before .sgr__sub {
+  color: #475569;
+}
+
+.sgr__text--after .sgr__sub {
+  color: #cbd5e1;
+}
+
+@media (max-width: 640px) {
+  .sgr .sgr__title {
+    max-width: 15ch;
+  }
+
+  .sgr__text {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sgr__text {
+    transform: none !important;
+  }
+}

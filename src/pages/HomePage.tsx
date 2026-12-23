@@ -3,7 +3,6 @@ import {
   BookOpen,
   Check,
   CheckCircle2,
-  ChevronDown,
   CircleAlert,
   CircleCheck,
   CircleX,
@@ -12,7 +11,6 @@ import {
   Cpu,
   Fan,
   Gamepad2,
-  HardDrive,
   Layers,
   ListChecks,
   MemoryStick,
@@ -26,23 +24,17 @@ import {
   Wrench,
   Zap,
 } from 'lucide-react'
-import {
-  LazyMotion,
-  domAnimation,
-  m,
-  useReducedMotion,
-  type Variants,
-} from 'motion/react'
+import { LazyMotion, domAnimation } from 'motion/react'
 import type { ComponentType } from 'react'
 import { Link } from 'react-router-dom'
 import { FaqAccordion, type FaqItem } from '../components/landing/FaqAccordion'
 import { Reveal } from '../components/landing/Reveal'
+import { ScrollGradientReveal } from '../components/landing/ScrollGradientReveal'
+import { BuildSafeHero } from '../components/landing/hero/BuildSafeHero'
 import '../styles/tailwind.css'
 import './home.css'
 
 type Icono = ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' | 'false' }>
-
-const EASE = [0.22, 1, 0.36, 1] as const
 
 const CONTAINER =
   'tw:mx-auto tw:w-full tw:max-w-6xl tw:px-5 tw:sm:px-6 tw:lg:px-8'
@@ -82,39 +74,6 @@ const STATS = [
     value: '5',
     label: 'pasos del Modo Rápido',
     detail: 'sin conocimientos técnicos',
-  },
-]
-
-const PIEZAS: { icon: Icono; categoria: string; modelo: string; detalle: string }[] = [
-  {
-    icon: Cpu,
-    categoria: 'Procesador',
-    modelo: 'Ryzen 5 5600',
-    detalle: '6 núcleos · 12 hilos',
-  },
-  {
-    icon: Gamepad2,
-    categoria: 'Placa de video',
-    modelo: 'GeForce RTX 3060',
-    detalle: '12 GB de memoria',
-  },
-  {
-    icon: MemoryStick,
-    categoria: 'Memoria RAM',
-    modelo: '16 GB DDR4',
-    detalle: '2 × 8 GB · 3200 MHz',
-  },
-  {
-    icon: HardDrive,
-    categoria: 'Almacenamiento',
-    modelo: 'SSD NVMe 1 TB',
-    detalle: 'Carga rápida del sistema',
-  },
-  {
-    icon: Power,
-    categoria: 'Fuente',
-    modelo: '650 W 80+ Bronze',
-    detalle: 'Con certificación real',
   },
 ]
 
@@ -407,266 +366,11 @@ function SectionHeader({
 }
 
 export function HomePage() {
-  const reduce = useReducedMotion()
-  const sinMovimiento = reduce === true
-
-  const heroContainer: Variants = {
-    hidden: {},
-    show: {
-      transition: {
-        staggerChildren: sinMovimiento ? 0 : 0.09,
-        delayChildren: 0.05,
-      },
-    },
-  }
-
-  const heroItem: Variants = {
-    hidden: sinMovimiento ? { opacity: 1 } : { opacity: 0, y: 16 },
-    show: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: sinMovimiento ? 0 : 0.55, ease: EASE },
-    },
-  }
-
-  const listContainer: Variants = {
-    hidden: {},
-    show: {
-      transition: {
-        staggerChildren: sinMovimiento ? 0 : 0.07,
-        delayChildren: sinMovimiento ? 0 : 0.3,
-      },
-    },
-  }
-
-  const listItem: Variants = {
-    hidden: sinMovimiento ? { opacity: 1 } : { opacity: 0, x: -8 },
-    show: {
-      opacity: 1,
-      x: 0,
-      transition: { duration: sinMovimiento ? 0 : 0.4, ease: 'easeOut' },
-    },
-  }
-
   return (
     <LazyMotion features={domAnimation} strict>
       <div className="home tw:bg-[#faf8ff] tw:text-slate-900 tw:antialiased">
         {/* ============================== HERO ============================== */}
-        <section className="tw:relative tw:overflow-hidden">
-          <div aria-hidden="true" className="tw:pointer-events-none tw:absolute tw:inset-0">
-            <div className="home-grid-bg tw:absolute tw:inset-0" />
-            <div className="home-glow-blue tw:absolute tw:-top-44 tw:left-1/2 tw:h-[540px] tw:w-[860px] tw:-translate-x-1/2" />
-            <div className="home-glow-violet tw:absolute tw:-right-40 tw:top-8 tw:h-[420px] tw:w-[420px]" />
-          </div>
-
-          <div
-            className={`${CONTAINER} tw:relative tw:pb-20 tw:pt-12 tw:sm:pt-16 tw:lg:pb-28 tw:lg:pt-24`}
-          >
-            <div className="tw:grid tw:items-center tw:gap-14 tw:lg:grid-cols-[1.04fr_0.96fr] tw:lg:gap-12 tw:xl:gap-16">
-              {/* Copy */}
-              <m.div
-                variants={heroContainer}
-                initial={sinMovimiento ? false : 'hidden'}
-                animate="show"
-                className="tw:relative tw:z-10"
-              >
-                <m.div variants={heroItem}>
-                  <span className="tw:inline-flex tw:items-center tw:gap-2 tw:rounded-full tw:border tw:border-emerald-200/80 tw:bg-white/80 tw:px-3.5 tw:py-1.5 tw:text-xs tw:font-semibold tw:text-emerald-800 tw:shadow-sm tw:backdrop-blur">
-                    <span className="tw:relative tw:flex tw:size-2">
-                      <span className="home-ping tw:absolute tw:inline-flex tw:h-full tw:w-full tw:rounded-full tw:bg-emerald-400" />
-                      <span className="tw:relative tw:inline-flex tw:size-2 tw:rounded-full tw:bg-emerald-500" />
-                    </span>
-                    Te avisamos si las piezas no encajan
-                  </span>
-                </m.div>
-
-                <m.h1
-                  variants={heroItem}
-                  className="tw:mt-5 tw:text-balance tw:text-[clamp(2.5rem,5.6vw,4.1rem)] tw:font-bold tw:leading-[1.05] tw:tracking-[-0.035em] tw:text-slate-950"
-                >
-                  Armá tu PC{' '}
-                  <span className="home-gradient-text">sin miedo.</span>
-                </m.h1>
-
-                <m.p
-                  variants={heroItem}
-                  className="tw:mt-6 tw:max-w-xl tw:text-pretty tw:text-base tw:leading-relaxed tw:text-slate-600 tw:sm:text-lg"
-                >
-                  Contanos cuánto querés gastar y para qué la vas a usar.
-                  BuildSafe elige las piezas por vos, te explica cada decisión y
-                  revisa que todo sea compatible antes de comprar.
-                </m.p>
-
-                <m.div
-                  variants={heroItem}
-                  className="tw:mt-8 tw:flex tw:flex-col tw:gap-3 tw:sm:flex-row tw:sm:items-center"
-                >
-                  <Link
-                    to="/builder-rapido/presupuesto"
-                    className={BTN_PRIMARY}
-                  >
-                    Armar mi PC
-                    <ArrowRight
-                      className="tw:size-4 tw:transition-transform tw:duration-200 tw:group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                  <a href="#como-funciona" className={BTN_SECONDARY}>
-                    Ver cómo funciona
-                    <ChevronDown className="tw:size-4" aria-hidden="true" />
-                  </a>
-                </m.div>
-
-                <m.ul
-                  variants={heroItem}
-                  className="tw:mt-7 tw:flex tw:flex-wrap tw:gap-x-5 tw:gap-y-2 tw:text-sm tw:text-slate-600"
-                >
-                  {[
-                    'Sin conocimientos técnicos',
-                    'Te explicamos cada pieza',
-                    'Revisamos la compatibilidad',
-                  ].map((item) => (
-                    <li key={item} className="tw:flex tw:items-center tw:gap-1.5">
-                      <Check
-                        className="tw:size-4 tw:text-emerald-600"
-                        aria-hidden="true"
-                      />
-                      {item}
-                    </li>
-                  ))}
-                </m.ul>
-              </m.div>
-
-              {/* Mockup liviano del builder */}
-              <m.div
-                variants={heroContainer}
-                initial={sinMovimiento ? false : 'hidden'}
-                animate="show"
-                className="tw:relative tw:mx-auto tw:w-full tw:max-w-lg tw:lg:max-w-none"
-              >
-                <div
-                  aria-hidden="true"
-                  className="home-glow-blue tw:pointer-events-none tw:absolute tw:-inset-10 tw:scale-110"
-                />
-
-                <m.div
-                  variants={heroItem}
-                  className="tw:relative tw:z-10 tw:rounded-2xl tw:border tw:border-slate-200/80 tw:bg-white tw:p-4 tw:shadow-card tw:sm:p-5"
-                >
-                  <div className="tw:flex tw:items-center tw:justify-between tw:gap-3">
-                    <div className="tw:flex tw:items-center tw:gap-3">
-                      <span className="tw:flex tw:size-10 tw:flex-shrink-0 tw:items-center tw:justify-center tw:rounded-xl tw:bg-brand-600 tw:text-white tw:shadow-glow">
-                        <ShieldCheck className="tw:size-5" aria-hidden="true" />
-                      </span>
-                      <div>
-                        <p className="tw:text-sm tw:font-semibold tw:text-slate-950">
-                          Tu PC recomendada
-                        </p>
-                        <p className="tw:text-xs tw:text-slate-500">
-                          Gaming · Monitor Full HD
-                        </p>
-                      </div>
-                    </div>
-                    <span className="tw:flex-shrink-0 tw:rounded-full tw:bg-brand-50 tw:px-3 tw:py-1 tw:text-xs tw:font-semibold tw:text-brand-700 tw:ring-1 tw:ring-brand-100">
-                      US$ 1.000
-                    </span>
-                  </div>
-
-                  <m.ul
-                    variants={listContainer}
-                    initial={sinMovimiento ? false : 'hidden'}
-                    animate="show"
-                    className="tw:mt-4 tw:divide-y tw:divide-slate-100 tw:border-y tw:border-slate-100"
-                  >
-                    {PIEZAS.map((pieza) => {
-                      const Icon = pieza.icon
-                      return (
-                        <m.li
-                          key={pieza.categoria}
-                          variants={listItem}
-                          className="tw:flex tw:items-center tw:gap-3 tw:py-3"
-                        >
-                          <span className="tw:flex tw:size-9 tw:flex-shrink-0 tw:items-center tw:justify-center tw:rounded-lg tw:bg-slate-50 tw:text-slate-500 tw:ring-1 tw:ring-slate-200/70">
-                            <Icon className="tw:size-4" aria-hidden="true" />
-                          </span>
-                          <div className="tw:min-w-0 tw:flex-1">
-                            <p className="tw:text-[10px] tw:font-semibold tw:uppercase tw:tracking-[0.12em] tw:text-slate-400">
-                              {pieza.categoria}
-                            </p>
-                            <p className="tw:truncate tw:text-sm tw:font-semibold tw:text-slate-900">
-                              {pieza.modelo}
-                            </p>
-                            <p className="tw:truncate tw:text-xs tw:text-slate-500">
-                              {pieza.detalle}
-                            </p>
-                          </div>
-                          <CircleCheck
-                            className="tw:size-5 tw:flex-shrink-0 tw:text-emerald-500"
-                            aria-hidden="true"
-                          />
-                        </m.li>
-                      )
-                    })}
-                  </m.ul>
-
-                  <div className="tw:mt-4 tw:flex tw:items-center tw:gap-3 tw:rounded-xl tw:border tw:border-emerald-200/80 tw:bg-emerald-50 tw:px-3.5 tw:py-3">
-                    <span className="tw:flex tw:size-8 tw:flex-shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:bg-emerald-500/15 tw:text-emerald-700">
-                      <ShieldCheck className="tw:size-4" aria-hidden="true" />
-                    </span>
-                    <div className="tw:min-w-0">
-                      <p className="tw:text-sm tw:font-semibold tw:text-emerald-900">
-                        Piezas compatibles
-                      </p>
-                      <p className="tw:text-xs tw:text-emerald-700">
-                        8 reglas verificadas · 0 problemas detectados
-                      </p>
-                    </div>
-                  </div>
-                </m.div>
-
-                {/* Tarjeta flotante superior */}
-                <m.div
-                  variants={heroItem}
-                  className="tw:absolute tw:-top-12 tw:right-1 tw:z-20 tw:sm:-right-4 tw:lg:-right-5"
-                >
-                  <div className="home-float tw:flex tw:items-center tw:gap-2.5 tw:rounded-xl tw:border tw:border-slate-200/80 tw:bg-white/95 tw:px-3.5 tw:py-2.5 tw:shadow-card tw:backdrop-blur">
-                    <span className="tw:flex tw:size-8 tw:items-center tw:justify-center tw:rounded-full tw:bg-emerald-100 tw:text-emerald-700">
-                      <CircleCheck className="tw:size-4" aria-hidden="true" />
-                    </span>
-                    <div>
-                      <p className="tw:text-xs tw:font-semibold tw:text-slate-950">
-                        Todo encaja
-                      </p>
-                      <p className="tw:text-[11px] tw:text-slate-500">
-                        Sin incompatibilidades
-                      </p>
-                    </div>
-                  </div>
-                </m.div>
-
-                {/* Tarjeta flotante inferior */}
-                <m.div
-                  variants={heroItem}
-                  className="tw:absolute tw:-bottom-7 tw:-left-1 tw:z-20 tw:sm:-left-4 tw:lg:-left-6"
-                >
-                  <div className="home-float-delayed tw:flex tw:items-center tw:gap-2.5 tw:rounded-xl tw:border tw:border-slate-200/80 tw:bg-white/95 tw:px-3.5 tw:py-2.5 tw:shadow-card tw:backdrop-blur">
-                    <span className="tw:flex tw:size-8 tw:items-center tw:justify-center tw:rounded-full tw:bg-brand-100 tw:text-brand-700">
-                      <Zap className="tw:size-4" aria-hidden="true" />
-                    </span>
-                    <div>
-                      <p className="tw:text-xs tw:font-semibold tw:text-slate-950">
-                        Modo Rápido
-                      </p>
-                      <p className="tw:text-[11px] tw:text-slate-500">
-                        Lista en menos de 1 minuto
-                      </p>
-                    </div>
-                  </div>
-                </m.div>
-              </m.div>
-            </div>
-          </div>
-        </section>
+        <BuildSafeHero />
 
         {/* ============================== STATS ============================== */}
         <section
@@ -913,6 +617,24 @@ export function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* ====================== TRANSICIÓN A OSCURO ======================= */}
+        <ScrollGradientReveal
+          beforeColor="#faf8ff"
+          gradient={['#2563eb', '#1e3a8a', '#020617']}
+          afterColor="#020617"
+          scrollLength={2}
+          waveHeight={0.14}
+          waveWidth={1.1}
+          wavePosition={0}
+          softness={0.09}
+          grain={0.035}
+          smoothness={0.14}
+          beforeText="Cada pieza puede ser buena por separado."
+          beforeSubtext="Pero eso no alcanza."
+          afterText="Lo que importa es que funcionen juntas."
+          afterSubtext="Por eso revisamos 8 reglas antes de que compres."
+        />
 
         {/* =========================== COMPATIBILIDAD ======================== */}
         <section
