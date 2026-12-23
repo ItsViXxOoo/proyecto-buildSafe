@@ -4,8 +4,6 @@ import { Header } from './components/Header'
 import { Footer } from './components/Footer'
 import { useAuth } from './lib/auth-context'
 import { BuilderRapidoProvider } from './context/BuilderRapidoContext'
-import { LoginPage } from './pages/LoginPage'
-import { RegisterPage } from './pages/RegisterPage'
 import { BuilderInfoPage } from './pages/BuilderInfoPage'
 import { ComponenteDetallePage } from './pages/ComponenteDetallePage'
 import { BuilderRapidoWizard } from './components/BuilderRapidoWizard'
@@ -30,6 +28,17 @@ import './builder-avanzado/builder-avanzado.css'
 // que el resto de la app no pague ese peso.
 const HomePage = lazy(() =>
   import('./pages/HomePage').then((m) => ({ default: m.HomePage })),
+)
+
+// Login y Registro comparten el CSS de Tailwind con la landing (y el chunk de
+// auth.css): también se cargan de forma diferida para no meter ese CSS en el
+// resto de las rutas.
+const LoginPage = lazy(() =>
+  import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })),
+)
+
+const RegisterPage = lazy(() =>
+  import('./pages/RegisterPage').then((m) => ({ default: m.RegisterPage })),
 )
 
 function Layout() {
@@ -66,8 +75,22 @@ export default function App() {
               </Suspense>
             }
           />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/registro" element={<RegisterPage />} />
+          <Route
+            path="/login"
+            element={
+              <Suspense fallback={<PageSkeleton />}>
+                <LoginPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/registro"
+            element={
+              <Suspense fallback={<PageSkeleton />}>
+                <RegisterPage />
+              </Suspense>
+            }
+          />
           <Route path="/builder" element={<BuilderInfoPage />} />
           <Route path="/builder-avanzado" element={<BuilderAvanzadoPage />} />
           <Route path="/perfil" element={<PerfilPage />} />
