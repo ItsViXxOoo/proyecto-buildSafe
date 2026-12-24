@@ -5,6 +5,7 @@ const COLUMNS = [
     title: 'Plataforma',
     links: [
       { label: 'PC Builder', to: '/builder' },
+      { label: 'Modo avanzado', to: '/builder-avanzado' },
       { label: 'Montajes', to: '/montajes' },
       { label: 'Comparador', to: '/comparador' },
       { label: 'Simulador', to: '/simulador' },
@@ -13,36 +14,19 @@ const COLUMNS = [
   {
     title: 'Recursos',
     links: [
-      { label: 'Guías', to: '/guias' },
-      { label: 'Blog', to: '/blog' },
-      { label: 'Centro de ayuda', to: '/centro-de-ayuda' },
-      { label: 'FAQ', to: '/faq' },
+      { label: 'Guías y análisis', to: '/guias' },
+      { label: 'Mis guías', to: '/guias/mias' },
+      { label: 'Crear una guía', to: '/guias/editor' },
+      { label: 'Montajes guardados', to: '/montajes?tab=guardados' },
     ],
   },
   {
     title: 'Comunidad',
     links: [
-      { label: 'Montajes de la comunidad', to: '/montajes' },
-      { label: 'Perfil público', to: '/perfil-publico' },
-      { label: 'Notificaciones', to: '/notificaciones' },
-    ],
-  },
-  {
-    title: 'Soporte',
-    links: [
-      { label: 'Contacto', to: '/contacto' },
-      { label: 'Términos', to: '/terminos' },
-      { label: 'Privacidad', to: '/privacidad' },
-    ],
-  },
-  {
-    title: 'Compañía',
-    links: [
-      { label: 'Centro de ayuda', to: '/centro-de-ayuda' },
-      { label: 'Contacto', to: '/contacto' },
-      { label: 'FAQ', to: '/faq' },
-      { label: 'Términos', to: '/terminos' },
-      { label: 'Privacidad', to: '/privacidad' },
+      { label: 'Explorar montajes', to: '/montajes' },
+      { label: 'Mi perfil', to: '/perfil' },
+      { label: 'Iniciar sesión', to: '/login' },
+      { label: 'Crear cuenta', to: '/registro' },
     ],
   },
 ]
@@ -59,10 +43,11 @@ export function Footer() {
             <span>BuildSafe</span>
           </Link>
           <p>
-            La plataforma más precisa para diseñar y validar tu PC personalizado.
+            Armá tu PC con el catálogo de componentes, verificá la compatibilidad
+            y compartí tu montaje con la comunidad.
           </p>
           <p className="copyright">
-            © 2024 BuildSafe. Todos los derechos reservados.
+            © {new Date().getFullYear()} BuildSafe. Todos los derechos reservados.
           </p>
         </div>
         {COLUMNS.map((col) => (

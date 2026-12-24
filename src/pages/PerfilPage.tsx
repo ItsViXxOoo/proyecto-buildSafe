@@ -14,6 +14,7 @@ import { supabase } from '../lib/supabase'
 import { usePerfil, type DatosPerfil } from '../hooks/usePerfil'
 import { useMisBuilds, type BuildResumen } from '../hooks/useMisBuilds'
 import { EditarPerfilModal } from './EditarPerfilModal'
+import { PublicarBuildModal } from '../components/PublicarBuildModal'
 
 type Filtro = 'todas' | 'publicas' | 'borradores'
 
@@ -146,6 +147,7 @@ export function PerfilPage() {
   const [subiendoAvatar, setSubiendoAvatar] = useState(false)
   const [menuAbierto, setMenuAbierto] = useState<string | null>(null)
   const [porEliminar, setPorEliminar] = useState<BuildResumen | null>(null)
+  const [porPublicar, setPorPublicar] = useState<BuildResumen | null>(null)
   const [eliminando, setEliminando] = useState(false)
   const [errorEliminar, setErrorEliminar] = useState<string | null>(null)
   const [errorAccion, setErrorAccion] = useState<string | null>(null)
@@ -254,14 +256,28 @@ export function PerfilPage() {
   async function alternarVisibilidad(resumen: BuildResumen) {
     setMenuAbierto(null)
     setErrorAccion(null)
+    if (!resumen.build.is_public) {
+      setPorPublicar(resumen)
+      return
+    }
     try {
-      await setBuildPublic(resumen.build.id, !resumen.build.is_public)
-      showToast(resumen.build.is_public ? 'Build marcada como privada' : 'Build publicada')
+      await setBuildPublic(resumen.build.id, false)
+      showToast('Build marcada como privada')
     } catch (e) {
       setErrorAccion(
         `No pudimos cambiar la visibilidad: ${e instanceof Error ? e.message : String(e)}`,
       )
     }
+  }
+
+  async function publicarBuild(datos: { purpose: string; coverUrl: string | null }) {
+    if (!porPublicar) return
+    await setBuildPublic(porPublicar.build.id, true, {
+      purpose: datos.purpose,
+      coverUrl: datos.coverUrl,
+    })
+    setPorPublicar(null)
+    showToast('Montaje publicado')
   }
 
   async function confirmarEliminar() {
@@ -349,6 +365,10 @@ export function PerfilPage() {
               </div>
 
               <div className="perfil-hero-acciones">
+                <Link to={`/perfil/${perfil.username}`} className="btn btn-ghost">
+                  <span className="material-symbols-outlined">public</span>
+                  Ver perfil público
+                </Link>
                 <button
                   type="button"
                   className="btn btn-ghost"
@@ -458,39 +478,27 @@ export function PerfilPage() {
 
         <section className="perfil-builds">
           <div className="perfil-barra">
-            <div className="perfil-tabs" role="tablist" aria-label="Contenido del perfil">
-              <button
-                type="button"
-                role="tab"
-                aria-selected="true"
+            <nav className="perfil-tabs" aria-label="Secciones del perfil">
+              <Link
+                to="/perfil"
                 className="perfil-tab activo"
+                aria-current="page"
               >
                 Mis builds
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected="false"
-                className="perfil-tab"
-                disabled
-                title="Disponible próximamente"
-              >
-                Guías y blogs
-                <span className="perfil-proximamente">Próximamente</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected="false"
-                className="perfil-tab"
-                disabled
-                title="Disponible próximamente"
-              >
+              </Link>
+              <Link to="/guias/mias" className="perfil-tab">
+                <span className="material-symbols-outlined" aria-hidden="true">
+                  menu_book
+                </span>
+                Mis guías
+              </Link>
+              <Link to="/montajes?tab=guardados" className="perfil-tab">
+                <span className="material-symbols-outlined" aria-hidden="true">
+                  bookmark
+                </span>
                 Favoritos
-                <span className="material-symbols-outlined">favorite</span>
-                <span className="perfil-proximamente">Próximamente</span>
-              </button>
-            </div>
+              </Link>
+            </nav>
 
             <div className="perfil-filtros" role="group" aria-label="Filtrar builds">
               {FILTROS.map((item) => {
@@ -679,6 +687,15 @@ export function PerfilPage() {
             if (!guardandoPerfil) setEditando(false)
           }}
           onGuardar={guardarPerfil}
+        />
+      )}
+
+      {porPublicar && user && (
+        <PublicarBuildModal
+          build={porPublicar}
+          userId={user.id}
+          onCerrar={() => setPorPublicar(null)}
+          onPublicar={publicarBuild}
         />
       )}
 

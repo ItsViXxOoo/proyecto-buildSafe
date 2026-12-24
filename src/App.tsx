@@ -16,6 +16,15 @@ import { DetallesStep } from './builder-rapido/DetallesStep'
 import { FinalizarStep } from './builder-rapido/FinalizarStep'
 import { BuilderAvanzadoPage } from './builder-avanzado/BuilderAvanzadoPage'
 import { PerfilPage } from './pages/PerfilPage'
+import { PerfilPublicoPage } from './pages/PerfilPublicoPage'
+import { MontajesPage } from './pages/MontajesPage'
+import { MontajeDetallePage } from './pages/MontajeDetallePage'
+import { GuiasPage } from './pages/GuiasPage'
+import { GuiasMiasPage } from './pages/GuiasMiasPage'
+import { GuiaDetallePage } from './pages/GuiaDetallePage'
+import { GuiaEditorPage } from './pages/GuiaEditorPage'
+import { ComparadorPage } from './pages/ComparadorPage'
+import { SimuladorPage } from './pages/SimuladorPage'
 import { EnConstruccionPage } from './pages/EnConstruccionPage'
 import { PageSkeleton } from './components/PageSkeleton'
 import './App.css'
@@ -25,6 +34,9 @@ import './pages/detalle-componente.css'
 import './pages/perfil.css'
 import './builder-rapido/builder-rapido.css'
 import './builder-avanzado/builder-avanzado.css'
+import './pages/social.css'
+import './pages/comparador.css'
+import './pages/simulador.css'
 
 function Layout() {
   const { loading } = useAuth()
@@ -55,6 +67,16 @@ export default function App() {
           <Route path="/builder" element={<BuilderInfoPage />} />
           <Route path="/builder-avanzado" element={<BuilderAvanzadoPage />} />
           <Route path="/perfil" element={<PerfilPage />} />
+          <Route path="/perfil/:username" element={<PerfilPublicoPage />} />
+          <Route path="/montajes" element={<MontajesPage />} />
+          <Route path="/montajes/:id" element={<MontajeDetallePage />} />
+          <Route path="/guias" element={<GuiasPage />} />
+          <Route path="/guias/mias" element={<GuiasMiasPage />} />
+          <Route path="/guias/editor" element={<GuiaEditorPage />} />
+          <Route path="/guias/editor/:id" element={<GuiaEditorPage />} />
+          <Route path="/guias/:slug" element={<GuiaDetallePage />} />
+          <Route path="/comparador" element={<ComparadorPage />} />
+          <Route path="/simulador" element={<SimuladorPage />} />
           <Route path="/builder-rapido" element={<BuilderRapidoWizard />}>
             <Route path="presupuesto" element={<PresupuestoStep />} />
             <Route path="uso" element={<UsoStep />} />
@@ -65,10 +87,6 @@ export default function App() {
           <Route path="/componente/:id" element={<ComponenteDetallePage />} />
           <Route path="/en-construccion" element={<EnConstruccionPage generica />} />
           <Route path="/en-construccion/:seccion" element={<EnConstruccionPage />} />
-          <Route path="/montajes" element={<EnConstruccionPage seccion="montajes" />} />
-          <Route path="/guias" element={<EnConstruccionPage seccion="guias" />} />
-          <Route path="/comparador" element={<EnConstruccionPage seccion="comparador" />} />
-          <Route path="/simulador" element={<EnConstruccionPage seccion="simulador" />} />
           <Route path="*" element={<EnConstruccionPage />} />
         </Route>
       </Routes>
