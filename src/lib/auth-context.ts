@@ -1,20 +1,23 @@
 import { createContext, useContext } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
+import type { TipoAviso } from '../components/Aviso'
 
 export interface AuthState {
   session: Session | null
   user: User | null
   loading: boolean
-  toast: string | null
-  showToast: (message: string) => void
+  showToast: (mensaje: string, tipo?: TipoAviso) => void
+  cerrandoSesion: boolean
+  cerrarSesion: () => Promise<void>
 }
 
 export const AuthContext = createContext<AuthState>({
   session: null,
   user: null,
   loading: true,
-  toast: null,
   showToast: () => {},
+  cerrandoSesion: false,
+  cerrarSesion: async () => {},
 })
 
 export function useAuth() {

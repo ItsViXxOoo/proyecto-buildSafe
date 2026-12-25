@@ -63,7 +63,7 @@ export function PanelCompatibilidad({ parts }: { parts: CompatPart[] }) {
       )}
 
       {error && (
-        <div className="compat-row-warning">
+        <div className="compat-row-warning" role="alert">
           <span className="material-symbols-outlined">warning</span>
           <p>No pudimos validar la compatibilidad en este momento.</p>
         </div>

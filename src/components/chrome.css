@@ -30,6 +30,8 @@
   color: var(--color-primary);
   font-weight: 700;
   font-size: 20px;
+  font-family: var(--font-display);
+  letter-spacing: -.035em;
   text-decoration: none;
   flex-shrink: 0;
 }
@@ -38,17 +40,19 @@
   text-decoration: none;
 }
 
-.brand .material-symbols-outlined {
+.brand .interfaz-icono {
   font-size: 24px;
 }
 
 .site-nav {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: clamp(4px, .8vw, 12px);
 }
 
 .site-nav a {
+  padding: 7px 8px;
+  border-radius: 8px;
   color: var(--color-on-surface-variant);
   font-size: 14px;
   font-weight: 500;
@@ -59,6 +63,7 @@
 .site-nav a:hover,
 .site-nav a.active {
   color: var(--color-primary);
+  background: var(--color-primary-soft);
 }
 
 .menu-toggle {
@@ -102,26 +107,40 @@
 }
 
 .user-chip {
-  width: 32px;
-  height: 32px;
+  min-height: 40px;
+  padding: 4px 10px 4px 4px;
   border-radius: 999px;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  background: var(--color-surface-card);
+  color: var(--color-on-surface);
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  font-size: 14px;
+  gap: 7px;
+  font-size: 13px;
   font-weight: 600;
-  overflow: hidden;
-  text-decoration: none;
-  border: 1px solid transparent;
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  white-space: nowrap;
+  border: 1px solid var(--color-border);
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 
-.user-chip:hover {
+.user-chip:hover,
+.user-chip.activo,
+.user-chip[aria-current="page"] {
   text-decoration: none;
   border-color: #bfdbfe;
-  transform: scale(1.04);
+  background: #eff6ff;
+  color: var(--color-primary-hover);
+}
+
+.user-chip-avatar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: 11px;
 }
 
 .user-chip img {
@@ -143,39 +162,129 @@
   background: rgba(220, 38, 38, 0.1);
 }
 
-.success-text {
-  color: #16a34a;
-  font-size: 14px;
-  font-weight: 500;
-}
+/* Overlay animado al cerrar sesión (Header y Perfil) */
 
-.error-text {
-  color: #dc2626;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.toast-success {
+.logout-overlay {
   position: fixed;
-  top: 80px;
-  right: 20px;
-  background: #16a34a;
-  color: white;
-  padding: 12px 20px;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  z-index: 1000;
-  animation: slideIn 0.3s ease;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: logout-overlay-in 180ms ease-out both;
 }
 
-@keyframes slideIn {
+.logout-overlay.saliendo {
+  animation: logout-overlay-out 180ms ease-in both;
+  pointer-events: auto;
+}
+
+.logout-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(280px, 100%);
+  padding: 26px 28px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-card);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+  text-align: center;
+  animation: logout-card-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.logout-overlay.saliendo .logout-card {
+  animation: logout-card-out 180ms ease-in both;
+}
+
+.logout-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: var(--color-primary);
+}
+
+.logout-card-icon .material-symbols-outlined {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.logout-card p {
+  margin: 0;
+  color: var(--color-on-surface);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+@keyframes logout-overlay-in {
   from {
-    transform: translateX(100%);
     opacity: 0;
   }
   to {
-    transform: translateX(0);
     opacity: 1;
+  }
+}
+
+@keyframes logout-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes logout-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes logout-card-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logout-overlay,
+  .logout-overlay.saliendo,
+  .logout-card,
+  .logout-overlay.saliendo .logout-card {
+    animation-name: logout-overlay-in;
+    animation-duration: 80ms;
+    animation-timing-function: linear;
+  }
+
+  .logout-overlay.saliendo {
+    animation-name: logout-overlay-out;
+  }
+
+  .logout-card {
+    animation-name: logout-overlay-in;
+  }
+
+  .logout-overlay.saliendo .logout-card {
+    animation-name: logout-overlay-out;
   }
 }
 
@@ -188,7 +297,7 @@
 
 .site-footer-grid {
   display: grid;
-  grid-template-columns: 1.4fr repeat(5, 1fr);
+  grid-template-columns: 1.4fr repeat(3, 1fr);
   gap: 32px;
 }
 
@@ -313,6 +422,7 @@
 @media (max-width: 560px) {
   .site-header-inner {
     gap: 8px;
+    padding-inline: 12px;
   }
 
   .site-header-left {
@@ -324,7 +434,7 @@
     font-size: 18px;
   }
 
-  .brand .material-symbols-outlined {
+  .brand .interfaz-icono {
     font-size: 22px;
   }
 
@@ -334,6 +444,15 @@
 
   .site-header-right .header-auth-btn {
     display: none;
+  }
+
+  .user-chip {
+    min-height: 44px;
+  }
+
+  .site-header-right .logout-btn {
+    min-width: 44px;
+    padding-inline: 8px;
   }
 
   .site-mobile-menu {
@@ -360,9 +479,15 @@
   .field-row {
     grid-template-columns: 1fr;
   }
+}
 
-  .oauth-row {
-    grid-template-columns: 1fr;
+@media (max-width: 360px) {
+  .user-chip {
+    padding-inline: 9px;
+  }
+
+  .user-chip-avatar {
+    display: none;
   }
 }
 
@@ -393,4 +518,39 @@
   .site-footer-col a:hover {
     text-decoration: none;
   }
+}
+
+/* Mantiene el layout original y desactiva controles durante el cierre. */
+.auth-layout-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.logout-progress {
+  width: 88px;
+  height: 3px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--color-border);
+}
+
+.logout-progress::after {
+  content: '';
+  display: block;
+  width: 35%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-primary);
+  animation: logout-progress 750ms ease-in-out infinite alternate;
+}
+
+@keyframes logout-progress {
+  from { transform: translateX(0); }
+  to { transform: translateX(185%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logout-progress::after { animation: none; width: 100%; }
 }

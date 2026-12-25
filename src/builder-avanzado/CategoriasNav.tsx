@@ -6,6 +6,7 @@ import {
 } from '../lib/compat-local'
 import { ComponenteFoto } from './ComponenteFoto'
 import { ORDEN_RECOMENDADO } from './restricciones'
+import { IconoInterfaz } from '../components/IconoInterfaz'
 
 interface CategoriasNavProps {
   categoria: CategoriaSlug
@@ -20,6 +21,13 @@ const ICONO_ESTADO: Record<EstadoSlot['tipo'], string> = {
   advertencia: 'warning',
   'sin-datos': 'info',
   error: 'cancel',
+}
+
+const ICONO_CATEGORIA: Record<string, string> = {
+  developer_board: 'grid_view',
+  memory_alt: 'view_stream',
+  video_camera_back: 'aspect_ratio',
+  hard_drive: 'bookmark',
 }
 
 /** Stepper de las 8 categorías en el orden que respeta las dependencias. */
@@ -77,12 +85,10 @@ export function CategoriasNav({
                     tamano="xs"
                   />
                 ) : (
-                  <span
-                    className="avanzado-categoria-icono material-symbols-outlined"
-                    aria-hidden="true"
-                  >
-                    {cat.icono}
-                  </span>
+                  <IconoInterfaz
+                    nombre={ICONO_CATEGORIA[cat.icono] ?? cat.icono}
+                    className="avanzado-categoria-icono"
+                  />
                 )}
 
                 <span className="avanzado-categoria-texto">
@@ -100,9 +106,7 @@ export function CategoriasNav({
                   className={`avanzado-categoria-estado ${estado.tipo}`}
                   title={estado.detalle ?? estado.etiqueta}
                 >
-                  <span className="material-symbols-outlined" aria-hidden="true">
-                    {ICONO_ESTADO[estado.tipo]}
-                  </span>
+                  <IconoInterfaz nombre={ICONO_ESTADO[estado.tipo]} />
                   <span className="avanzado-sr-only">{estado.etiqueta}</span>
                 </span>
               </button>

@@ -1,3 +1,4 @@
+import { Aviso } from '../components/Aviso'
 import { useRef, useState, type FormEvent } from 'react'
 import { useFocoModal } from '../lib/useFocoModal'
 
@@ -57,7 +58,7 @@ export function ModalTituloBuild({
         <div className="modal-header">
           <div>
             <h3 id="titulo-build-titulo">Guardar cambios</h3>
-            <p>Confirmá el nombre con el que vas a reconocer esta build.</p>
+            <p>Confirmá el nombre de esta configuración.</p>
           </div>
           <button
             type="button"
@@ -86,9 +87,9 @@ export function ModalTituloBuild({
               <span className="helper avanzado-titulo-contador">{titulo.length}/120</span>
             </div>
             {mensaje && (
-              <div className="form-error" role="alert">
+              <Aviso tipo="error">
                 {mensaje}
-              </div>
+              </Aviso>
             )}
           </div>
 

@@ -173,11 +173,18 @@ export function useBuilds(): UseBuildsResult {
   )
 
   const setBuildPublic = useCallback(
-    async (id: string, isPublic: boolean) => {
+    async (
+      id: string,
+      isPublic: boolean,
+      extras?: { purpose?: string | null; coverUrl?: string | null },
+    ) => {
       if (!userId) throw new Error('Debes iniciar sesión')
+      const patch: TablesUpdate<'builds'> = { is_public: isPublic }
+      if (extras?.purpose !== undefined) patch.purpose = extras.purpose
+      if (extras?.coverUrl !== undefined) patch.cover_url = extras.coverUrl
       const { error: err } = await supabase
         .from('builds')
-        .update({ is_public: isPublic })
+        .update(patch)
         .eq('id', id)
       if (err) throw err
       setData((prev) =>
@@ -185,7 +192,18 @@ export function useBuilds(): UseBuildsResult {
           ? {
               ...prev,
               rows: prev.rows.map((b) =>
-                b.id === id ? { ...b, is_public: isPublic } : b,
+                b.id === id
+                  ? {
+                      ...b,
+                      is_public: isPublic,
+                      ...(extras?.purpose !== undefined
+                        ? { purpose: extras.purpose }
+                        : {}),
+                      ...(extras?.coverUrl !== undefined
+                        ? { cover_url: extras.coverUrl }
+                        : {}),
+                    }
+                  : b,
               ),
             }
           : prev,

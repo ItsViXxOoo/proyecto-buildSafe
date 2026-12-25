@@ -1,0 +1,128 @@
+.aviso {
+  --aviso-fondo: #f0fdf7;
+  --aviso-borde: #bce9d3;
+  --aviso-icono-fondo: #dcfce9;
+  --aviso-acento: #047857;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--aviso-borde);
+  border-radius: 14px;
+  background: var(--aviso-fondo);
+  color: var(--color-on-surface-variant);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.aviso--error {
+  --aviso-fondo: #fff5f6;
+  --aviso-borde: #fecdd3;
+  --aviso-icono-fondo: var(--color-error-bg);
+  --aviso-acento: #be123c;
+}
+
+.aviso--advertencia {
+  --aviso-fondo: #fffbeb;
+  --aviso-borde: #f4dd9a;
+  --aviso-icono-fondo: #fef3c7;
+  --aviso-acento: #92400e;
+}
+
+.aviso .aviso-icono {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  align-self: flex-start;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--aviso-icono-fondo);
+  color: var(--aviso-acento);
+  font-size: 20px;
+}
+
+.aviso-contenido {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.aviso-titulo {
+  display: block;
+  color: var(--color-on-surface);
+  font-weight: 650;
+}
+
+.aviso-titulo + div {
+  margin-top: 2px;
+}
+
+.aviso-enlace {
+  display: block;
+  margin-top: 6px;
+  color: var(--aviso-acento);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.aviso-cerrar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  height: 40px;
+  margin: -4px -6px -4px 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  cursor: pointer;
+}
+
+.aviso-cerrar:hover {
+  background: var(--aviso-icono-fondo);
+}
+
+.aviso-cerrar:focus-visible {
+  outline: 2px solid var(--aviso-acento);
+  outline-offset: 2px;
+}
+
+.aviso-cerrar .interfaz-icono {
+  font-size: 18px;
+}
+
+.aviso-flotante {
+  position: fixed;
+  z-index: 1100;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+  width: min(380px, calc(100% - 32px));
+  margin: 0;
+  background: var(--color-surface-card);
+  box-shadow: 0 12px 32px rgb(25 27 35 / 14%);
+  pointer-events: none;
+}
+
+.aviso-flotante .aviso-cerrar {
+  pointer-events: auto;
+}
+
+.aviso-anuncio {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .aviso-cerrar {
+    flex-basis: 44px;
+    height: 44px;
+  }
+}

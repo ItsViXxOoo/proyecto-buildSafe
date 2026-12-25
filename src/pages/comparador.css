@@ -1,0 +1,206 @@
+.comparador-lista {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comparador-opcion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.comparador-opcion > div {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+.comparador-opcion > div > span {
+  color: var(--color-on-surface-variant);
+  font-size: 12px;
+}
+
+.comparador-opcion-btn {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 4px 8px;
+  border: 1px solid #bfdbfe;
+  border-radius: var(--radius);
+  background: #eff6ff;
+  color: var(--color-primary-hover);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.comparador-opcion-btn:disabled {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+.comparador-resumen {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.comparador-pieza {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface-card);
+}
+
+.comparador-pieza-cab {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.comparador-pieza-foto {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #eff6ff;
+  color: var(--color-primary);
+}
+
+.comparador-pieza-foto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--color-surface-card);
+}
+
+.comparador-quitar {
+  display: grid;
+  place-items: center;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  cursor: pointer;
+}
+
+.comparador-quitar:hover,
+.comparador-opcion-btn:hover:not(:disabled) {
+  background: #dbeafe;
+}
+
+.comparador-quitar .interfaz-icono {
+  font-size: 18px;
+}
+
+.comparador-pieza h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.comparador-pieza h3 a {
+  color: var(--color-on-surface);
+}
+
+.comparador-precio {
+  color: var(--color-primary-hover);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.comparador-pieza dl {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--color-border);
+  font-size: 12px;
+}
+
+.comparador-pieza dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1px 5px;
+}
+
+.comparador-pieza dt {
+  color: var(--color-on-surface-variant);
+}
+
+.comparador-pieza dd {
+  margin: 0;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.comparador-tabla-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.comparador-tabla {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.comparador-tabla :is(th, td) {
+  min-width: 114px;
+  padding: 8px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.comparador-tabla thead th,
+.comparador-tabla .comparador-grupo th {
+  background: #eff6ff;
+  color: var(--color-on-surface);
+}
+
+.comparador-tabla th:first-child:not([colspan]) {
+  position: sticky;
+  left: 0;
+  background: #f3f6ff;
+}
+
+@media (pointer: coarse) {
+  .comparador-opcion-btn,
+  .comparador-quitar {
+    min-height: 44px;
+  }
+
+  .comparador-quitar {
+    min-width: 44px;
+  }
+}

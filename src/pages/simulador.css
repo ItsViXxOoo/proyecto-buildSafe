@@ -1,0 +1,117 @@
+.simulador-campos {
+  display: grid;
+  gap: 10px;
+}
+
+.simulador-estado {
+  display: grid;
+  gap: 10px;
+}
+
+.simulador-puntaje {
+  display: grid;
+  gap: 7px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #eff6ff;
+}
+
+.simulador-puntaje strong {
+  color: var(--color-primary-hover);
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.simulador-puntaje strong > span {
+  color: var(--color-on-surface-variant);
+  font-size: 0.46em;
+  font-weight: 600;
+}
+
+.simulador-medidor {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #dbeafe;
+}
+
+.simulador-medidor > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-primary);
+}
+
+.simulador-puntaje p,
+.simulador-lectura p {
+  margin: 0;
+  color: var(--color-on-surface-variant);
+  font-size: 14px;
+}
+
+.simulador-lectura strong {
+  display: block;
+  color: var(--color-on-surface);
+  font-size: 16px;
+}
+
+.simulador-areas {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.simulador-areas li {
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.simulador-areas li > div,
+.simulador-pesos > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.simulador-areas li > div {
+  color: var(--color-on-surface);
+}
+
+.simulador-areas li > p {
+  color: var(--color-on-surface-variant);
+  font-size: 13px;
+}
+
+.ayuda-contextual-body .simulador-recomendacion:last-child {
+  margin: 10px 0 0;
+}
+
+.simulador-lista-tecnica {
+  margin: 6px 0 0;
+  padding-left: 19px;
+}
+
+.simulador-lista-tecnica li + li {
+  margin-top: 5px;
+}
+
+.simulador-pesos-titulo {
+  margin: 13px 0 4px;
+  color: var(--color-on-surface);
+  font-size: 14px;
+}
+
+.simulador-pesos {
+  display: grid;
+  gap: 5px;
+  max-width: 400px;
+  margin: 0;
+}
+
+.simulador-pesos dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}

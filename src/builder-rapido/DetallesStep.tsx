@@ -1,22 +1,21 @@
 import { useBuilderRapido, type Prioridad } from '../context/BuilderRapidoContext'
-import { AyudaContextual } from './AyudaContextual'
-import { Termino } from './Termino'
+import { AyudaContextual } from '../components/AyudaContextual'
 
 const PRIORIDADES: { valor: Prioridad; label: string; descripcion: string }[] = [
   {
     valor: 'rendimiento',
     label: 'Máxima velocidad',
-    descripcion: 'La PC más rápida posible, aunque haga algo de ruido.',
+    descripcion: 'Priorizá el rendimiento de las piezas.',
   },
   {
     valor: 'equilibrio',
     label: 'Equilibrio',
-    descripcion: 'Buena velocidad sin que suene molesta.',
+    descripcion: 'Combiná rendimiento y eficiencia.',
   },
   {
     valor: 'silencio',
     label: 'Silencio',
-    descripcion: 'Lo más silenciosa posible. Priorizamos una fuente eficiente y de buena calidad.',
+    descripcion: 'Dale más peso a una fuente eficiente.',
   },
 ]
 
@@ -26,10 +25,9 @@ export function DetallesStep() {
 
   return (
     <div className="wizard-step-content">
-      <h2>Extras (opcional)</h2>
+      <h2>¿Querés personalizar tu PC?</h2>
       <p className="wizard-description">
-        Nada de esto es obligatorio. Si no estás seguro, dejalo como está: la PC
-        funciona igual.
+        Este paso es opcional. Podés seguir con las opciones predeterminadas.
       </p>
 
       <div className="detalles-section">
@@ -44,11 +42,8 @@ export function DetallesStep() {
             <span className="toggle-content">
               <span className="material-symbols-outlined">light_mode</span>
               <span>
-                <strong>RGB / Iluminación</strong>
-                <small>
-                  Luces de colores en el gabinete y el cooler. No cambia la
-                  velocidad, solo la estética.
-                </small>
+                <strong>Iluminación RGB</strong>
+                <small>Agregá luces de colores al equipo.</small>
               </span>
             </span>
           </label>
@@ -63,10 +58,7 @@ export function DetallesStep() {
               <span className="material-symbols-outlined">wifi</span>
               <span>
                 <strong>WiFi integrado</strong>
-                <small>
-                  La PC se conecta a internet sin cable. Si no lo marcás, se
-                  conecta por cable de red.
-                </small>
+                <small>Priorizá una placa madre con conexión inalámbrica.</small>
               </span>
             </span>
           </label>
@@ -80,14 +72,10 @@ export function DetallesStep() {
             <span className="toggle-content">
               <span className="material-symbols-outlined">speed</span>
               <span>
-                <strong>
-                  <Termino definicion="Subir la velocidad del procesador más allá de lo que trae de fábrica. Requiere una pieza preparada y conocimientos para configurarla.">
-                    Overclock
-                  </Termino>
-                </strong>
+                <strong>Overclock</strong>
                 <small>
-                  Solo si vas a configurarlo vos. Si no sabés qué es, dejalo
-                  apagado.
+                  Permite configurar el procesador para que trabaje por encima
+                  de sus frecuencias de fábrica.
                 </small>
               </span>
             </span>
@@ -97,12 +85,13 @@ export function DetallesStep() {
 
       <div className="detalles-section">
         <h3>¿Qué te importa más?</h3>
-        <div className="prioridad-grid">
+        <div className="prioridad-grid" role="group" aria-label="Prioridad de la configuración">
           {PRIORIDADES.map((p) => (
             <button
               key={p.valor}
               type="button"
               className={`prioridad-card ${detalles.prioridad === p.valor ? 'selected' : ''}`}
+              aria-pressed={detalles.prioridad === p.valor}
               onClick={() => setDetalles({ prioridad: p.valor })}
             >
               <span className="prioridad-label">{p.label}</span>
@@ -112,15 +101,11 @@ export function DetallesStep() {
         </div>
       </div>
 
-      <AyudaContextual titulo="¿Qué es el overclock y el RGB?">
+      <AyudaContextual titulo="¿Cuándo conviene elegir overclock?">
         <p>
-          <strong>Overclock</strong> es subir la velocidad del procesador más
-          allá de lo que trae de fábrica. Puede dar un poco más de rendimiento,
-          pero requiere una pieza preparada y conocimientos para configurarla.
-        </p>
-        <p>
-          <strong>RGB</strong> son las luces de colores. Se ven lindas, pero no
-          hacen que la PC sea más rápida.
+          Activá esta opción si pensás configurarlo vos. BuildSafe buscará un
+          procesador desbloqueado dentro de tu presupuesto. El overclock puede
+          aumentar el consumo y la temperatura, así que requiere refrigeración adecuada.
         </p>
       </AyudaContextual>
     </div>

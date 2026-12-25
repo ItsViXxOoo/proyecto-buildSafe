@@ -61,8 +61,7 @@ export function ResumenElecciones() {
   ].filter((c): c is { key: string; label: string; valor: string; path: string } => Boolean(c))
 
   return (
-    <div className="resumen-elecciones" aria-label="Tus elecciones">
-      <span className="resumen-elecciones-titulo">Tus elecciones:</span>
+    <div className="resumen-elecciones">
       <div className="resumen-elecciones-chips">
         {chips.map((chip) => (
           <button

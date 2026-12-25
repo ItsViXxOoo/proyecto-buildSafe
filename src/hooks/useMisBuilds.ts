@@ -22,7 +22,11 @@ interface UseMisBuildsResult {
   loading: boolean
   error: string | null
   refresh: () => Promise<void>
-  setBuildPublic: (id: string, isPublic: boolean) => Promise<void>
+  setBuildPublic: (
+    id: string,
+    isPublic: boolean,
+    extras?: { purpose?: string | null; coverUrl?: string | null },
+  ) => Promise<void>
   deleteBuild: (id: string) => Promise<void>
 }
 
@@ -194,11 +198,22 @@ export function useMisBuilds(): UseMisBuildsResult {
   }, [userId])
 
   const setBuildPublic = useCallback(
-    async (id: string, isPublic: boolean) => {
+    async (
+      id: string,
+      isPublic: boolean,
+      extras?: { purpose?: string | null; coverUrl?: string | null },
+    ) => {
       if (!userId) throw new Error('Debes iniciar sesión')
+      const patch: {
+        is_public: boolean
+        purpose?: string | null
+        cover_url?: string | null
+      } = { is_public: isPublic }
+      if (extras?.purpose !== undefined) patch.purpose = extras.purpose
+      if (extras?.coverUrl !== undefined) patch.cover_url = extras.coverUrl
       const { error: err } = await supabase
         .from('builds')
-        .update({ is_public: isPublic })
+        .update(patch)
         .eq('id', id)
       if (err) throw err
 
@@ -208,7 +223,19 @@ export function useMisBuilds(): UseMisBuildsResult {
               ...prev,
               rows: prev.rows.map((fila) =>
                 fila.build.id === id
-                  ? { ...fila, build: { ...fila.build, is_public: isPublic } }
+                  ? {
+                      ...fila,
+                      build: {
+                        ...fila.build,
+                        is_public: isPublic,
+                        ...(extras?.purpose !== undefined
+                          ? { purpose: extras.purpose }
+                          : {}),
+                        ...(extras?.coverUrl !== undefined
+                          ? { cover_url: extras.coverUrl }
+                          : {}),
+                      },
+                    }
                   : fila,
               ),
             }

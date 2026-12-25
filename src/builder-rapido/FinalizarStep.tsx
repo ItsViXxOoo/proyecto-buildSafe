@@ -1,3 +1,5 @@
+import { Aviso } from '../components/Aviso'
+import { AyudaContextual } from '../components/AyudaContextual'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useBuilderRapido } from '../context/BuilderRapidoContext'
@@ -72,14 +74,15 @@ export function FinalizarStep() {
         )
       }
       setGuardada({ id: build.id, title: titulo })
-      showToast('Build guardada correctamente')
+      showToast('Configuración guardada')
       // El build ya existe: si falla el guardado de resultados de
       // compatibilidad no se reporta como error (evita duplicados al reintentar).
       try {
         await checkYGuardarCompat(build.id)
       } catch {
         showToast(
-          'Build guardada. No se pudieron registrar los resultados de compatibilidad.',
+          'Configuración guardada. No se pudieron registrar los resultados de compatibilidad.',
+          'advertencia',
         )
       }
     } catch (e) {
@@ -162,8 +165,7 @@ export function FinalizarStep() {
         cualquier pieza y te avisamos si algo no encaja.
       </p>
 
-      <div className="resumen-configuracion">
-        <h3>Configuración</h3>
+      <AyudaContextual titulo="Ver las preferencias de esta recomendación">
         <div className="resumen-grid">
           <div className="resumen-item">
             <span className="resumen-label">Presupuesto</span>
@@ -196,7 +198,7 @@ export function FinalizarStep() {
             </span>
           </div>
         </div>
-      </div>
+      </AyudaContextual>
 
       <div className="recomendacion-total">
         <span>Precio total estimado:</span>
@@ -257,7 +259,7 @@ export function FinalizarStep() {
       )}
 
       {error && (
-        <div className="recomendacion-error">
+        <div className="recomendacion-error" role="alert">
           <span className="material-symbols-outlined">error</span>
           <p>{error}</p>
         </div>
@@ -324,20 +326,15 @@ export function FinalizarStep() {
       )}
 
       {guardada && (
-        <div className="finalizar-guardada">
-          <span className="material-symbols-outlined">check_circle</span>
-          <p>
-            <strong>{guardada.title}</strong> guardada en tu perfil. También
-            registramos el resultado de compatibilidad.
-          </p>
-        </div>
+        <Aviso tipo="exito" titulo="Configuración guardada en tu perfil" anunciar={false}>
+          {guardada.title}
+        </Aviso>
       )}
 
       {guardarError && (
-        <div className="finalizar-error">
-          <span className="material-symbols-outlined">error</span>
-          <p>No se pudo guardar: {guardarError}</p>
-        </div>
+        <Aviso tipo="error" titulo="No pudimos guardar la configuración">
+          {guardarError}
+        </Aviso>
       )}
 
       {modalTipo && (

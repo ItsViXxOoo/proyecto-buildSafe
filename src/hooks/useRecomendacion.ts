@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase'
 import { useBuilderRapido } from '../context/BuilderRapidoContext'
+import { fetchCatalogo } from '../lib/catalogo'
 import { buildRecomendacion, type ComponenteCore, type RecomendacionItem, type ResultadoRecomendacion } from '../lib/recomendacion-core'
 
 /**
@@ -33,12 +33,12 @@ export function useRecomendacion(): {
     setReady(false)
     void (async () => {
       try {
-        const [{ data: tipos }, { data: componentes }] = await Promise.all([
-          supabase.from('component_types').select('id, slug'),
-          supabase.from('components').select('*').eq('is_active', true),
-        ])
+        const catálogo = await fetchCatalogo()
         if (stale) return
-        setCat({ tipos: tipos ?? [], componentes: (componentes ?? []) as unknown as ComponenteCore[] })
+        setCat({
+          tipos: catálogo.types.map((t) => ({ id: t.id, slug: t.slug })),
+          componentes: catálogo.components as unknown as ComponenteCore[],
+        })
         setReady(true)
       } catch (e) {
         if (!stale) setError(e instanceof Error ? e.message : String(e))

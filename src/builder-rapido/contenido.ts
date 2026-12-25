@@ -1,19 +1,18 @@
 // Contenido compartido del lenguaje simple de BuildSafe.
 // Una sola fuente para el Modo Rápido, la portada y el detalle de componente.
 // Regla: nada de siglas sin explicación y ningún beneficio que el motor no cumpla.
+import { RESOLUCIONES_MONITOR } from '../lib/resoluciones'
 
 export const USO_LABELS: Record<string, string> = {
-  gaming: 'Gaming',
+  gaming: 'Juegos',
   oficina: 'Trabajo y estudio',
   edicion: 'Edición de video',
   streaming: 'Streaming',
 }
 
-export const RESOLUCION_LABELS: Record<string, string> = {
-  '1080p': 'Monitor común (Full HD)',
-  '1440p': 'Monitor 2K',
-  '4k': 'Monitor 4K',
-}
+export const RESOLUCION_LABELS = Object.fromEntries(
+  RESOLUCIONES_MONITOR.map(({ valor, nombre }) => [valor, nombre]),
+)
 
 export const PRIORIDAD_LABELS: Record<string, string> = {
   rendimiento: 'Máxima velocidad',
@@ -75,7 +74,7 @@ export const GLOSARIO: GlosarioItem[] = [
   {
     termino: 'Overclock',
     definicion:
-      'Es subir la velocidad del procesador más allá de lo que trae de fábrica. Requiere un procesador preparado para eso y conocimientos para configurarlo.',
+      'Es configurar el procesador para que trabaje por encima de sus frecuencias de fábrica. Puede aumentar el consumo y el calor.',
   },
   {
     termino: 'RGB',
@@ -85,7 +84,7 @@ export const GLOSARIO: GlosarioItem[] = [
   {
     termino: 'Resolución',
     definicion:
-      'Es la nitidez de la imagen: Full HD, 2K o 4K. Cuanto más alta, más potencia necesita la PC para mover los juegos.',
+      'Es la cantidad de píxeles que componen la imagen. Cuantos más píxeles, más detalle puede mostrar y más trabajo tiene la placa de video al jugar.',
   },
   {
     termino: 'FPS',

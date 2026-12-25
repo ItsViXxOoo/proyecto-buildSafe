@@ -99,32 +99,101 @@ export type Database = {
           },
         ]
       }
+      build_likes: {
+        Row: {
+          build_id: string
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          build_id: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          build_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      build_ratings: {
+        Row: {
+          build_id: string
+          created_at: string
+          score: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          build_id: string
+          created_at?: string
+          score: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          build_id?: string
+          created_at?: string
+          score?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      build_saves: {
+        Row: {
+          build_id: string
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          build_id: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          build_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       builds: {
         Row: {
+          cover_url: string | null
           created_at: string
           description: string | null
           id: string
           is_public: boolean
+          published_at: string | null
+          purpose: string | null
           status: string
           title: string
           updated_at: string
           user_id: string
         }
         Insert: {
+          cover_url?: string | null
           created_at?: string
           description?: string | null
           id?: string
           is_public?: boolean
+          published_at?: string | null
+          purpose?: string | null
           status?: string
           title: string
           updated_at?: string
           user_id: string
         }
         Update: {
+          cover_url?: string | null
           created_at?: string
           description?: string | null
           id?: string
           is_public?: boolean
+          published_at?: string | null
+          purpose?: string | null
           status?: string
           title?: string
           updated_at?: string
@@ -139,6 +208,57 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      comment_likes: {
+        Row: {
+          comment_id: string
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          comment_id: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          comment_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      comments: {
+        Row: {
+          author_id: string
+          build_id: string | null
+          content: string
+          created_at: string
+          id: string
+          parent_id: string | null
+          publication_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          author_id: string
+          build_id?: string | null
+          content: string
+          created_at?: string
+          id?: string
+          parent_id?: string | null
+          publication_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string
+          build_id?: string | null
+          content?: string
+          created_at?: string
+          id?: string
+          parent_id?: string | null
+          publication_id?: string | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       compatibility_rules: {
         Row: {
@@ -399,11 +519,174 @@ export type Database = {
         }
         Relationships: []
       }
+      publication_categories: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          slug: string
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          slug: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          slug?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      publication_tags: {
+        Row: {
+          created_at: string
+          publication_id: string
+          tag_id: string
+        }
+        Insert: {
+          created_at?: string
+          publication_id: string
+          tag_id: string
+        }
+        Update: {
+          created_at?: string
+          publication_id?: string
+          tag_id?: string
+        }
+        Relationships: []
+      }
+      publications: {
+        Row: {
+          author_id: string | null
+          category_id: string
+          content: Json
+          content_version: number
+          cover_url: string | null
+          created_at: string
+          id: string
+          is_published: boolean
+          kind: string
+          published_at: string | null
+          slug: string
+          summary: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          author_id?: string | null
+          category_id: string
+          content?: Json
+          content_version?: number
+          cover_url?: string | null
+          created_at?: string
+          id?: string
+          is_published?: boolean
+          kind?: string
+          published_at?: string | null
+          slug: string
+          summary?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string | null
+          category_id?: string
+          content?: Json
+          content_version?: number
+          cover_url?: string | null
+          created_at?: string
+          id?: string
+          is_published?: boolean
+          kind?: string
+          published_at?: string | null
+          slug?: string
+          summary?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      tags: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          slug: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          slug: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          slug?: string
+        }
+        Relationships: []
+      }
+      user_follows: {
+        Row: {
+          created_at: string
+          follower_id: string
+          following_id: string
+        }
+        Insert: {
+          created_at?: string
+          follower_id: string
+          following_id: string
+        }
+        Update: {
+          created_at?: string
+          follower_id?: string
+          following_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
-      [_ in never]: never
+      build_social_stats: {
+        Row: {
+          build_id: string | null
+          comment_count: number | null
+          like_count: number | null
+          rating_avg: number | null
+          rating_count: number | null
+        }
+        Relationships: []
+      }
+      profile_social_stats: {
+        Row: {
+          follower_count: number | null
+          following_count: number | null
+          profile_id: string | null
+          public_build_count: number | null
+          publication_count: number | null
+        }
+        Relationships: []
+      }
+      publication_social_stats: {
+        Row: {
+          comment_count: number | null
+          publication_id: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
+      is_content_moderator: { Args: never; Returns: boolean }
+      slugify_text: { Args: { p_text: string }; Returns: string }
       check_build_compatibility: {
         Args: { p_build_id: string }
         Returns: {

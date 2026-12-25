@@ -1,13 +1,13 @@
 import { useEffect } from 'react'
 import { useBuilderRapido } from '../context/BuilderRapidoContext'
 import { fmtPrecio } from '../lib/formato'
-import { AyudaContextual } from './AyudaContextual'
+import { AyudaContextual } from '../components/AyudaContextual'
 import { textoPresupuesto } from './contenido'
 
 const QUICK_PICKS = [
   { label: 'Básica', valor: 500, descripcion: 'Para estudiar, navegar y tareas simples' },
   { label: 'Jugar en Full HD', valor: 1000, descripcion: 'Buena fluidez en un monitor común' },
-  { label: 'Jugar en 2K', valor: 1800, descripcion: 'Más detalle en monitores 2K' },
+    { label: 'Jugar en 1440p', valor: 1800, descripcion: 'Más detalle en monitores QHD' },
   { label: 'Alta gama / 4K', valor: 3000, descripcion: 'Máximo detalle y edición pesada' },
 ]
 
@@ -25,7 +25,7 @@ export function PresupuestoStep() {
     <div className="wizard-step-content">
       <h2>¿Cuánto querés gastar en la computadora?</h2>
       <p className="wizard-description">
-        Elegí un monto aproximado. Con eso armamos la mejor PC posible sin pasarnos.
+        Elegí un monto aproximado en dólares. Lo usamos para buscar las piezas que mejor se ajusten a tu presupuesto.
       </p>
 
       <div className="aviso-inline">
@@ -88,15 +88,10 @@ export function PresupuestoStep() {
         </div>
       </div>
 
-      <AyudaContextual>
+      <AyudaContextual titulo="¿Qué pasa si el total supera mi presupuesto?">
         <p>
-          El presupuesto cubre solo las piezas de la torre. El monitor, el
-          teclado, el mouse y el sistema operativo se compran aparte, así que no
-          los descontamos de este monto.
-        </p>
-        <p>
-          Si el total recomendado queda un poco por debajo o por encima, te lo
-          mostramos en el resumen final junto con los ajustes que hicimos.
+          Si las piezas disponibles superan el límite, vas a ver la diferencia
+          y los ajustes sugeridos en el resultado.
         </p>
       </AyudaContextual>
     </div>
