@@ -32,7 +32,7 @@ const fmt = fmtPrecio
 
 const TITULO_COMPAT: Record<EstadoFila['tipo'], string> = {
   compatible: 'Compatible con tu build',
-  seleccionado: 'Ya está en tu build',
+  seleccionado: 'Ya está en tu configuración',
   advertencia: 'Compatible con advertencias',
   'sin-datos': 'Compatible (con datos sin informar)',
   incompatible: 'No es compatible con tu build',
@@ -226,7 +226,7 @@ export function ComponenteDetalleDrawer({
                 violaciones.length === 0 && (
                 <p>
                   {estado.tipo === 'seleccionado'
-                    ? 'Esta pieza está seleccionada y no rompe ninguna regla.'
+                    ? 'Esta pieza ya está seleccionada y es compatible con tu configuración.'
                     : 'No rompe ninguna regla de compatibilidad con la selección actual.'}
                 </p>
               )}

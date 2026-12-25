@@ -1,3 +1,4 @@
+import { Aviso } from './Aviso'
 import { useId, useRef, type ReactNode } from 'react'
 import { useFocoModal } from '../lib/useFocoModal'
 
@@ -59,9 +60,9 @@ export function ConfirmDialog({
         <div className="confirm-dialog-body">
           <p>{descripcion}</p>
           {error && (
-            <div className="form-error" role="alert">
+            <Aviso tipo="error">
               {error}
-            </div>
+            </Aviso>
           )}
         </div>
         <div className="confirm-dialog-footer">

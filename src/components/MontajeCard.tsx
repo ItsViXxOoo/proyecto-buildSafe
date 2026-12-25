@@ -4,6 +4,8 @@ import { fmtPrecio } from '../lib/formato'
 import { metaProposito, nombreVisible } from '../lib/social'
 import type { MontajeResumen } from '../lib/montajes'
 import { Avatar } from './Avatar'
+import { MontajePortada } from './MontajePortada'
+import { BIBLIOTECA } from '../lib/biblioteca'
 
 interface MontajeCardProps {
   montaje: MontajeResumen
@@ -14,6 +16,7 @@ interface MontajeCardProps {
   onRequiereSesion?: () => void
   mostrarGuardar?: boolean
   ocupado?: boolean
+  desdeGuardados?: boolean
 }
 
 export function MontajeCard({
@@ -25,12 +28,14 @@ export function MontajeCard({
   onRequiereSesion,
   mostrarGuardar = true,
   ocupado = false,
+  desdeGuardados = false,
 }: MontajeCardProps) {
   const { user } = useAuth()
   const { build, autor, piezas, precio, portada, stats } = montaje
   const esPropio = user?.id === build.user_id
   const proposito = metaProposito(build.purpose)
   const autorNombre = nombreVisible(autor)
+  const origen = desdeGuardados ? BIBLIOTECA.guardados : undefined
 
   function alternarLike() {
     if (esPropio) return
@@ -52,25 +57,12 @@ export function MontajeCard({
 
   return (
     <article className="montaje-card">
-      <Link
+      <MontajePortada
         to={`/montajes/${build.id}`}
-        className="montaje-portada"
-        aria-label={`Ver montaje ${build.title}`}
+        label={`Ver montaje ${build.title}`}
+        imagen={portada}
+        origen={origen}
       >
-        {portada ? (
-          <img
-            src={portada}
-            alt=""
-            loading="lazy"
-            onError={(e) => {
-              e.currentTarget.style.display = 'none'
-            }}
-          />
-        ) : (
-          <span className="montaje-portada-vacia" aria-hidden="true">
-            <span className="material-symbols-outlined">desktop_windows</span>
-          </span>
-        )}
         {proposito && (
           <span className="montaje-pill">
             <span className="material-symbols-outlined" aria-hidden="true">
@@ -79,12 +71,14 @@ export function MontajeCard({
             {proposito.label}
           </span>
         )}
-      </Link>
+      </MontajePortada>
 
       <div className="montaje-cuerpo">
         <div className="montaje-cabecera">
           <h3>
-            <Link to={`/montajes/${build.id}`}>{build.title}</Link>
+            <Link to={`/montajes/${build.id}`} state={origen ? { origen } : undefined}>
+              {build.title}
+            </Link>
           </h3>
           {autor?.username ? (
             <Link

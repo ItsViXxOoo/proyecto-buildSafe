@@ -1,5 +1,8 @@
+import { BIBLIOTECA } from '../lib/biblioteca'
+import { IconoInterfaz } from '../components/IconoInterfaz'
+import { Aviso } from '../components/Aviso'
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth-context'
 import { useRol } from '../hooks/useRol'
@@ -17,10 +20,13 @@ import {
   normalizarBloques,
 } from '../lib/publicaciones'
 import { nombreUsuario, nombreVisible } from '../lib/social'
+import { guiaDelEquipo } from '../lib/guiasEquipo'
 
 export function GuiaDetallePage() {
   const { slug } = useParams()
   const navigate = useNavigate()
+  const desdeMisGuias = useLocation().state?.origen === BIBLIOTECA.guias
+  const volverA = desdeMisGuias ? BIBLIOTECA.guias : '/guias'
   const { user, showToast } = useAuth()
   const { esModerador } = useRol()
   const { guia, loading, error, refresh, actualizarComentarios } = useGuia(slug)
@@ -78,8 +84,8 @@ export function GuiaDetallePage() {
               Puede que el enlace sea incorrecto o que la guía todavía sea un
               borrador privado.
             </p>
-            <Link to="/guias" className="btn btn-primary">
-              Ver guías públicas
+            <Link to={volverA} className="btn btn-primary">
+              {desdeMisGuias ? 'Volver a mis guías' : 'Ver guías públicas'}
             </Link>
           </div>
         </div>
@@ -90,7 +96,9 @@ export function GuiaDetallePage() {
   const { publicacion: pub, autor, categoria, comentarios } = guia
   const puedeEditar =
     Boolean(user) && (user?.id === pub.author_id || esModerador)
-  const bloques = normalizarBloques(pub.content)
+  const guiaEquipo = guiaDelEquipo(pub)
+  const portada = pub.cover_url || guiaEquipo?.portada
+  const bloques = [...normalizarBloques(pub.content), ...(guiaEquipo?.repaso ?? [])]
   const minutos = minutosLectura(bloques)
   const fecha = pub.published_at ?? pub.created_at
   const autorNombre = autor ? nombreVisible(autor) : 'Equipo BuildSafe'
@@ -125,7 +133,7 @@ export function GuiaDetallePage() {
       if (err) throw err
       setPorEliminar(false)
       showToast('Guía eliminada')
-      navigate('/guias/mias')
+      navigate(BIBLIOTECA.guias)
     } catch (e) {
       setErrorEliminar(mensajeErrorPublicacion(e))
     } finally {
@@ -137,11 +145,9 @@ export function GuiaDetallePage() {
     <div className="social-page guia-detalle-page">
       <div className="container guia-detalle-container">
         <div className="detalle-barra">
-          <Link to="/guias" className="btn btn-ghost btn-sm">
-            <span className="material-symbols-outlined" aria-hidden="true">
-              arrow_back
-            </span>
-            Volver a guías
+          <Link to={volverA} className="btn btn-ghost btn-sm">
+            <IconoInterfaz nombre="arrow_back" />
+            {desdeMisGuias ? 'Volver a mis guías' : 'Volver a guías públicas'}
           </Link>
 
           {puedeEditar && (
@@ -189,9 +195,9 @@ export function GuiaDetallePage() {
         </div>
 
         {errorAccion && (
-          <div className="form-error social-alerta" role="alert">
+          <Aviso tipo="error" className="social-alerta">
             {errorAccion}
-          </div>
+          </Aviso>
         )}
 
         {!pub.is_published && (
@@ -224,7 +230,7 @@ export function GuiaDetallePage() {
               ) : (
                 <span className="guia-detalle-autor">
                   <span className="guia-equipo-avatar guia-equipo-avatar-grande" aria-hidden="true">
-                    <span className="material-symbols-outlined">verified</span>
+                    <IconoInterfaz nombre="verified" />
                   </span>
                   <span>
                     <strong>{autorNombre}</strong>
@@ -233,42 +239,45 @@ export function GuiaDetallePage() {
                 </span>
               )}
               <span className="guia-detalle-dato">
-                <span className="material-symbols-outlined" aria-hidden="true">
-                  calendar_today
-                </span>
+                <IconoInterfaz nombre="calendar_today" />
                 {pub.published_at
                   ? fechaCorta(pub.published_at)
                   : `Editada ${fechaRelativaSocial(fecha)}`}
               </span>
               <span className="guia-detalle-dato">
-                <span className="material-symbols-outlined" aria-hidden="true">
-                  schedule
-                </span>
+                <IconoInterfaz nombre="schedule" />
                 {minutos} min de lectura
               </span>
               <span className="guia-detalle-dato">
-                <span className="material-symbols-outlined" aria-hidden="true">
-                  forum
-                </span>
+                <IconoInterfaz nombre="forum" />
                 {comentarios} {comentarios === 1 ? 'comentario' : 'comentarios'}
               </span>
             </div>
           </header>
 
-          {pub.cover_url && (
+          {portada && (
             <figure className="guia-detalle-portada">
               <img
-                src={pub.cover_url}
-                alt=""
+                src={portada}
+                alt={pub.cover_url ? '' : guiaEquipo?.alt ?? ''}
                 onError={(e) => {
                   e.currentTarget.parentElement?.style.setProperty('display', 'none')
                 }}
               />
+              {!pub.cover_url && guiaEquipo && <figcaption>Imagen ilustrativa del equipo BuildSafe</figcaption>}
             </figure>
           )}
 
           <div className="guia-detalle-cuerpo">
             <GuiaBloques bloques={bloques} />
+            {guiaEquipo && (
+              <section className="guia-siguiente" aria-label="Siguiente paso">
+                <p>{guiaEquipo.siguientePaso}</p>
+                <Link className="btn btn-primary" to={guiaEquipo.ruta}>
+                  {guiaEquipo.accion} <IconoInterfaz nombre="arrow_forward" />
+                </Link>
+              </section>
+            )}
           </div>
 
           <footer className="guia-detalle-pie">
@@ -285,7 +294,7 @@ export function GuiaDetallePage() {
             ) : (
               <span className="guia-detalle-firma">
                 <span className="guia-equipo-avatar guia-equipo-avatar-grande" aria-hidden="true">
-                  <span className="material-symbols-outlined">verified</span>
+                  <IconoInterfaz nombre="verified" />
                 </span>
                 <span>
                   Escrito por <strong>{autorNombre}</strong>
@@ -320,9 +329,7 @@ export function GuiaDetallePage() {
         ) : (
           <section className="detalle-card comentarios-cerrados">
             <h2>
-              <span className="material-symbols-outlined" aria-hidden="true">
-                forum
-              </span>
+              <IconoInterfaz nombre="forum" />
               Comentarios
             </h2>
             <p>

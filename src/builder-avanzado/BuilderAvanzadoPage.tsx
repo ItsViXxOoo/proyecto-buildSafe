@@ -1,3 +1,7 @@
+import { Selector } from '../components/Selector'
+import { Aviso } from '../components/Aviso'
+import { CabeceraPagina } from '../components/CabeceraPagina'
+import { NavegacionModos } from '../components/NavegacionModos'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useComponents } from '../hooks/useComponents'
@@ -451,14 +455,14 @@ export function BuilderAvanzadoPage() {
       return
     }
     if (error) {
-      showToast('No pudimos cargar el catálogo para editar la build')
+      showToast('No pudimos cargar el catálogo para editar la configuración.', 'error')
       navigate('/perfil', { replace: true })
       return
     }
 
     const build = builds.find((b) => b.id === editId)
     if (!build) {
-      showToast('No encontramos esa build')
+      showToast('No encontramos esa configuración.', 'error')
       navigate('/perfil', { replace: true })
       return
     }
@@ -498,7 +502,7 @@ export function BuilderAvanzadoPage() {
         setCargandoEdicion(false)
       } catch {
         if (stale) return
-        showToast('No pudimos cargar la build')
+        showToast('No pudimos cargar la configuración.', 'error')
         navigate('/perfil', { replace: true })
       }
     })()
@@ -584,7 +588,7 @@ export function BuilderAvanzadoPage() {
     if (!forzar) return
     aplicarSeleccion(forzar)
     setForzar(null)
-    showToast('Componente añadido forzando la compatibilidad')
+    showToast('Componente añadido forzando la compatibilidad', 'advertencia')
   }
 
   function quitar(slug: CategoriaSlug) {
@@ -711,13 +715,14 @@ export function BuilderAvanzadoPage() {
         setGuardada({ id: editId, title: titulo })
         setModalTitulo(false)
         setConfirmacion(null)
-        showToast('Build actualizada correctamente')
+        showToast('Configuración actualizada')
 
         try {
           await check(editId)
         } catch {
           showToast(
-            'Build actualizada. No se pudieron registrar los resultados de compatibilidad.',
+            'Configuración actualizada. No se pudieron registrar los resultados de compatibilidad.',
+            'advertencia',
           )
         }
         return
@@ -741,13 +746,16 @@ export function BuilderAvanzadoPage() {
       }
       setGuardada({ id: build.id, title: titulo })
       setConfirmacion(null)
-      showToast('Build guardada correctamente')
+      showToast('Configuración guardada')
       // El build ya existe: si falla el guardado de resultados no se reporta
       // como error de guardado (evita reintentos que creen duplicados).
       try {
         await check(build.id)
       } catch {
-        showToast('Build guardada. No se pudieron registrar los resultados de compatibilidad.')
+        showToast(
+          'Configuración guardada. No se pudieron registrar los resultados de compatibilidad.',
+          'advertencia',
+        )
       }
     } catch (e) {
       setGuardarError(e instanceof Error ? e.message : String(e))
@@ -828,7 +836,7 @@ export function BuilderAvanzadoPage() {
       <div
         className="avanzado-page avanzado-skeleton-page"
         aria-busy="true"
-        aria-label="Cargando la build guardada"
+        aria-label="Cargando la configuración guardada"
       >
         <div className="skeleton avanzado-skeleton-eyebrow" />
         <div className="skeleton avanzado-skeleton-titulo" />
@@ -853,25 +861,11 @@ export function BuilderAvanzadoPage() {
 
   return (
     <div className="avanzado-page">
-      <div className="avanzado-topbar">
-        <div>
-          <p className="avanzado-eyebrow">PC Builder</p>
-          <h1>Selección de Componentes</h1>
-          <p className="avanzado-subtitulo">
-            Elige pieza por pieza con el catálogo filtrado por tu propia build.
-          </p>
-        </div>
-        <div className="avanzado-topbar-derecha">
-          <div className="avanzado-tabs" role="tablist" aria-label="Modo del PC Builder">
-            <Link to="/builder-rapido/presupuesto" className="avanzado-tab">
-              <span className="material-symbols-outlined">bolt</span>
-              Básico
-            </Link>
-            <span className="avanzado-tab activo" role="tab" aria-selected="true">
-              <span className="material-symbols-outlined">tune</span>
-              Avanzado
-            </span>
-          </div>
+      <CabeceraPagina
+        titulo="Armá tu PC pieza por pieza"
+        descripcion="Elegí una categoría y agregá componentes. Los avisos de compatibilidad se actualizan a medida que avanzás."
+        icono="tune"
+        acciones={(
           <button
             type="button"
             className="avanzado-autocompletar"
@@ -880,11 +874,12 @@ export function BuilderAvanzadoPage() {
               setModalAuto(true)
             }}
           >
-            <span className="material-symbols-outlined">magic_button</span>
-            Auto-completar sugerencias
+            <span className="material-symbols-outlined" aria-hidden="true">magic_button</span>
+            Sugerir componentes
           </button>
-        </div>
-      </div>
+        )}
+      />
+      <NavegacionModos />
 
       {editId && (
         <div className="avanzado-edicion">
@@ -892,9 +887,9 @@ export function BuilderAvanzadoPage() {
             edit_note
           </span>
           <div className="avanzado-edicion-texto">
-            <strong>Editando build guardada</strong>
+            <strong>Editando una configuración guardada</strong>
             {tituloBuild && <p className="avanzado-edicion-titulo">{tituloBuild}</p>}
-            <p>Los cambios se guardarán sobre esta build, sin crear una nueva.</p>
+            <p>Al guardar, se actualizará esta configuración.</p>
             {piezasConservadas > 0 && (
               <p className="avanzado-edicion-aviso">
                 {piezasConservadas === 1
@@ -979,8 +974,8 @@ export function BuilderAvanzadoPage() {
                 {sinOpcionesCompatibles
                   ? 'Sin coincidencias: mostrando todo'
                   : verTodas
-                    ? 'Restricciones sin aplicar'
-                    : 'Aplicadas por tu build'}
+                    ? 'Mostrando todas las opciones'
+                    : 'Filtros según tus piezas'}
               </span>
               {restricciones.map((r) => (
                 <span key={r.id} className="avanzado-restriccion" title={r.detalle}>
@@ -1061,7 +1056,7 @@ export function BuilderAvanzadoPage() {
 
               <label className="avanzado-orden">
                 <span className="material-symbols-outlined">sort</span>
-                <select
+                <Selector
                   value={orden}
                   onChange={(e) => {
                     setOrden(e.target.value as Orden)
@@ -1071,7 +1066,7 @@ export function BuilderAvanzadoPage() {
                   <option value="recomendados">Recomendados</option>
                   <option value="precio-asc">Precio ↑</option>
                   <option value="precio-desc">Precio ↓</option>
-                </select>
+                </Selector>
               </label>
 
               <label className="avanzado-toggle">
@@ -1092,7 +1087,7 @@ export function BuilderAvanzadoPage() {
                   checked={autoAvance}
                   onChange={(e) => setAutoAvance(e.target.checked)}
                 />
-                Auto-avanzar
+                Avanzar al elegir una pieza
               </label>
             </div>
 
@@ -1133,7 +1128,7 @@ export function BuilderAvanzadoPage() {
             )}
 
             {!loading && error && (
-              <div className="avanzado-estado-vacio error">
+              <div className="avanzado-estado-vacio error" role="alert">
                 <span className="material-symbols-outlined">error</span>
                 <p>No se pudo cargar el catálogo: {error}</p>
               </div>
@@ -1309,6 +1304,7 @@ export function BuilderAvanzadoPage() {
 
       {modalAuto && (
         <ModalAutoCompletar
+          tieneSeleccion={totalSeleccionados > 0}
           onCerrar={() => setModalAuto(false)}
           onAplicar={aplicarAutoCompletar}
           error={autoError}
@@ -1442,7 +1438,7 @@ export function BuilderAvanzadoPage() {
               <div className="avanzado-detalle warning">
                 <span className="material-symbols-outlined">info</span>
                 <p>
-                  Vas a forzar <strong>{forzar.name}</strong> en tu build.
+                  Vas a forzar <strong>{forzar.name}</strong> en tu configuración.
                 </p>
               </div>
               {violacionesForzar.map((v, i) => (
@@ -1493,7 +1489,7 @@ export function BuilderAvanzadoPage() {
           >
             <div className="modal-header">
               <div>
-                <h3>El build tiene incompatibilidades</h3>
+                <h3>Hay piezas incompatibles en la configuración</h3>
                 <p>Puedes guardarlo igual, pero revisa estos puntos antes de comprar.</p>
               </div>
               <button
@@ -1513,10 +1509,9 @@ export function BuilderAvanzadoPage() {
                 </div>
               ))}
               {guardarError && (
-                <div className="avanzado-detalle error">
-                  <span className="material-symbols-outlined">error</span>
-                  <p>No se pudo guardar: {guardarError}</p>
-                </div>
+                <Aviso tipo="error" titulo="No pudimos guardar la configuración">
+                  {guardarError}
+                </Aviso>
               )}
             </div>
             <div className="avanzado-modal-footer">

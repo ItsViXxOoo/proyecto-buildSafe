@@ -2,6 +2,8 @@
   --color-primary: #2563eb;
   --color-primary-hover: #1d4ed8;
   --color-on-primary: #ffffff;
+  --color-primary-soft: #eff6ff;
+  --color-primary-line: #bfdbfe;
   --color-surface: #faf8ff;
   --color-surface-card: #ffffff;
   --color-on-surface: #191b23;
@@ -18,8 +20,11 @@
   --radius-sm: 4px;
   --radius: 8px;
   --radius-lg: 16px;
+  --radius-panel: 18px;
+  --shadow-panel: 0 12px 36px rgb(47 59 104 / 7%);
   --header-h: 64px;
   --font: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk', var(--font);
 }
 
 * {

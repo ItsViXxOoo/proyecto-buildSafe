@@ -1,5 +1,5 @@
 import { useBuilderRapido, type UsoPrincipal } from '../context/BuilderRapidoContext'
-import { AyudaContextual } from './AyudaContextual'
+import { AyudaContextual } from '../components/AyudaContextual'
 
 const USOS: {
   valor: UsoPrincipal
@@ -10,31 +10,31 @@ const USOS: {
 }[] = [
   {
     valor: 'gaming',
-    label: 'Gaming',
+    label: 'Juegos',
     icon: 'sports_esports',
     descripcion: 'Jugar con buena fluidez',
-    implicacion: 'En simple: la placa de video se lleva la mayor parte del presupuesto.',
+    implicacion: 'Prioriza la placa de video.',
   },
   {
     valor: 'oficina',
     label: 'Trabajo y estudio',
     icon: 'business_center',
     descripcion: 'Navegador, planillas, documentos y videollamadas',
-    implicacion: 'En simple: no necesita una placa de video aparte.',
+    implicacion: 'Prioriza los gráficos integrados.',
   },
   {
     valor: 'edicion',
     label: 'Edición de video',
     icon: 'movie',
     descripcion: 'Editar video, fotos o trabajar en 3D',
-    implicacion: 'En simple: prioriza procesador, memoria y disco rápido.',
+    implicacion: 'Prioriza procesador, memoria y almacenamiento.',
   },
   {
     valor: 'streaming',
     label: 'Streaming',
     icon: 'live_tv',
     descripcion: 'Jugar y transmitir al mismo tiempo',
-    implicacion: 'En simple: reparte la potencia entre procesador y placa de video.',
+    implicacion: 'Equilibra procesador y placa de video.',
   },
 ]
 
@@ -49,15 +49,16 @@ export function UsoStep() {
         qué gastar más y en qué no hace falta gastar.
       </p>
 
-      <div className="uso-grid">
+      <div className="uso-grid" role="group" aria-label="Uso principal">
         {USOS.map((uso) => (
           <button
             key={uso.valor}
             type="button"
             className={`uso-card ${state.uso === uso.valor ? 'selected' : ''}`}
+            aria-pressed={state.uso === uso.valor}
             onClick={() => setUso(uso.valor)}
           >
-            <span className="material-symbols-outlined uso-icon">{uso.icon}</span>
+            <span className="material-symbols-outlined uso-icon" aria-hidden="true">{uso.icon}</span>
             <span className="uso-label">{uso.label}</span>
             <span className="uso-descripcion">{uso.descripcion}</span>
             <span className="uso-implicacion">{uso.implicacion}</span>

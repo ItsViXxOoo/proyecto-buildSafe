@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
+import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth-context'
+import { prepararAvatar } from '../lib/avatar'
 import type { Tables } from '../../supabase/database.types'
 
 export type Perfil = Tables<'profiles'>
@@ -20,30 +22,12 @@ interface UsePerfilResult {
   uploadAvatar: (archivo: File) => Promise<Perfil>
 }
 
-const MIME_EXT: Record<string, string> = {
-  'image/png': 'png',
-  'image/jpeg': 'jpg',
-  'image/webp': 'webp',
-  'image/avif': 'avif',
+const perfilActualizado = new EventTarget()
+
+function avisarActualizacion(perfil: Perfil) {
+  perfilActualizado.dispatchEvent(new CustomEvent<Perfil>('cambio', { detail: perfil }))
 }
 
-const MAX_AVATAR = 5 * 1024 * 1024
-
-/** Ruta dentro del bucket `avatars`, o null si la URL no es del bucket. */
-function rutaAvatar(url: string | null): string | null {
-  if (!url) return null
-  const marca = '/object/public/avatars/'
-  const i = url.indexOf(marca)
-  if (i === -1) return null
-  return decodeURIComponent(url.slice(i + marca.length).split('?')[0])
-}
-
-/**
- * Perfil del usuario autenticado.
- *
- * Las escrituras van con el cliente autenticado: las policies de `profiles`
- * y del bucket `avatars` limitan cada fila/carpeta al propio usuario.
- */
 export function usePerfil(): UsePerfilResult {
   const { user, loading: authLoading } = useAuth()
   const userId = user?.id ?? null
@@ -70,21 +54,31 @@ export function usePerfil(): UsePerfilResult {
     if (!userId) return
     const uid = userId
     let stale = false
+    let huboCambio = false
+    const recibir = (event: Event) => {
+      const perfil = (event as CustomEvent<Perfil>).detail
+      if (perfil.id !== uid) return
+      huboCambio = true
+      setData({ uid, perfil })
+      setError(null)
+    }
+    perfilActualizado.addEventListener('cambio', recibir)
 
     void (async () => {
       try {
         const siguiente = await fetchPerfil(uid)
-        if (stale) return
+        if (stale || huboCambio) return
         setData(siguiente)
         setError(null)
       } catch (e) {
-        if (stale) return
+        if (stale || huboCambio) return
         setError(e instanceof Error ? e.message : String(e))
       }
     })()
 
     return () => {
       stale = true
+      perfilActualizado.removeEventListener('cambio', recibir)
     }
   }, [userId, fetchPerfil])
 
@@ -104,7 +98,7 @@ export function usePerfil(): UsePerfilResult {
 
   const updatePerfil = useCallback(
     async (datos: DatosPerfil) => {
-      if (!userId) throw new Error('Debes iniciar sesión')
+      if (!userId) throw new Error('Iniciá sesión para editar tu perfil.')
       const fullName = datos.full_name.trim()
       const username = datos.username.trim()
       const bio = datos.bio.trim()
@@ -122,6 +116,7 @@ export function usePerfil(): UsePerfilResult {
       if (err) throw err
 
       setData({ uid: userId, perfil: actualizado })
+      avisarActualizacion(actualizado)
 
       // El Header lee las iniciales desde auth; mantenemos el metadata al día.
       try {
@@ -137,49 +132,39 @@ export function usePerfil(): UsePerfilResult {
 
   const uploadAvatar = useCallback(
     async (archivo: File) => {
-      if (!userId) throw new Error('Debes iniciar sesión')
-      const ext = MIME_EXT[archivo.type]
-      if (!ext) throw new Error('Formato no permitido. Usa PNG, JPG, WebP o AVIF.')
-      if (archivo.size > MAX_AVATAR) throw new Error('La imagen supera los 5 MB.')
-
-      const ruta = `${userId}/avatar-${Date.now()}.${ext}`
-      const anterior = rutaAvatar(perfil?.avatar_url ?? null)
-
-      const { error: uploadError } = await supabase.storage
-        .from('avatars')
-        .upload(ruta, archivo, { contentType: archivo.type })
-      if (uploadError) throw uploadError
-
-      const { data: publico } = supabase.storage.from('avatars').getPublicUrl(ruta)
-
-      const { data: actualizado, error: err } = await supabase
-        .from('profiles')
-        .update({ avatar_url: publico.publicUrl })
-        .eq('id', userId)
-        .select()
-        .single()
-
+      if (!userId) throw new Error('Iniciá sesión para cambiar la foto.')
+      const foto = await prepararAvatar(archivo)
+      const { data: { session } } = await supabase.auth.getSession()
+      if (session?.user.id !== userId) throw new Error('Iniciá sesión para cambiar la foto.')
+      const { data, error: err } = await supabase.functions.invoke<{ perfil: Perfil }>('moderar-avatar', {
+        body: foto,
+        headers: {
+          'Content-Type': 'image/jpeg',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+      })
+      if (err instanceof FunctionsHttpError) {
+        const contexto = err.context as Response
+        const respuesta = await contexto.json().catch(() => null) as { mensaje?: string } | null
+        if (respuesta?.mensaje) throw new Error(respuesta.mensaje)
+        if (contexto.status === 401 || contexto.status === 403) {
+          throw new Error('Tu sesión ya no es válida. Volvé a iniciar sesión para cambiar la foto.')
+        }
+        if (contexto.status === 404) {
+          throw new Error('El servicio de fotos todavía no está habilitado.')
+        }
+      }
       if (err) {
-        await supabase.storage.from('avatars').remove([ruta])
-        throw err
+        throw new Error('No pudimos conectarnos con el servicio de fotos. Tu foto anterior se conserva.')
       }
-
-      if (anterior && anterior !== ruta) {
-        // La foto vieja ya no se usa; si falla, no bloquea el cambio.
-        await supabase.storage.from('avatars').remove([anterior])
+      if (data?.perfil?.id !== userId) {
+        throw new Error('No pudimos confirmar el cambio de foto. Recargá tu perfil antes de volver a intentarlo.')
       }
-
-      setData({ uid: userId, perfil: actualizado })
-
-      try {
-        await supabase.auth.updateUser({ data: { avatar_url: publico.publicUrl } })
-      } catch {
-        // Igual que con el nombre: el perfil es la fuente de verdad.
-      }
-
-      return actualizado
+      setData({ uid: userId, perfil: data.perfil })
+      avisarActualizacion(data.perfil)
+      return data.perfil
     },
-    [userId, perfil?.avatar_url],
+    [userId],
   )
 
   return {

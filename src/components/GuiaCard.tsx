@@ -10,31 +10,39 @@ import {
 import { nombreVisible } from '../lib/social'
 import type { GuiaFeedItem } from '../hooks/usePublicaciones'
 import { Avatar } from './Avatar'
+import { BIBLIOTECA } from '../lib/biblioteca'
+import { guiaDelEquipo } from '../lib/guiasEquipo'
+import { IconoInterfaz } from './IconoInterfaz'
 
 interface GuiaCardProps {
   item: GuiaFeedItem
   mostrarEstado?: boolean
   acciones?: ReactNode
+  desdeMisGuias?: boolean
 }
 
-export function GuiaCard({ item, mostrarEstado = false, acciones }: GuiaCardProps) {
+export function GuiaCard({ item, mostrarEstado = false, acciones, desdeMisGuias = false }: GuiaCardProps) {
   const { publicacion, autor, categoria, comentarios } = item
   const pub = publicacion as PublicacionResumen
-  const bloques = normalizarBloques(pub.content)
+  const guiaEquipo = guiaDelEquipo(pub)
+  const portada = pub.cover_url || guiaEquipo?.portada
+  const bloques = [...normalizarBloques(pub.content), ...(guiaEquipo?.repaso ?? [])]
   const minutos = minutosLectura(bloques)
   const fecha = pub.published_at ?? pub.created_at
   const autorNombre = autor ? nombreVisible(autor) : 'Equipo BuildSafe'
+  const estadoEnlace = desdeMisGuias ? { origen: BIBLIOTECA.guias } : undefined
 
   return (
     <article className="guia-card">
       <Link
         to={`/guias/${pub.slug}`}
+        state={estadoEnlace}
         className="guia-portada"
         aria-label={`Leer ${pub.title}`}
       >
-        {pub.cover_url ? (
+        {portada ? (
           <img
-            src={pub.cover_url}
+            src={portada}
             alt=""
             loading="lazy"
             onError={(e) => {
@@ -60,7 +68,7 @@ export function GuiaCard({ item, mostrarEstado = false, acciones }: GuiaCardProp
 
       <div className="guia-card-body">
         <h3 className="guia-card-titulo">
-          <Link to={`/guias/${pub.slug}`}>{pub.title}</Link>
+          <Link to={`/guias/${pub.slug}`} state={estadoEnlace}>{pub.title}</Link>
         </h3>
         {pub.summary && <p className="guia-card-resumen">{pub.summary}</p>}
 
@@ -73,7 +81,7 @@ export function GuiaCard({ item, mostrarEstado = false, acciones }: GuiaCardProp
           ) : (
             <span className="guia-card-autor-link">
               <span className="guia-equipo-avatar" aria-hidden="true">
-                <span className="material-symbols-outlined">verified</span>
+                <IconoInterfaz nombre="verified" />
               </span>
               <span>{autorNombre}</span>
             </span>
@@ -82,21 +90,15 @@ export function GuiaCard({ item, mostrarEstado = false, acciones }: GuiaCardProp
 
         <div className="guia-card-meta">
           <span>
-            <span className="material-symbols-outlined" aria-hidden="true">
-              calendar_today
-            </span>
+            <IconoInterfaz nombre="calendar_today" />
             {fechaCorta(fecha)}
           </span>
           <span>
-            <span className="material-symbols-outlined" aria-hidden="true">
-              schedule
-            </span>
+            <IconoInterfaz nombre="schedule" />
             {minutos} min de lectura
           </span>
           <span>
-            <span className="material-symbols-outlined" aria-hidden="true">
-              forum
-            </span>
+            <IconoInterfaz nombre="forum" />
             {comentarios} {comentarios === 1 ? 'comentario' : 'comentarios'}
           </span>
         </div>

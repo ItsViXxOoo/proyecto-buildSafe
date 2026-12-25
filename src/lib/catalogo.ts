@@ -4,6 +4,10 @@ import type { Tables } from '../../supabase/database.types'
 export type Componente = Tables<'components'>
 export type TipoComponente = Tables<'component_types'>
 
+export function normalizarBusqueda(texto: string) {
+  return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+}
+
 /** PostgREST corta en 1000 filas por respuesta. */
 const PAGINA = 1000
 

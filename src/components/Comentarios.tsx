@@ -1,3 +1,4 @@
+import { Aviso } from './Aviso'
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth-context'
@@ -22,7 +23,7 @@ export function Comentarios({
   duenoId,
   onCountChange,
 }: ComentariosProps) {
-  const { user } = useAuth()
+  const { user, showToast } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const userId = user?.id ?? null
@@ -64,6 +65,7 @@ export function Comentarios({
     try {
       await comentar(texto)
       setTexto('')
+      showToast('Comentario publicado')
     } catch (err) {
       setErrorAccion(mensajeErrorSocial(err))
     } finally {
@@ -83,6 +85,7 @@ export function Comentarios({
       await comentar(textoRespuesta, parentId)
       setTextoRespuesta('')
       setRespondiendo(null)
+      showToast('Respuesta publicada')
     } catch (err) {
       setErrorAccion(mensajeErrorSocial(err))
     } finally {
@@ -97,6 +100,7 @@ export function Comentarios({
       await editar(id, textoEdicion)
       setEditando(null)
       setTextoEdicion('')
+      showToast('Comentario actualizado')
     } catch (err) {
       setErrorAccion(mensajeErrorSocial(err))
     } finally {
@@ -110,6 +114,7 @@ export function Comentarios({
     try {
       await eliminar(id)
       setConfirmando(null)
+      showToast('Comentario eliminado')
     } catch (err) {
       setErrorAccion(mensajeErrorSocial(err))
     } finally {
@@ -336,17 +341,17 @@ export function Comentarios({
       </div>
 
       {error && (
-        <div className="form-error" role="alert">
+        <Aviso tipo="error">
           {error}{' '}
           <button type="button" className="btn-link-inline" onClick={refresh}>
             Reintentar
           </button>
-        </div>
+        </Aviso>
       )}
       {errorAccion && (
-        <div className="form-error" role="alert">
+        <Aviso tipo="error">
           {errorAccion}
-        </div>
+        </Aviso>
       )}
 
       {user ? (

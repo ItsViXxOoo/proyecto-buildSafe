@@ -8,8 +8,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 48px;
-  padding: 24px 0;
+  margin-bottom: 14px;
+  padding: 12px 0;
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -21,6 +21,24 @@
   position: relative;
   flex: 1;
   max-width: 140px;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+}
+
+.wizard-step:not(:disabled) {
+  cursor: pointer;
+}
+
+.wizard-step:not(:disabled):hover .wizard-step-label {
+  color: var(--color-primary);
+}
+
+.wizard-step:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .wizard-step-icon {
@@ -36,7 +54,7 @@
   transition: all 0.2s ease;
 }
 
-.wizard-step-icon .material-symbols-outlined {
+.wizard-step-icon .interfaz-icono {
   font-size: 24px;
 }
 
@@ -74,7 +92,7 @@
 
 .wizard-step-connector {
   position: absolute;
-  top: 24px;
+  top: 28px;
   left: calc(50% + 32px);
   right: calc(-50% + 32px);
   height: 2px;
@@ -87,8 +105,12 @@
 }
 
 .wizard-content {
-  min-height: 400px;
-  padding: 32px 0;
+  padding: clamp(15px, 3vw, 26px);
+  margin-top: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-card);
+  box-shadow: var(--shadow-panel);
 }
 
 .wizard-step-content h2 {
@@ -96,6 +118,8 @@
   font-weight: 700;
   margin: 0 0 8px;
   color: var(--color-on-surface);
+  font-family: var(--font-display);
+  letter-spacing: -.035em;
 }
 
 .wizard-description {
@@ -108,9 +132,13 @@
 .wizard-nav {
   display: flex;
   justify-content: space-between;
-  padding-top: 32px;
+  padding-top: 16px;
   border-top: 1px solid var(--color-border);
-  margin-top: 32px;
+  margin-top: 12px;
+}
+
+.wizard-nav .btn-primary {
+  margin-left: auto;
 }
 
 .wizard-nav .btn {
@@ -302,11 +330,12 @@
 }
 
 .resolucion-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 32px 24px;
+  gap: 6px;
+  padding: 24px 18px;
   border: 2px solid var(--color-outline);
   border-radius: var(--radius-lg);
   background: var(--color-surface-card);
@@ -325,7 +354,7 @@
 }
 
 .resolucion-icon {
-  font-size: 40px;
+  font-size: 32px;
   color: var(--color-primary);
 }
 
@@ -342,9 +371,17 @@
 
 .resolucion-rendimiento {
   font-size: 12px;
-  color: var(--color-success-text);
+  color: var(--color-on-surface-variant);
   font-weight: 500;
   text-align: center;
+}
+
+.resolucion-seleccion {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  color: var(--color-primary);
+  font-size: 17px;
 }
 
 .detalles-section {
@@ -448,16 +485,6 @@
   text-align: center;
 }
 
-.resumen-configuracion {
-  margin-bottom: 32px;
-}
-
-.resumen-configuracion h3 {
-  font-size: 18px;
-  font-weight: 600;
-  margin: 0 0 16px;
-}
-
 .resumen-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -494,6 +521,7 @@
   background: #eff6ff;
   border-radius: var(--radius-lg);
   margin-bottom: 32px;
+  margin-top: 16px;
 }
 
 .recomendacion-total span:first-child {
@@ -695,10 +723,6 @@
     grid-template-columns: 1fr;
   }
 
-  .resolucion-grid {
-    grid-template-columns: 1fr;
-  }
-
   .prioridad-grid {
     grid-template-columns: 1fr;
   }
@@ -718,8 +742,8 @@
   }
 
   .wizard-stepper {
-    margin-bottom: 24px;
-    padding: 16px 0;
+    margin-bottom: 10px;
+    padding: 10px 0;
   }
 
   .wizard-step-icon {
@@ -727,12 +751,45 @@
     height: 36px;
   }
 
-  .wizard-step-icon .material-symbols-outlined {
+  .wizard-step-icon .interfaz-icono {
     font-size: 18px;
   }
 
   .wizard-step-label {
     font-size: 11px;
+  }
+
+  .wizard-step-connector {
+    top: 22px;
+    left: calc(50% + 22px);
+    right: calc(-50% + 22px);
+  }
+
+  .resolucion-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .resolucion-card {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 2px 10px;
+    padding: 10px 34px 10px 12px;
+    text-align: left;
+  }
+
+  .resolucion-card .resolucion-icon {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    font-size: 24px;
+  }
+
+  .resolucion-card :is(.resolucion-label, .resolucion-descripcion, .resolucion-rendimiento) {
+    grid-column: 2;
+  }
+
+  .resolucion-card .resolucion-rendimiento {
+    text-align: left;
   }
 
   .wizard-step-content h2 {
@@ -838,32 +895,6 @@
 .finalizar-login-hint {
   font-size: 13px;
   color: var(--color-muted);
-}
-
-.finalizar-guardada {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  margin: 12px 0;
-  padding: 12px 16px;
-  border-radius: var(--radius);
-  background: var(--color-success-bg);
-  color: var(--color-success-text);
-}
-
-.finalizar-guardada .material-symbols-outlined {
-  font-size: 20px;
-}
-
-.finalizar-error {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  margin: 12px 0;
-  padding: 12px 16px;
-  border-radius: var(--radius);
-  background: var(--color-error-bg);
-  color: var(--color-error);
 }
 
 /* Panel de compatibilidad en vivo */
@@ -1253,11 +1284,20 @@
 /* ===== Lenguaje simple: resumen, ayudas y glosario ===== */
 .wizard-utilidades {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: -20px 0 8px;
   flex-wrap: wrap;
+}
+
+.wizard-paso-actual {
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.wizard-respuestas {
+  margin-top: 16px;
 }
 
 .resumen-elecciones {
@@ -1267,14 +1307,6 @@
   flex-wrap: wrap;
   flex: 1;
   min-width: 0;
-}
-
-.resumen-elecciones-titulo {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--color-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
 }
 
 .resumen-elecciones-chips {
@@ -1336,7 +1368,7 @@
   color: var(--color-primary);
 }
 
-.wizard-glosario .material-symbols-outlined {
+.wizard-glosario .interfaz-icono {
   font-size: 18px;
 }
 
@@ -1397,55 +1429,8 @@
 }
 
 /* Ayuda contextual plegable */
-.ayuda-contextual {
-  margin-top: 28px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  font-size: 14px;
-}
-
-.ayuda-contextual summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 14px;
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--color-on-surface);
-  list-style: none;
-}
-
-.ayuda-contextual summary::-webkit-details-marker {
-  display: none;
-}
-
-.ayuda-contextual summary .material-symbols-outlined {
-  font-size: 19px;
-  color: var(--color-primary);
-}
-
-.ayuda-chevron {
-  margin-left: auto;
-  transition: transform 0.15s ease;
-}
-
-.ayuda-contextual[open] .ayuda-chevron {
-  transform: rotate(180deg);
-}
-
-.ayuda-contextual-body {
-  padding: 0 14px 14px 41px;
-  color: var(--color-muted);
-  line-height: 1.6;
-}
-
-.ayuda-contextual-body p {
-  margin: 0 0 8px;
-}
-
-.ayuda-contextual-body p:last-child {
-  margin-bottom: 0;
+.wizard-step-content > .ayuda-contextual {
+  margin-top: 20px;
 }
 
 /* Palabra con definición al pasar el mouse o enfocar */
@@ -1587,10 +1572,6 @@
 
   .presupuesto-comparacion {
     text-align: center;
-  }
-
-  .ayuda-contextual-body {
-    padding-left: 14px;
   }
 
   .termino-definicion {

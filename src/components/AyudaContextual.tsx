@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { IconoInterfaz } from './IconoInterfaz'
+import './ayuda-contextual.css'
 
 interface AyudaContextualProps {
   titulo?: string
@@ -16,9 +18,9 @@ export function AyudaContextual({
   return (
     <details className="ayuda-contextual">
       <summary>
-        <span className="material-symbols-outlined">help</span>
+        <IconoInterfaz nombre="help" />
         <span>{titulo}</span>
-        <span className="material-symbols-outlined ayuda-chevron">expand_more</span>
+        <IconoInterfaz nombre="expand_more" className="ayuda-chevron" />
       </summary>
       <div className="ayuda-contextual-body">{children}</div>
     </details>

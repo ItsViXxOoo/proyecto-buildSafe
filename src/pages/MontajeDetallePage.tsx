@@ -1,6 +1,10 @@
+import { IconoInterfaz } from '../components/IconoInterfaz'
+import { IndicePagina } from '../components/IndicePagina'
+import { Aviso } from '../components/Aviso'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../lib/auth-context'
+import { BIBLIOTECA } from '../lib/biblioteca'
 import { fmtPrecio } from '../lib/formato'
 import { fotoUrl } from '../builder-avanzado/fotos'
 import { NivelBadge } from '../builder-rapido/NivelBadge'
@@ -31,6 +35,8 @@ export function MontajeDetallePage() {
   const { user, showToast } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  const desdeGuardados = location.state?.origen === BIBLIOTECA.guardados
+  const volverA = desdeGuardados ? BIBLIOTECA.guardados : '/montajes'
   const {
     montaje,
     loading,
@@ -151,8 +157,8 @@ export function MontajeDetallePage() {
               Puede que el enlace sea incorrecto o que el autor lo haya marcado
               como privado.
             </p>
-            <Link to="/montajes" className="btn btn-primary">
-              Ver montajes públicos
+            <Link to={volverA} className="btn btn-primary">
+              {desdeGuardados ? 'Volver a montajes guardados' : 'Ver montajes públicos'}
             </Link>
           </div>
         </div>
@@ -172,11 +178,9 @@ export function MontajeDetallePage() {
     <div className="social-page montaje-detalle-page">
       <div className="container social-container">
         <div className="detalle-barra">
-          <Link to="/montajes" className="btn btn-ghost btn-sm">
-            <span className="material-symbols-outlined" aria-hidden="true">
-              arrow_back
-            </span>
-            Volver a montajes
+          <Link to={volverA} className="btn btn-ghost btn-sm">
+            <IconoInterfaz nombre="arrow_back" />
+            {desdeGuardados ? 'Volver a montajes guardados' : 'Volver a montajes'}
           </Link>
           {esPropio && (
             <div className="detalle-barra-acciones">
@@ -192,7 +196,7 @@ export function MontajeDetallePage() {
                 <span className="material-symbols-outlined" aria-hidden="true">
                   edit
                 </span>
-                Editar build
+                Editar montaje
               </Link>
             </div>
           )}
@@ -232,6 +236,10 @@ export function MontajeDetallePage() {
           )}
         </div>
 
+        <IndicePagina secciones={[
+          { id: 'piezas-titulo', etiqueta: 'Piezas del montaje' },
+          { id: 'rating-titulo', etiqueta: 'Valoraciones' },
+        ]} />
         <div className="montaje-detalle-grid">
           <div className="montaje-detalle-main">
             <header className="montaje-detalle-cabecera">
@@ -266,6 +274,7 @@ export function MontajeDetallePage() {
                     onClick={() =>
                       void ejecutar('follow', async () => {
                         await toggleFollow()
+                        showToast(siguiendo ? 'Dejaste de seguir a este autor' : 'Ahora seguís a este autor')
                       })
                     }
                     disabled={ocupado === 'follow'}
@@ -281,9 +290,9 @@ export function MontajeDetallePage() {
             </header>
 
             {errorAccion && (
-              <div className="form-error social-alerta" role="alert">
+              <Aviso tipo="error" className="social-alerta">
                 {errorAccion}
-              </div>
+              </Aviso>
             )}
 
             <div className="montaje-detalle-acciones">
@@ -317,6 +326,7 @@ export function MontajeDetallePage() {
                 onClick={() =>
                   void ejecutar('save', async () => {
                     await toggleSave()
+                    showToast(saved ? 'Montaje quitado de guardados' : 'Montaje guardado')
                   })
                 }
                 disabled={esPropio || ocupado === 'save'}
@@ -349,7 +359,7 @@ export function MontajeDetallePage() {
 
             <section className="detalle-card rating-card" aria-labelledby="rating-titulo">
               <div className="rating-info">
-                <h2 id="rating-titulo">Valoración de la comunidad</h2>
+                <h2 id="rating-titulo" className="destino-seccion" tabIndex={-1}>Valoración de la comunidad</h2>
                 {promedio ? (
                   <p className="rating-promedio">
                     <span className="material-symbols-outlined" aria-hidden="true">
@@ -416,6 +426,7 @@ export function MontajeDetallePage() {
                       onClick={() =>
                         void ejecutar('rating', async () => {
                           await quitarCalificacion()
+                          showToast('Valoración eliminada')
                         })
                       }
                       disabled={ocupado === 'rating'}
@@ -429,7 +440,7 @@ export function MontajeDetallePage() {
 
             <section className="detalle-card piezas-card" aria-labelledby="piezas-titulo">
               <div className="piezas-cabecera">
-                <h2 id="piezas-titulo">Piezas del montaje</h2>
+                <h2 id="piezas-titulo" className="destino-seccion" tabIndex={-1}>Piezas del montaje</h2>
                 <span>
                   {piezas.length} {piezas.length === 1 ? 'pieza' : 'piezas'}
                 </span>
@@ -468,7 +479,10 @@ export function MontajeDetallePage() {
                             {ETIQUETAS_PIEZA[slug] ?? 'Pieza'}
                             {cantidad > 1 ? ` ×${cantidad}` : ''}
                           </span>
-                          <Link to={`/componente/${componente.id}`}>
+                          <Link
+                            to={`/componente/${componente.id}`}
+                            state={{ volver: `${location.pathname}${location.search}`, estado: location.state }}
+                          >
                             {componente.name}
                           </Link>
                           <div className="montaje-pieza-meta">

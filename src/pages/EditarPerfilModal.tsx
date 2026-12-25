@@ -1,6 +1,8 @@
+import { Aviso } from '../components/Aviso'
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useFocoModal } from '../lib/useFocoModal'
 import { iniciales } from '../lib/iniciales'
+import { TIPOS_AVATAR, validarArchivoAvatar } from '../lib/avatar'
 import type { DatosPerfil, Perfil } from '../hooks/usePerfil'
 
 interface EditarPerfilModalProps {
@@ -10,9 +12,6 @@ interface EditarPerfilModalProps {
   onCerrar: () => void
   onGuardar: (datos: DatosPerfil, archivo: File | null) => void
 }
-
-const MAX_AVATAR = 5 * 1024 * 1024
-const MIMES = ['image/png', 'image/jpeg', 'image/webp', 'image/avif']
 
 export function EditarPerfilModal({
   perfil,
@@ -42,12 +41,9 @@ export function EditarPerfilModal({
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
-    if (!MIMES.includes(file.type)) {
-      setErrorLocal('Formato no permitido. Usa PNG, JPG, WebP o AVIF.')
-      return
-    }
-    if (file.size > MAX_AVATAR) {
-      setErrorLocal('La imagen supera los 5 MB.')
+    const problema = validarArchivoAvatar(file)
+    if (problema) {
+      setErrorLocal(problema)
       return
     }
     if (urlTemporal.current) URL.revokeObjectURL(urlTemporal.current)
@@ -73,12 +69,12 @@ export function EditarPerfilModal({
     }
     if (!/^[a-zA-Z0-9_]{3,30}$/.test(username.trim())) {
       setErrorLocal(
-        'El username debe tener entre 3 y 30 caracteres (letras, números o guiones bajos).',
+        'El nombre de usuario debe tener entre 3 y 30 caracteres y solo puede incluir letras, números y guiones bajos.',
       )
       return
     }
     if (bio.trim().length > 280) {
-      setErrorLocal('La bio no puede superar los 280 caracteres.')
+      setErrorLocal('La descripción no puede superar los 280 caracteres.')
       return
     }
 
@@ -101,7 +97,7 @@ export function EditarPerfilModal({
         <div className="modal-header">
           <div>
             <h3 id="editar-perfil-titulo">Editar perfil</h3>
-            <p>Estos datos se muestran en tu perfil y en el Header.</p>
+            <p>Tu foto se muestra en tu perfil y junto a «Mi perfil» en la barra de navegación.</p>
           </div>
           <button
             type="button"
@@ -130,12 +126,17 @@ export function EditarPerfilModal({
                   Cambiar foto
                   <input
                     type="file"
-                    accept={MIMES.join(',')}
+                    accept={TIPOS_AVATAR.join(',')}
+                    aria-describedby="perfil-foto-reglas"
                     onChange={elegirArchivo}
                     disabled={guardando}
                   />
                 </label>
-                <p className="perfil-helper">PNG, JPG, WebP o AVIF. Máximo 5 MB.</p>
+                <p id="perfil-foto-reglas" className="perfil-helper">
+                  PNG, JPG, WebP o AVIF de hasta 5 MB. Tu foto se recorta en formato cuadrado
+                  y se muestra en tu perfil público.
+                </p>
+                {archivo && guardando && <p className="perfil-helper" role="status">Estamos guardando tu foto…</p>}
               </div>
             </div>
 
@@ -169,7 +170,7 @@ export function EditarPerfilModal({
             </div>
 
             <div className="field">
-              <label htmlFor="perfil-bio">Bio</label>
+              <label htmlFor="perfil-bio">Descripción</label>
               <textarea
                 id="perfil-bio"
                 rows={4}
@@ -183,9 +184,9 @@ export function EditarPerfilModal({
             </div>
 
             {mensaje && (
-              <div className="form-error" role="alert">
+              <Aviso tipo="error">
                 {mensaje}
-              </div>
+              </Aviso>
             )}
           </div>
 

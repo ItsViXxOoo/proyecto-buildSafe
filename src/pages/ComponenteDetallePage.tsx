@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { TIPO_ICONOS } from '../builder-rapido/ComponenteRecomendado'
 import { NivelBadge } from '../builder-rapido/NivelBadge'
 import { TIPO_INFO } from '../builder-rapido/contenido'
 import { clavesPorTipo, fichaTecnica } from '../lib/componente-specs'
 import { fmtPrecio } from '../lib/formato'
+import { IconoInterfaz } from '../components/IconoInterfaz'
 
 interface ComponenteDetalle {
   id: string
@@ -37,12 +38,37 @@ interface ComponenteDetalle {
 export function ComponenteDetallePage() {
   const { id } = useParams()
   const [searchParams] = useSearchParams()
+  const { state } = useLocation()
   const navigate = useNavigate()
   const [comp, setComp] = useState<ComponenteDetalle | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   const flujoModoRapido = searchParams.get('flujo') === 'modo-rapido'
+  const retorno = searchParams.get('volver') ?? state?.volver
+  const destino = typeof retorno === 'string' && /^\/(?![/\\])/.test(retorno) ? retorno : null
+  const etiquetaVolver = destino?.startsWith('/comparador')
+    ? 'Volver al comparador'
+    : destino?.startsWith('/montajes/')
+      ? 'Volver al montaje'
+      : destino?.startsWith('/guias/')
+        ? 'Volver a la guía'
+        : flujoModoRapido ? 'Volver al armado' : 'Volver'
+
+  function volver() {
+    if (destino) {
+      navigate(destino, { state: state?.estado })
+      return
+    }
+    const pasoRapido = flujoModoRapido ? sessionStorage.getItem('modo_rapido_ruta') : null
+    if (pasoRapido) {
+      navigate(pasoRapido)
+    } else if (window.history.state?.idx > 0) {
+      navigate(-1)
+    } else {
+      navigate('/builder')
+    }
+  }
 
   useEffect(() => {
     let stale = false
@@ -117,35 +143,20 @@ export function ComponenteDetallePage() {
 
   if (error || !comp) {
     return (
-      <div className="detalle-empty">
+      <div className="detalle-empty" role="alert">
         <span className="material-symbols-outlined">error</span>
         <p>{error ? 'No pudimos cargar el componente.' : 'Componente no encontrado.'}</p>
-        <Link to="/" className="btn btn-primary">
-          Volver al inicio
-        </Link>
+        {destino || flujoModoRapido ? (
+          <button type="button" className="btn btn-primary" onClick={volver}>{etiquetaVolver}</button>
+        ) : (
+          <Link to="/builder" className="btn btn-primary">Ir al armador</Link>
+        )}
       </div>
     )
   }
 
   const tipoNombre = comp.component_types?.name ?? 'Componente'
   const tipoSlug = comp.component_types?.slug ?? 'cpu'
-
-  const volver = () => {
-    // 1) Retorno explícito del Modo Rápido; 2) último paso del wizard visitado
-    // (cubre detalle abierto por URL directa mientras se está armando la build);
-    // 3) history.back(); 4) presupuesto.
-    const destinoParam = searchParams.get('volver')
-    const rutaGuardada = sessionStorage.getItem('modo_rapido_ruta')
-    if (destinoParam) {
-      navigate(destinoParam)
-    } else if (rutaGuardada) {
-      navigate(rutaGuardada)
-    } else if (window.history.length > 1) {
-      window.history.back()
-    } else {
-      navigate('/builder-rapido/presupuesto')
-    }
-  }
 
   const anadirABuild = () => {
     sessionStorage.setItem('modo_rapido_override', JSON.stringify({ slug: tipoSlug, id: comp.id }))
@@ -156,8 +167,8 @@ export function ComponenteDetallePage() {
     <div className="detalle-componente">
       <div className="detalle-volver">
         <button type="button" className="btn btn-ghost" onClick={volver}>
-          <span className="material-symbols-outlined">arrow_back</span>
-          Volver
+          <IconoInterfaz nombre="arrow_back" />
+          {etiquetaVolver}
         </button>
       </div>
 
@@ -208,7 +219,7 @@ export function ComponenteDetallePage() {
             <div className="detalle-acciones">
               <button type="button" className="btn btn-primary detalle-btn-principal" onClick={anadirABuild}>
                 <span className="material-symbols-outlined">shopping_cart</span>
-                Añadir a mi build
+                Agregar a mi configuración
               </button>
               <p className="detalle-acciones-nota">
                 Aplica el cambio en tu recomendación del Modo Rápido y revisa la compatibilidad al volver.

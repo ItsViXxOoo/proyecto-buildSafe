@@ -1,3 +1,6 @@
+import { IndicePagina } from '../components/IndicePagina'
+import { IconoInterfaz } from '../components/IconoInterfaz'
+import { Aviso } from '../components/Aviso'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../lib/auth-context'
@@ -64,8 +67,12 @@ export function PerfilPublicoPage() {
     setErrorAccion(null)
     setOcupadoLike(montaje.build.id)
     try {
-      if (tipo === 'like') await feed.toggleLike(montaje)
-      else await feed.toggleSave(montaje)
+      if (tipo === 'like') {
+        await feed.toggleLike(montaje)
+      } else {
+        await feed.toggleSave(montaje)
+        showToast(feed.saves.has(montaje.build.id) ? 'Montaje quitado de guardados' : 'Montaje guardado')
+      }
     } catch (e) {
       setErrorAccion(mensajeErrorSocial(e))
     } finally {
@@ -105,7 +112,7 @@ export function PerfilPublicoPage() {
             <h1>{error ? 'No pudimos cargar el perfil' : 'Perfil no encontrado'}</h1>
             <p>
               {error
-                ? error
+                ? 'El perfil no se pudo cargar en este momento. Podés reintentar desde acá.'
                 : `No existe ningún usuario con el nombre «${username ?? ''}».`}
             </p>
             <div className="social-vacio-acciones">
@@ -179,36 +186,24 @@ export function PerfilPublicoPage() {
           <div className="publico-bio">
             <h2>Sobre este usuario</h2>
             <p className={perfil.bio?.trim() ? undefined : 'publico-bio-vacia'}>
-              {perfil.bio?.trim() || 'Este usuario todavía no escribió una bio.'}
+              {perfil.bio?.trim() || 'Este usuario todavía no escribió una descripción.'}
             </p>
           </div>
 
           <div className="publico-stats">
             <div className="publico-stat">
-              <span className="material-symbols-outlined" aria-hidden="true">
-                group
-              </span>
               <strong>{stats.follower_count}</strong>
               <span>Seguidores</span>
             </div>
             <div className="publico-stat">
-              <span className="material-symbols-outlined" aria-hidden="true">
-                person_add
-              </span>
               <strong>{stats.following_count}</strong>
               <span>Siguiendo</span>
             </div>
             <div className="publico-stat">
-              <span className="material-symbols-outlined" aria-hidden="true">
-                desktop_windows
-              </span>
               <strong>{stats.public_build_count}</strong>
               <span>Montajes públicos</span>
             </div>
             <div className="publico-stat">
-              <span className="material-symbols-outlined" aria-hidden="true">
-                menu_book
-              </span>
               <strong>{stats.publication_count}</strong>
               <span>Guías publicadas</span>
             </div>
@@ -216,17 +211,19 @@ export function PerfilPublicoPage() {
         </section>
 
         {errorAccion && (
-          <div className="form-error social-alerta" role="alert">
+          <Aviso tipo="error" className="social-alerta">
             {errorAccion}
-          </div>
+          </Aviso>
         )}
 
+        <IndicePagina secciones={[
+          { id: 'publico-montajes-titulo', etiqueta: 'Montajes públicos' },
+          { id: 'publico-guias-titulo', etiqueta: 'Guías publicadas' },
+        ]} />
         <section className="publico-seccion" aria-labelledby="publico-montajes-titulo">
           <div className="publico-seccion-cabecera">
-            <h2 id="publico-montajes-titulo">
-              <span className="material-symbols-outlined" aria-hidden="true">
-                desktop_windows
-              </span>
+            <h2 id="publico-montajes-titulo" className="destino-seccion" tabIndex={-1}>
+              <IconoInterfaz nombre="desktop_windows" />
               Montajes públicos
               <span className="publico-contador">{stats.public_build_count}</span>
             </h2>
@@ -290,10 +287,8 @@ export function PerfilPublicoPage() {
 
         <section className="publico-seccion" aria-labelledby="publico-guias-titulo">
           <div className="publico-seccion-cabecera">
-            <h2 id="publico-guias-titulo">
-              <span className="material-symbols-outlined" aria-hidden="true">
-                menu_book
-              </span>
+            <h2 id="publico-guias-titulo" className="destino-seccion" tabIndex={-1}>
+              <IconoInterfaz nombre="menu_book" />
               Guías publicadas
               <span className="publico-contador">{guias.length}</span>
             </h2>

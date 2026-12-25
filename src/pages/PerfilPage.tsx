@@ -1,16 +1,18 @@
+import { Aviso } from '../components/Aviso'
+import { CabeceraPagina } from '../components/CabeceraPagina'
+import { AyudaContextual } from '../components/AyudaContextual'
+import { MontajePortada } from '../components/MontajePortada'
 import {
   useEffect,
   useMemo,
   useRef,
   useState,
-  type ChangeEvent,
 } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../lib/auth-context'
 import { useFocoModal } from '../lib/useFocoModal'
 import { iniciales } from '../lib/iniciales'
 import { fmtPrecio } from '../lib/formato'
-import { supabase } from '../lib/supabase'
 import { usePerfil, type DatosPerfil } from '../hooks/usePerfil'
 import { useMisBuilds, type BuildResumen } from '../hooks/useMisBuilds'
 import { EditarPerfilModal } from './EditarPerfilModal'
@@ -23,9 +25,6 @@ const FILTROS: { id: Filtro; label: string }[] = [
   { id: 'publicas', label: 'Públicas' },
   { id: 'borradores', label: 'Borradores' },
 ]
-
-const MAX_AVATAR = 5 * 1024 * 1024
-const MIMES = ['image/png', 'image/jpeg', 'image/webp', 'image/avif']
 
 function fechaMiembro(iso: string): string {
   const texto = new Date(iso)
@@ -95,7 +94,7 @@ function MenuBuild({
             <span className="material-symbols-outlined">
               {resumen.build.is_public ? 'visibility_off' : 'public'}
             </span>
-            {resumen.build.is_public ? 'Hacer privada' : 'Hacer pública'}
+            {resumen.build.is_public ? 'Dejar de publicar' : 'Publicar montaje'}
           </button>
           <Link
             to={`/builder-avanzado?build=${resumen.build.id}`}
@@ -104,7 +103,7 @@ function MenuBuild({
             onClick={onCerrar}
           >
             <span className="material-symbols-outlined">edit</span>
-            Continuar editando
+            Editar
           </Link>
           <button
             type="button"
@@ -113,7 +112,7 @@ function MenuBuild({
             onClick={onEliminar}
           >
             <span className="material-symbols-outlined">delete</span>
-            Eliminar build
+            Eliminar configuración
           </button>
         </div>
       )}
@@ -122,7 +121,7 @@ function MenuBuild({
 }
 
 export function PerfilPage() {
-  const { user, showToast } = useAuth()
+  const { user, showToast, cerrarSesion, cerrandoSesion } = useAuth()
   const {
     perfil,
     loading: perfilLoading,
@@ -140,11 +139,14 @@ export function PerfilPage() {
     deleteBuild,
   } = useMisBuilds()
 
-  const [filtro, setFiltro] = useState<Filtro>('todas')
+  const [params, setParams] = useSearchParams()
+  const filtro = FILTROS.find((opcion) => opcion.id === params.get('vista'))?.id ?? 'todas'
+  function setFiltro(siguiente: Filtro) {
+    setParams(siguiente === 'todas' ? {} : { vista: siguiente })
+  }
   const [editando, setEditando] = useState(false)
   const [guardandoPerfil, setGuardandoPerfil] = useState(false)
   const [errorPerfil, setErrorPerfil] = useState<string | null>(null)
-  const [subiendoAvatar, setSubiendoAvatar] = useState(false)
   const [menuAbierto, setMenuAbierto] = useState<string | null>(null)
   const [porEliminar, setPorEliminar] = useState<BuildResumen | null>(null)
   const [porPublicar, setPorPublicar] = useState<BuildResumen | null>(null)
@@ -152,7 +154,6 @@ export function PerfilPage() {
   const [errorEliminar, setErrorEliminar] = useState<string | null>(null)
   const [errorAccion, setErrorAccion] = useState<string | null>(null)
 
-  const inputAvatar = useRef<HTMLInputElement>(null)
   const refEliminar = useRef<HTMLDivElement>(null)
   useFocoModal(Boolean(porEliminar), refEliminar, () => {
     if (!eliminando) setPorEliminar(null)
@@ -163,8 +164,7 @@ export function PerfilPage() {
     const borradores = builds.filter(
       (b) => b.build.status === 'draft' && !b.build.is_public,
     ).length
-    const piezas = builds.reduce((total, b) => total + b.piezas, 0)
-    return { publicas, guardadas: builds.length, borradores, piezas }
+    return { publicas, total: builds.length, borradores }
   }, [builds])
 
   const filtradas = useMemo(
@@ -179,78 +179,44 @@ export function PerfilPage() {
     [builds, filtro],
   )
 
-  if (!user) {
-    return <Navigate to="/login" state={{ from: '/perfil' }} replace />
-  }
-
-  const cargando = perfilLoading || buildsLoading
+  if (!user) return null
   const bio = perfil?.bio?.trim()
   const nombreVisible = perfil?.full_name?.trim() || perfil?.username || ''
-
-  async function cerrarSesion() {
-    try {
-      await supabase.auth.signOut()
-    } catch {
-      setErrorAccion('No pudimos cerrar sesión. Intenta de nuevo.')
-    }
-  }
 
   async function guardarPerfil(datos: DatosPerfil, archivo: File | null) {
     setGuardandoPerfil(true)
     setErrorPerfil(null)
+    const hayCambios = datos.full_name !== (perfil?.full_name ?? '') ||
+      datos.username !== perfil?.username || datos.bio !== (perfil?.bio ?? '')
     try {
-      await updatePerfil(datos)
+      if (hayCambios) await updatePerfil(datos)
       if (archivo) {
         try {
           await uploadAvatar(archivo)
         } catch (e) {
-          setErrorPerfil(
-            `El perfil se guardó, pero no pudimos subir la foto: ${
-              e instanceof Error ? e.message : String(e)
-            }`,
-          )
+          const mensaje = e instanceof Error ? e.message : 'No pudimos actualizar tu foto de perfil.'
+          setErrorPerfil(hayCambios ? `Guardamos los demás cambios de tu perfil. ${mensaje}` : mensaje)
           return
         }
       }
       setEditando(false)
-      showToast('Perfil actualizado')
+      if (archivo && !hayCambios) showToast('Foto de perfil actualizada')
+      else if (hayCambios) showToast('Perfil actualizado')
     } catch (e) {
       const error = e as { code?: string; message?: string }
       if (error.code === '23505') {
         setErrorPerfil('Ese nombre de usuario ya está en uso. Probá con otro.')
       } else {
-        setErrorPerfil(error.message ?? String(e))
+        setErrorPerfil('No pudimos guardar los cambios de tu perfil. Volvé a intentarlo.')
       }
     } finally {
       setGuardandoPerfil(false)
     }
   }
 
-  async function cambiarAvatar(e: ChangeEvent<HTMLInputElement>) {
-    const archivo = e.target.files?.[0]
-    e.target.value = ''
-    if (!archivo) return
-    setErrorAccion(null)
-    if (!MIMES.includes(archivo.type)) {
-      setErrorAccion('Formato no permitido. Usa PNG, JPG, WebP o AVIF.')
-      return
-    }
-    if (archivo.size > MAX_AVATAR) {
-      setErrorAccion('La imagen supera los 5 MB.')
-      return
-    }
-
-    setSubiendoAvatar(true)
-    try {
-      await uploadAvatar(archivo)
-      showToast('Foto de perfil actualizada')
-    } catch (err) {
-      setErrorAccion(
-        `No pudimos actualizar la foto: ${err instanceof Error ? err.message : String(err)}`,
-      )
-    } finally {
-      setSubiendoAvatar(false)
-    }
+  function abrirEditorPerfil() {
+    setErrorPerfil(null)
+    setEditando(true)
   }
 
   async function alternarVisibilidad(resumen: BuildResumen) {
@@ -262,7 +228,7 @@ export function PerfilPage() {
     }
     try {
       await setBuildPublic(resumen.build.id, false)
-      showToast('Build marcada como privada')
+      showToast('La configuración ahora es privada')
     } catch (e) {
       setErrorAccion(
         `No pudimos cambiar la visibilidad: ${e instanceof Error ? e.message : String(e)}`,
@@ -287,7 +253,7 @@ export function PerfilPage() {
     try {
       await deleteBuild(porEliminar.build.id)
       setPorEliminar(null)
-      showToast('Build eliminada')
+      showToast('Configuración eliminada')
     } catch (e) {
       setErrorEliminar(
         `No pudimos eliminar la build: ${e instanceof Error ? e.message : String(e)}`,
@@ -298,15 +264,29 @@ export function PerfilPage() {
   }
 
   return (
-    <div className="perfil-page">
-      <div className="container perfil-container">
-        {cargando && !perfil ? (
+    <>
+      <CabeceraPagina
+        icono="desktop_windows"
+        titulo="Mis configuraciones"
+        descripcion="Encontrá y editá las PC que guardaste desde el Modo Rápido o el Modo Avanzado."
+        acciones={(
+          <Link to="/builder" className="btn btn-primary">
+            <span className="material-symbols-outlined" aria-hidden="true">add</span>
+            Armar una PC
+          </Link>
+        )}
+      />
+      <AyudaContextual titulo="¿Cómo comparto una configuración?">
+        <p>Usá «Publicar montaje» en el menú de la tarjeta para mostrar las piezas en la comunidad. Podés volver a hacerla privada desde el mismo menú.</p>
+      </AyudaContextual>
+      <div className="perfil-contenido">
+        {perfilLoading && !perfilError && !perfil ? (
           <div className="perfil-skeleton-hero" aria-hidden="true" />
         ) : perfilError || !perfil ? (
-          <div className="perfil-error">
+          <div className="perfil-error" role="alert">
             <span className="material-symbols-outlined">error</span>
             <div>
-              <h1>No pudimos cargar tu perfil</h1>
+              <h2>No pudimos cargar tu perfil</h2>
               <p>{perfilError ?? 'Volvé a intentarlo en unos segundos.'}</p>
               <button type="button" className="btn btn-ghost" onClick={refreshPerfil}>
                 Reintentar
@@ -318,22 +298,12 @@ export function PerfilPage() {
             <span className="perfil-hero-glow" aria-hidden="true" />
 
             <div className="perfil-identidad">
-              <input
-                ref={inputAvatar}
-                type="file"
-                accept={MIMES.join(',')}
-                className="perfil-file-input"
-                onChange={cambiarAvatar}
-                tabIndex={-1}
-                aria-hidden="true"
-              />
               <div className="perfil-avatar-wrap">
                 <button
                   type="button"
                   className="perfil-avatar"
-                  onClick={() => inputAvatar.current?.click()}
+                  onClick={abrirEditorPerfil}
                   aria-label="Cambiar foto de perfil"
-                  disabled={subiendoAvatar}
                 >
                   <span className="perfil-avatar-foto">
                     {perfil.avatar_url ? (
@@ -345,19 +315,13 @@ export function PerfilPage() {
                     )}
                   </span>
                   <span className="perfil-avatar-camara" aria-hidden="true">
-                    <span
-                      className={`material-symbols-outlined${
-                        subiendoAvatar ? ' icon-spin' : ''
-                      }`}
-                    >
-                      {subiendoAvatar ? 'autorenew' : 'photo_camera'}
-                    </span>
+                    <span className="material-symbols-outlined">photo_camera</span>
                   </span>
                 </button>
               </div>
 
               <div className="perfil-identidad-texto">
-                <h1>{nombreVisible}</h1>
+                <h2>{nombreVisible}</h2>
                 <p className="perfil-username">@{perfil.username}</p>
                 <p className="perfil-miembro">
                   Miembro desde {fechaMiembro(perfil.created_at)}
@@ -372,10 +336,7 @@ export function PerfilPage() {
                 <button
                   type="button"
                   className="btn btn-ghost"
-                  onClick={() => {
-                    setErrorPerfil(null)
-                    setEditando(true)
-                  }}
+                  onClick={abrirEditorPerfil}
                 >
                   <span className="material-symbols-outlined">edit</span>
                   Editar perfil
@@ -384,6 +345,7 @@ export function PerfilPage() {
                   type="button"
                   className="btn btn-ghost perfil-btn-salir"
                   onClick={cerrarSesion}
+                  disabled={cerrandoSesion}
                 >
                   <span className="material-symbols-outlined">logout</span>
                   Cerrar sesión
@@ -391,123 +353,26 @@ export function PerfilPage() {
               </div>
             </div>
 
-            <div className="perfil-panel">
-              <div className="perfil-bio">
-                <div className="perfil-bio-head">
-                  <h2>Sobre mí</h2>
-                  <button
-                    type="button"
-                    className="perfil-bio-editar"
-                    onClick={() => {
-                      setErrorPerfil(null)
-                      setEditando(true)
-                    }}
-                    aria-label="Editar bio"
-                  >
-                    <span className="material-symbols-outlined">edit</span>
-                  </button>
-                </div>
-                <p className={bio ? undefined : 'perfil-bio-vacia'}>
-                  {bio ||
-                    'Contá qué buscás en tu próxima PC, qué armaste o qué te gusta del hardware.'}
-                </p>
-              </div>
-
-              <div className="perfil-stats" aria-busy={buildsLoading}>
-                <div className="perfil-stat">
-                  {buildsLoading ? (
-                    <span className="skeleton perfil-stat-skeleton" aria-hidden="true" />
-                  ) : (
-                    <span className="perfil-stat-valor primario">{stats.publicas}</span>
-                  )}
-                  <span className="perfil-stat-label">Builds publicadas</span>
-                </div>
-                <div className="perfil-stat">
-                  {buildsLoading ? (
-                    <span className="skeleton perfil-stat-skeleton" aria-hidden="true" />
-                  ) : (
-                    <span className="perfil-stat-valor">{stats.guardadas}</span>
-                  )}
-                  <span className="perfil-stat-label">Builds guardadas</span>
-                </div>
-                <div className="perfil-stat">
-                  {buildsLoading ? (
-                    <span className="skeleton perfil-stat-skeleton" aria-hidden="true" />
-                  ) : (
-                    <span className="perfil-stat-valor">{stats.borradores}</span>
-                  )}
-                  <span className="perfil-stat-label">Borradores</span>
-                </div>
-                <div className="perfil-stat acento">
-                  <span className="perfil-stat-icono material-symbols-outlined" aria-hidden="true">
-                    memory
-                  </span>
-                  {buildsLoading ? (
-                    <span className="skeleton perfil-stat-skeleton" aria-hidden="true" />
-                  ) : (
-                    <span className="perfil-stat-valor">{stats.piezas}</span>
-                  )}
-                  <span className="perfil-stat-label">Piezas totales</span>
-                </div>
-              </div>
-
-              <div className="perfil-hero-cta">
-                <Link to="/builder" className="btn btn-primary">
-                  <span className="material-symbols-outlined">add_circle</span>
-                  Crear nueva build
-                </Link>
-              </div>
-            </div>
+            {bio && <p className="perfil-bio">{bio}</p>}
           </section>
         )}
 
         {errorAccion && (
-          <div className="perfil-alerta" role="alert">
-            <span className="material-symbols-outlined">error</span>
-            <p>{errorAccion}</p>
-            <button
-              type="button"
-              className="perfil-alerta-cerrar"
-              onClick={() => setErrorAccion(null)}
-              aria-label="Cerrar aviso"
-            >
-              <span className="material-symbols-outlined">close</span>
-            </button>
-          </div>
+          <Aviso tipo="error" className="social-alerta" onCerrar={() => setErrorAccion(null)}>
+            {errorAccion}
+          </Aviso>
         )}
 
-        <section className="perfil-builds">
+        <section className="perfil-builds" aria-label="Tus configuraciones guardadas">
           <div className="perfil-barra">
-            <nav className="perfil-tabs" aria-label="Secciones del perfil">
-              <Link
-                to="/perfil"
-                className="perfil-tab activo"
-                aria-current="page"
-              >
-                Mis builds
-              </Link>
-              <Link to="/guias/mias" className="perfil-tab">
-                <span className="material-symbols-outlined" aria-hidden="true">
-                  menu_book
-                </span>
-                Mis guías
-              </Link>
-              <Link to="/montajes?tab=guardados" className="perfil-tab">
-                <span className="material-symbols-outlined" aria-hidden="true">
-                  bookmark
-                </span>
-                Favoritos
-              </Link>
-            </nav>
-
-            <div className="perfil-filtros" role="group" aria-label="Filtrar builds">
+            <div className="perfil-filtros" role="group" aria-label="Filtrar configuraciones">
               {FILTROS.map((item) => {
                 const total =
                   item.id === 'publicas'
                     ? stats.publicas
                     : item.id === 'borradores'
                       ? stats.borradores
-                      : stats.guardadas
+                      : stats.total
                 return (
                   <button
                     key={item.id}
@@ -532,10 +397,10 @@ export function PerfilPage() {
           </div>
 
           {buildsError ? (
-            <div className="perfil-error">
+            <div className="perfil-error" role="alert">
               <span className="material-symbols-outlined">error</span>
               <div>
-                <h2>No pudimos cargar tus builds</h2>
+                <h2>No pudimos cargar tus configuraciones</h2>
                 <p>{buildsError}</p>
                 <button type="button" className="btn btn-ghost" onClick={refreshBuilds}>
                   Reintentar
@@ -543,33 +408,24 @@ export function PerfilPage() {
               </div>
             </div>
           ) : buildsLoading ? (
-            <div className="perfil-grid" aria-hidden="true">
+            <div className="montajes-grid" aria-hidden="true">
               {[0, 1, 2].map((i) => (
                 <div key={i} className="perfil-skeleton-card" />
               ))}
             </div>
           ) : builds.length === 0 ? (
-            <div className="perfil-vacio">
+            <div className="social-vacio">
               <span className="material-symbols-outlined">inventory_2</span>
-              <h2>Todavía no guardaste ninguna build</h2>
+              <h2>Todavía no tenés configuraciones</h2>
               <p>
-                Armá tu primera PC en el Modo Avanzado o dejate guiar por el Modo
-                Rápido y guardala para verla acá.
+                Elegí un modo de armado y guardá tu primera PC para retomarla desde acá.
               </p>
-              <div className="perfil-vacio-acciones">
-                <Link to="/builder-avanzado" className="btn btn-primary">
-                  Ir al Modo Avanzado
-                </Link>
-                <Link to="/builder-rapido/presupuesto" className="btn btn-ghost">
-                  Probar el Modo Rápido
-                </Link>
-              </div>
             </div>
           ) : filtradas.length === 0 ? (
-            <div className="perfil-vacio">
+            <div className="social-vacio">
               <span className="material-symbols-outlined">filter_alt_off</span>
-              <h2>No hay builds con este filtro</h2>
-              <p>Probá con “Todas” para ver el resto de tus builds.</p>
+              <h2>No hay configuraciones con este filtro</h2>
+              <p>Seleccioná «Todas» para ver tus otras configuraciones.</p>
               <button
                 type="button"
                 className="btn btn-ghost"
@@ -579,34 +435,21 @@ export function PerfilPage() {
               </button>
             </div>
           ) : (
-            <div className="perfil-grid">
+            <div className="montajes-grid">
               {filtradas.map((fila) => {
                 const enlaceEditar = `/builder-avanzado?build=${fila.build.id}`
                 return (
                   <article
-                    className={`perfil-build-card${
+                    className={`montaje-card perfil-build-card${
                       menuAbierto === fila.build.id ? ' menu-abierto' : ''
                     }`}
                     key={fila.build.id}
                   >
-                    <Link
+                    <MontajePortada
                       to={enlaceEditar}
-                      className="perfil-portada"
-                      aria-label={`Continuar editando ${fila.build.title}`}
+                      label={`Editar ${fila.build.title}`}
+                      imagen={fila.portada}
                     >
-                      <span className="perfil-portada-vacia" aria-hidden="true">
-                        <span className="material-symbols-outlined">memory</span>
-                      </span>
-                      {fila.portada && (
-                        <img
-                          src={fila.portada}
-                          alt=""
-                          loading="lazy"
-                          onError={(e) => {
-                            e.currentTarget.style.display = 'none'
-                          }}
-                        />
-                      )}
                       <span
                         className={`perfil-pill ${
                           fila.build.is_public ? 'publica' : 'borrador'
@@ -618,10 +461,10 @@ export function PerfilPage() {
                             ? 'Borrador'
                             : 'Privada'}
                       </span>
-                    </Link>
+                    </MontajePortada>
 
-                    <div className="perfil-build-cuerpo">
-                      <div className="perfil-build-cabecera">
+                    <div className="montaje-cuerpo">
+                      <div className="montaje-cabecera perfil-build-cabecera">
                         <h3>
                           <Link to={enlaceEditar}>{fila.build.title}</Link>
                         </h3>
@@ -644,7 +487,7 @@ export function PerfilPage() {
                       </div>
 
                       {fila.build.description && (
-                        <p className="perfil-build-descripcion">
+                        <p className="montaje-descripcion">
                           {fila.build.description}
                         </p>
                       )}
@@ -657,7 +500,7 @@ export function PerfilPage() {
                         </div>
                       )}
 
-                      <div className="perfil-build-pie">
+                      <div className="montaje-pie perfil-build-pie">
                         <div className="perfil-build-datos">
                           <strong>{fmtPrecio(fila.precio)}</strong>
                           <span>
@@ -666,7 +509,7 @@ export function PerfilPage() {
                           </span>
                         </div>
                         <Link to={enlaceEditar} className="perfil-continuar">
-                          Continuar editando
+                          Editar
                         </Link>
                       </div>
                     </div>
@@ -712,7 +555,7 @@ export function PerfilPage() {
           <div className="modal-card perfil-modal-eliminar" ref={refEliminar} tabIndex={-1}>
             <div className="modal-header">
               <div>
-                <h3 id="eliminar-build-titulo">Eliminar build</h3>
+                <h3 id="eliminar-build-titulo">Eliminar configuración</h3>
                 <p>Esta acción no se puede deshacer.</p>
               </div>
               <button
@@ -731,9 +574,9 @@ export function PerfilPage() {
                 todas sus piezas?
               </p>
               {errorEliminar && (
-                <div className="form-error" role="alert">
+                <Aviso tipo="error">
                   {errorEliminar}
-                </div>
+                </Aviso>
               )}
             </div>
             <div className="perfil-modal-footer">
@@ -764,6 +607,6 @@ export function PerfilPage() {
           </div>
         </div>
       )}
-    </div>
+    </>
   )
 }

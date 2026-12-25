@@ -1,3 +1,4 @@
+import { Aviso } from './Aviso'
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useFocoModal } from '../lib/useFocoModal'
 import { PROPOSITOS } from '../lib/social'
@@ -125,7 +126,7 @@ export function PublicarBuildModal({
             <div
               className="publicar-propositos"
               role="radiogroup"
-              aria-label="Propósito de la build"
+              aria-label="Propósito del montaje"
             >
               {PROPOSITOS.map((p) => {
                 const activo = proposito === p.value
@@ -199,9 +200,9 @@ export function PublicarBuildModal({
           </div>
 
           {error && (
-            <div className="form-error" role="alert">
+            <Aviso tipo="error">
               {error}
-            </div>
+            </Aviso>
           )}
         </div>
 

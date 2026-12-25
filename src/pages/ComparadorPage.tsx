@@ -1,15 +1,31 @@
+import { AyudaContextual } from '../components/AyudaContextual'
+import { CabeceraPagina } from '../components/CabeceraPagina'
+import { IconoInterfaz } from '../components/IconoInterfaz'
+import { FotoCatalogo } from '../components/FotoCatalogo'
+import { Selector } from '../components/Selector'
+import { NavegacionHerramientas } from '../components/NavegacionHerramientas'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useComponents } from '../hooks/useComponents'
-import type { Componente, TipoComponente } from '../lib/catalogo'
+import { normalizarBusqueda, type Componente, type TipoComponente } from '../lib/catalogo'
 import { fmtPrecio } from '../lib/formato'
 import { clavesPorTipo, fichaTecnica } from '../lib/componente-specs'
-import { NivelBadge } from '../builder-rapido/NivelBadge'
-import { TIPO_ICONOS } from '../builder-rapido/ComponenteRecomendado'
+import { nivelDe } from '../builder-rapido/contenido'
 import { fotoUrl } from '../builder-avanzado/fotos'
 
 const MAX_COMPARAR = 4
-const LIMITE_LISTA = 60
+const TAMANO_LISTA = 5
+
+const DATO_CLAVE: Record<string, { ficha: string; label: string }> = {
+  cpu: { ficha: 'Núcleos', label: 'Núcleos' },
+  gpu: { ficha: 'VRAM', label: 'Memoria de video' },
+  motherboard: { ficha: 'Tipo de RAM', label: 'Tipo de RAM' },
+  ram: { ficha: 'Capacidad', label: 'Capacidad' },
+  storage: { ficha: 'Capacidad', label: 'Capacidad' },
+  psu: { ficha: 'Potencia', label: 'Potencia' },
+  cooler: { ficha: 'Tipo', label: 'Tipo' },
+  case: { ficha: 'Formato máx. de placa', label: 'Formato de placa' },
+}
 
 interface BenchmarkDef {
   key: string
@@ -76,6 +92,8 @@ export function ComparadorPage() {
     tiposOrdenados[0] ??
     null
 
+  const [catalogoAbierto, setCatalogoAbierto] = useState(false)
+  const [limiteLista, setLimiteLista] = useState(TAMANO_LISTA)
   const [busquedaEstado, setBusquedaEstado] = useState<{
     tipoId: string
     texto: string
@@ -84,6 +102,7 @@ export function ComparadorPage() {
     busquedaEstado.tipoId === (tipoActivo?.id ?? '') ? busquedaEstado.texto : ''
   function setBusqueda(texto: string) {
     setBusquedaEstado({ tipoId: tipoActivo?.id ?? '', texto })
+    setLimiteLista(TAMANO_LISTA)
   }
 
   const componentesPorTipo = useMemo(() => {
@@ -122,6 +141,9 @@ export function ComparadorPage() {
 
   function elegirTipo(slug: string) {
     if (slug === tipoActivo?.slug) return
+    setBusquedaEstado({ tipoId: '', texto: '' })
+    setCatalogoAbierto(false)
+    setLimiteLista(TAMANO_LISTA)
     setSearchParams({ tipo: slug })
   }
 
@@ -147,15 +169,15 @@ export function ComparadorPage() {
   }
 
   const filtrados = useMemo(() => {
-    const q = busqueda.trim().toLowerCase()
-    if (!q) return disponibles
+    const tokens = normalizarBusqueda(busqueda).split(/\s+/).filter(Boolean)
+    if (!tokens.length) return disponibles
     return disponibles.filter((c) => {
-      const texto = `${c.name} ${c.brand ?? ''}`.toLowerCase()
-      return texto.includes(q)
+      const texto = normalizarBusqueda(`${c.name} ${c.brand ?? ''}`)
+      return tokens.every((token) => texto.includes(token))
     })
   }, [busqueda, disponibles])
 
-  const visiblesLista = filtrados.slice(0, LIMITE_LISTA)
+  const visiblesLista = filtrados.slice(0, limiteLista)
 
   const filasSpecs = useMemo(() => {
     if (seleccionados.length === 0) return []
@@ -202,16 +224,10 @@ export function ComparadorPage() {
 
   if (loading) {
     return (
-      <div className="comparador-page">
-        <div className="container comparador-container" aria-busy="true">
-          <div className="social-hero comparador-hero-skeleton">
-            <div className="skeleton comparador-sk-titulo" />
-            <div className="skeleton comparador-sk-linea" />
-          </div>
-          <div className="comparador-layout">
-            <div className="skeleton comparador-sk-panel" />
-            <div className="skeleton comparador-sk-tabla" />
-          </div>
+      <div className="herramienta-page">
+        <div className="container herramienta-container" aria-busy="true" aria-label="Cargando comparador">
+          <div className="skeleton herramienta-skeleton-titulo" />
+          <div className="skeleton herramienta-skeleton-panel" />
         </div>
       </div>
     )
@@ -222,9 +238,7 @@ export function ComparadorPage() {
       <div className="social-page">
         <div className="container social-container">
           <div className="social-vacio social-vacio-error" role="alert">
-            <span className="material-symbols-outlined" aria-hidden="true">
-              error
-            </span>
+            <IconoInterfaz nombre="error" />
             <h1>No pudimos cargar el catálogo</h1>
             <p>{error}</p>
             <button type="button" className="btn btn-primary" onClick={() => void refresh()}>
@@ -241,9 +255,7 @@ export function ComparadorPage() {
       <div className="social-page">
         <div className="container social-container">
           <div className="social-vacio">
-            <span className="material-symbols-outlined" aria-hidden="true">
-              compare_arrows
-            </span>
+            <IconoInterfaz nombre="compare_arrows" />
             <h1>No hay componentes para comparar</h1>
             <p>El catálogo no tiene tipos de componente activos en este momento.</p>
             <Link to="/builder" className="btn btn-primary">
@@ -256,410 +268,204 @@ export function ComparadorPage() {
   }
 
   const tipoNombre = tipoActivo?.name ?? 'Componentes'
-  const iconoTipo = TIPO_ICONOS[tipoActivo?.slug ?? ''] ?? 'memory'
+  const mostrarLista = busqueda.trim().length > 0 || catalogoAbierto
+  const lleno = seleccionados.length === MAX_COMPARAR
+  const hayDetalles = filasSpecs.length > 0 || filasBenchmarks.length > 0
+  const datoClave = DATO_CLAVE[tipoActivo?.slug ?? '']
+  const filaClave = filasSpecs.find(({ etiqueta }) => etiqueta === datoClave?.ficha)
 
   return (
-    <div className="comparador-page">
-      <div className="container comparador-container">
-        <header className="social-hero">
-          <div className="social-hero-copy">
-            <span className="social-eyebrow">
-              <span className="material-symbols-outlined" aria-hidden="true">
-                compare_arrows
-              </span>
-              Comparador
-            </span>
-            <h1>Compará componentes del catálogo</h1>
-            <p>
-              Poné frente a frente hasta 4 piezas del mismo tipo. Vas a ver precio,
-              nivel de rendimiento, especificaciones declaradas y los benchmarks
-              que realmente están cargados en el catálogo, sin estimaciones ni
-              conversiones a FPS.
-            </p>
-            <div className="social-hero-acciones">
-              <Link to="/simulador" className="btn btn-primary">
-                <span className="material-symbols-outlined" aria-hidden="true">
-                  speed
-                </span>
-                Simular rendimiento
-              </Link>
-              <Link to="/builder-avanzado" className="btn btn-ghost">
-                <span className="material-symbols-outlined" aria-hidden="true">
-                  build
-                </span>
-                Armar mi PC
-              </Link>
-            </div>
-          </div>
-          <aside className="social-hero-nota">
-            <span className="material-symbols-outlined" aria-hidden="true">
-              verified
-            </span>
-            <div>
-              <strong>Datos reales, sin relleno</strong>
-              <p>
-                Si una pieza no tiene un benchmark o una especificación, la celda
-                muestra «Sin dato». No inventamos valores ni convertimos puntajes
-                en FPS.
-              </p>
-            </div>
-          </aside>
-        </header>
+    <div className="herramienta-page">
+      <div className="container herramienta-container">
+        <CabeceraPagina
+          titulo="Compará componentes"
+          descripcion="Elegí un tipo de pieza y agregá hasta cuatro modelos."
+          icono="compare_arrows"
+        />
+        <NavegacionHerramientas />
 
-        <div className="comparador-tipos" role="group" aria-label="Tipo de componente a comparar">
-          {tiposOrdenados.map((tipo) => {
-            const activo = tipo.id === tipoActivo?.id
-            const total = (componentesPorTipo.get(tipo.id) ?? []).length
-            return (
-              <button
-                key={tipo.id}
-                type="button"
-                className={`comparador-tipo${activo ? ' activo' : ''}`}
-                aria-pressed={activo}
-                onClick={() => elegirTipo(tipo.slug)}
-              >
-                <span className="material-symbols-outlined" aria-hidden="true">
-                  {TIPO_ICONOS[tipo.slug] ?? 'memory'}
-                </span>
-                <span>{tipo.name}</span>
-                <span className="comparador-tipo-count">{total}</span>
-              </button>
-            )
-          })}
-        </div>
-
-        <div className="comparador-layout">
-          <aside className="comparador-panel" aria-label={`Elegir ${tipoNombre.toLowerCase()} para comparar`}>
-            <div className="comparador-panel-cab">
-              <div>
-                <h2>
-                  <span className="material-symbols-outlined" aria-hidden="true">
-                    {iconoTipo}
-                  </span>
-                  Elegir {tipoNombre.toLowerCase()}
-                </h2>
-                <p>
-                  {seleccionados.length}/{MAX_COMPARAR} seleccionados. Podés quitar
-                  cualquiera de la tabla.
-                </p>
-              </div>
-            </div>
-
-            <label className="comparador-buscar">
-              <span className="material-symbols-outlined" aria-hidden="true">
-                search
-              </span>
+        <div className="herramienta-layout">
+          <section className="herramienta-panel" aria-labelledby="buscar-componentes">
+            <h2 id="buscar-componentes">Elegí tus piezas</h2>
+            <label className="herramienta-campo">
+              Tipo de componente
+              <Selector value={tipoActivo?.slug ?? ''} onChange={(e) => elegirTipo(e.target.value)}>
+                {tiposOrdenados.map(({ slug, name }) => (
+                  <option key={slug} value={slug}>{name}</option>
+                ))}
+              </Selector>
+            </label>
+            <label className="herramienta-campo">
+              Buscar por nombre o marca
               <input
                 type="search"
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
-                placeholder="Buscar por nombre o marca..."
-                aria-label={`Buscar ${tipoNombre.toLowerCase()}`}
+                placeholder="Escribí un nombre o marca"
               />
             </label>
 
-            {disponibles.length === 0 ? (
-              <p className="comparador-panel-vacio">
-                No hay {tipoNombre.toLowerCase()} activos en el catálogo.
-              </p>
-            ) : filtrados.length === 0 ? (
-              <p className="comparador-panel-vacio">
-                Ningún resultado coincide con «{busqueda.trim()}».
-              </p>
-            ) : (
-              <>
-                <ul className="comparador-lista">
-                  {visiblesLista.map((comp) => {
-                    const elegido = seleccionados.some((c) => c.id === comp.id)
-                    const lleno = seleccionados.length >= MAX_COMPARAR
-                    return (
-                      <li
-                        key={comp.id}
-                        className={`comparador-opcion${elegido ? ' elegido' : ''}`}
-                      >
-                        <div className="comparador-opcion-foto">
-                          {comp.image_url ? (
-                            <img
-                              src={fotoUrl(comp.image_url, 64) ?? comp.image_url}
-                              alt=""
-                              loading="lazy"
-                              onError={(e) => {
-                                e.currentTarget.style.display = 'none'
-                              }}
-                            />
-                          ) : (
-                            <span className="material-symbols-outlined" aria-hidden="true">
-                              {iconoTipo}
-                            </span>
-                          )}
-                        </div>
-                        <div className="comparador-opcion-info">
-                          <strong>{comp.name}</strong>
-                          <span>
-                            {comp.brand ?? 'Sin marca'} · {fmtPrecio(comp.current_price)}
-                          </span>
-                        </div>
-                        <button
-                          type="button"
-                          className={`comparador-opcion-btn${elegido ? ' quitar' : ''}`}
-                          onClick={() => (elegido ? quitar(comp.id) : agregar(comp))}
-                          disabled={!elegido && lleno}
-                          aria-label={
-                            elegido
-                              ? `Quitar ${comp.name} de la comparación`
-                              : `Agregar ${comp.name} a la comparación`
-                          }
-                          title={
-                            !elegido && lleno
-                              ? `Máximo ${MAX_COMPARAR} componentes`
-                              : undefined
-                          }
-                        >
-                          <span className="material-symbols-outlined" aria-hidden="true">
-                            {elegido ? 'remove' : 'add'}
-                          </span>
-                          {elegido ? 'Quitar' : 'Agregar'}
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ul>
-                {filtrados.length > visiblesLista.length && (
-                  <p className="comparador-panel-nota">
-                    Mostrando {visiblesLista.length} de {filtrados.length}. Afiná la
-                    búsqueda para ver el resto.
-                  </p>
-                )}
-              </>
+            {seleccionados.length > 0 && (
+              <a href="#comparador-resultado-titulo" className="herramienta-accion herramienta-salto">
+                Ver comparación
+              </a>
             )}
-          </aside>
-
-          <section className="comparador-resultado" aria-labelledby="comparador-resultado-titulo">
-            <div className="comparador-resultado-cab">
-              <div>
-                <h2 id="comparador-resultado-titulo">Comparación de {tipoNombre.toLowerCase()}</h2>
-                <p>
-                  {seleccionados.length === 0
-                    ? 'Elegí entre 1 y 4 piezas para empezar.'
-                    : `${seleccionados.length} de ${MAX_COMPARAR} piezas seleccionadas.`}
-                </p>
-              </div>
-              {seleccionados.length > 0 && (
-                <button type="button" className="btn btn-ghost btn-sm" onClick={limpiar}>
-                  <span className="material-symbols-outlined" aria-hidden="true">
-                    clear_all
-                  </span>
-                  Limpiar selección
-                </button>
-              )}
-            </div>
-
-            {seleccionados.length === 0 ? (
-              <div className="comparador-vacio">
-                <span className="material-symbols-outlined" aria-hidden="true">
-                  compare
-                </span>
-                <h3>Sin componentes seleccionados</h3>
-                <p>
-                  Buscá piezas en el panel de la izquierda y agregalas para ver la
-                  tabla comparativa. Las especificaciones y benchmarks se leen
-                  directo del catálogo.
-                </p>
-                <ul className="comparador-vacio-lista">
-                  <li>Hasta {MAX_COMPARAR} componentes por comparación.</li>
-                  <li>Solo se comparan piezas del mismo tipo.</li>
-                  <li>Las celdas faltantes se muestran como «Sin dato».</li>
-                </ul>
-              </div>
+            {disponibles.length === 0 ? (
+              <p className="herramienta-nota">No hay piezas disponibles en esta categoría.</p>
             ) : (
               <>
-                <div className="comparador-tabla-wrap">
-                  <table className="comparador-tabla">
-                    <caption className="comparador-tabla-caption">
-                      Comparación de {seleccionados.map((c) => c.name).join(', ')}
-                    </caption>
-                    <thead>
-                      <tr>
-                        <th scope="col" className="comparador-col-etiqueta">
-                          Atributo
-                        </th>
-                        {seleccionados.map((comp) => (
-                          <th key={comp.id} scope="col" className="comparador-col-item">
-                            <div className="comparador-item-cab">
-                              <div className="comparador-item-foto">
-                                {comp.image_url ? (
-                                  <img
-                                    src={fotoUrl(comp.image_url, 160) ?? comp.image_url}
-                                    alt=""
-                                    loading="lazy"
-                                    onError={(e) => {
-                                      e.currentTarget.style.display = 'none'
-                                    }}
-                                  />
-                                ) : (
-                                  <span className="material-symbols-outlined" aria-hidden="true">
-                                    {iconoTipo}
-                                  </span>
-                                )}
+                {!busqueda.trim() && (
+                  <button
+                    type="button"
+                    className="herramienta-accion"
+                    aria-expanded={catalogoAbierto}
+                    aria-controls="comparador-modelos"
+                    onClick={() => setCatalogoAbierto((abierto) => !abierto)}
+                  >
+                    {catalogoAbierto ? 'Ocultar catálogo' : 'Explorar catálogo'}
+                    <IconoInterfaz nombre="expand_more" className={catalogoAbierto ? 'herramienta-chevron-abierto' : undefined} />
+                  </button>
+                )}
+                <div id="comparador-modelos" hidden={!mostrarLista}>
+                  {filtrados.length === 0 ? (
+                    <p className="herramienta-nota">No encontramos modelos con esa búsqueda.</p>
+                  ) : (
+                    <>
+                      <ul className="comparador-lista">
+                        {visiblesLista.map((comp) => {
+                          const elegido = seleccionados.some((c) => c.id === comp.id)
+                          return (
+                            <li key={comp.id} className="comparador-opcion">
+                              <FotoCatalogo url={comp.image_url} />
+                              <div>
+                                <strong>{comp.name}</strong>
+                                {comp.brand && <span>{comp.brand}</span>}
+                                <span>{comp.current_price == null ? 'Sin precio informado' : fmtPrecio(comp.current_price)}</span>
                               </div>
-                              <Link to={`/componente/${comp.id}`} className="comparador-item-nombre">
-                                {comp.name}
-                              </Link>
-                              <span className="comparador-item-marca">
-                                {comp.brand ?? 'Sin marca'}
-                              </span>
                               <button
                                 type="button"
-                                className="comparador-item-quitar"
-                                onClick={() => quitar(comp.id)}
-                                aria-label={`Quitar ${comp.name} de la comparación`}
-                                title="Quitar de la comparación"
+                                className="comparador-opcion-btn"
+                                onClick={() => (elegido ? quitar(comp.id) : agregar(comp))}
+                                disabled={!elegido && lleno}
+                                aria-label={elegido ? `Quitar ${comp.name}` : `Agregar ${comp.name}`}
                               >
-                                <span className="material-symbols-outlined" aria-hidden="true">
-                                  close
-                                </span>
+                                {elegido ? 'Quitar' : 'Agregar'}
                               </button>
-                            </div>
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr className="comparador-grupo">
-                        <th colSpan={seleccionados.length + 1} scope="colgroup">
-                          Datos generales
-                        </th>
-                      </tr>
-                      <tr>
-                        <th scope="row">Precio de referencia</th>
-                        {seleccionados.map((comp) => (
-                          <td key={comp.id} className="comparador-celda-precio">
-                            {comp.current_price != null ? (
-                              <strong>{fmtPrecio(comp.current_price)}</strong>
-                            ) : (
-                              <span className="comparador-sin-dato">Sin dato</span>
-                            )}
-                          </td>
-                        ))}
-                      </tr>
-                      <tr>
-                        <th scope="row">Nivel de rendimiento</th>
-                        {seleccionados.map((comp) => (
-                          <td key={comp.id}>
-                            {comp.performance_tier != null ? (
-                              <NivelBadge tier={comp.performance_tier} />
-                            ) : (
-                              <span className="comparador-sin-dato">Sin dato</span>
-                            )}
-                          </td>
-                        ))}
-                      </tr>
-
-                      {filasBenchmarks.length > 0 && (
-                        <>
-                          <tr className="comparador-grupo">
-                            <th colSpan={seleccionados.length + 1} scope="colgroup">
-                              Benchmarks informados en el catálogo
-                            </th>
-                          </tr>
-                          {filasBenchmarks.map((fila) => (
-                            <tr key={fila.etiqueta}>
-                              <th scope="row">{fila.etiqueta}</th>
-                              {fila.valores.map((valor, i) => (
-                                <td key={seleccionados[i].id} className="comparador-celda-num">
-                                  {valor ?? (
-                                    <span className="comparador-sin-dato">Sin dato</span>
-                                  )}
-                                </td>
-                              ))}
-                            </tr>
-                          ))}
-                        </>
+                            </li>
+                          )
+                        })}
+                      </ul>
+                      {filtrados.length > visiblesLista.length && (
+                        <button
+                          type="button"
+                          className="herramienta-accion"
+                          onClick={() => setLimiteLista((limite) => limite + TAMANO_LISTA)}
+                        >
+                          Mostrar más modelos
+                        </button>
                       )}
-
-                      {filasSpecs.length > 0 && (
-                        <>
-                          <tr className="comparador-grupo">
-                            <th colSpan={seleccionados.length + 1} scope="colgroup">
-                              Especificaciones del catálogo
-                            </th>
-                          </tr>
-                          {filasSpecs.map((fila) => (
-                            <tr key={fila.etiqueta}>
-                              <th scope="row">{fila.etiqueta}</th>
-                              {fila.valores.map((valor, i) => (
-                                <td key={seleccionados[i].id}>
-                                  {valor ?? (
-                                    <span className="comparador-sin-dato">Sin dato</span>
-                                  )}
-                                </td>
-                              ))}
-                            </tr>
-                          ))}
-                        </>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-
-                <div className="comparador-nota">
-                  <span className="material-symbols-outlined" aria-hidden="true">
-                    info
-                  </span>
-                  <div>
-                    <strong>Cómo leer esta tabla</strong>
-                    <p>
-                      Los puntajes de benchmarks se muestran tal como están
-                      cargados en el catálogo, sin conversiones a FPS ni valores
-                      estimados. Las especificaciones vacías se indican como «Sin
-                      dato». Los precios son de referencia en dólares y pueden
-                      cambiar en la tienda.
-                    </p>
-                  </div>
+                    </>
+                  )}
                 </div>
               </>
             )}
           </section>
-        </div>
 
-        <section className="comparador-atajos" aria-label="Otras herramientas">
-          <Link to="/simulador" className="comparador-atajo">
-            <span className="material-symbols-outlined" aria-hidden="true">
-              speed
-            </span>
-            <span>
-              <strong>Simulador de rendimiento</strong>
-              <small>Índice 0–100 y cuello de botella probable por áreas.</small>
-            </span>
-            <span className="material-symbols-outlined" aria-hidden="true">
-              arrow_forward
-            </span>
-          </Link>
-          <Link to="/montajes" className="comparador-atajo">
-            <span className="material-symbols-outlined" aria-hidden="true">
-              desktop_windows
-            </span>
-            <span>
-              <strong>Montajes de la comunidad</strong>
-              <small>Mirá builds armadas con piezas reales del catálogo.</small>
-            </span>
-            <span className="material-symbols-outlined" aria-hidden="true">
-              arrow_forward
-            </span>
-          </Link>
-          <Link to="/guias" className="comparador-atajo">
-            <span className="material-symbols-outlined" aria-hidden="true">
-              menu_book
-            </span>
-            <span>
-              <strong>Guías y análisis</strong>
-              <small>Explicaciones para elegir mejor cada componente.</small>
-            </span>
-            <span className="material-symbols-outlined" aria-hidden="true">
-              arrow_forward
-            </span>
-          </Link>
-        </section>
+          <section className="herramienta-panel" aria-labelledby="comparador-resultado-titulo">
+            <div className="herramienta-panel-cab">
+              <h2 id="comparador-resultado-titulo" tabIndex={-1}>Tu comparación</h2>
+              {seleccionados.length > 0 && (
+                <button type="button" className="herramienta-accion" onClick={limpiar}>
+                  Quitar todas
+                </button>
+              )}
+            </div>
+            <p className="herramienta-nota" role="status">
+              {seleccionados.length === 0
+                ? 'Agregá una pieza para ver sus datos.'
+                : lleno ? 'Agregaste el máximo de cuatro piezas.' : `${seleccionados.length} de ${MAX_COMPARAR} piezas seleccionadas.`}
+            </p>
+
+            {seleccionados.length > 0 && (
+              <>
+                <div className="comparador-resumen">
+                  {seleccionados.map((comp, i) => {
+                    const nivel = nivelDe(comp.performance_tier)
+                    const valorClave = filaClave?.valores[i]
+                    const volver = `/comparador?${searchParams.toString()}`
+                    return (
+                      <article className="comparador-pieza" key={comp.id}>
+                        <div className="comparador-pieza-cab">
+                          <div className="comparador-pieza-foto" aria-hidden="true">
+                            <IconoInterfaz nombre="memory" />
+                            {comp.image_url && (
+                              <img
+                                src={fotoUrl(comp.image_url, 96) ?? comp.image_url}
+                                alt=""
+                                loading="lazy"
+                                onError={(e) => { e.currentTarget.hidden = true }}
+                              />
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            className="comparador-quitar"
+                            onClick={() => quitar(comp.id)}
+                            aria-label={`Quitar ${comp.name} de la comparación`}
+                          >
+                            <IconoInterfaz nombre="close" />
+                          </button>
+                        </div>
+                        <h3>
+                          <Link to={`/componente/${comp.id}?${new URLSearchParams({ volver })}`}>{comp.name}</Link>
+                        </h3>
+                        <strong className="comparador-precio">
+                          {comp.current_price == null ? 'Sin precio informado' : fmtPrecio(comp.current_price)}
+                        </strong>
+                        {(nivel || valorClave) && (
+                          <dl>
+                            {nivel && <div><dt>Rendimiento</dt><dd>{nivel.label}</dd></div>}
+                            {valorClave && <div><dt>{datoClave.label}</dt><dd>{valorClave}</dd></div>}
+                          </dl>
+                        )}
+                      </article>
+                    )
+                  })}
+                </div>
+                {hayDetalles && (
+                  <AyudaContextual titulo="Ver ficha técnica y pruebas">
+                    <p>Compará puntajes de la misma prueba. «Sin dato» indica que la ficha no incluye ese valor.</p>
+                    <div className="comparador-tabla-wrap" role="region" aria-label="Tabla de detalles técnicos" tabIndex={0}>
+                      <table className="comparador-tabla">
+                        <caption className="herramienta-solo-lector">Detalles de {tipoNombre.toLowerCase()}</caption>
+                        <thead>
+                          <tr>
+                            <th scope="col">Atributo</th>
+                            {seleccionados.map(({ id, name }) => <th key={id} scope="col">{name}</th>)}
+                          </tr>
+                        </thead>
+                        {[
+                          { titulo: 'Especificaciones', filas: filasSpecs },
+                          { titulo: 'Pruebas de rendimiento', filas: filasBenchmarks },
+                        ].filter(({ filas }) => filas.length > 0).map(({ titulo, filas }) => (
+                          <tbody key={titulo}>
+                            <tr className="comparador-grupo"><th colSpan={seleccionados.length + 1} scope="colgroup">{titulo}</th></tr>
+                            {filas.map(({ etiqueta, valores }) => (
+                              <tr key={etiqueta}>
+                                <th scope="row">{etiqueta}</th>
+                                {valores.map((valor, i) => <td key={seleccionados[i].id}>{valor ?? 'Sin dato'}</td>)}
+                              </tr>
+                            ))}
+                          </tbody>
+                        ))}
+                      </table>
+                    </div>
+                  </AyudaContextual>
+                )}
+              </>
+            )}
+          </section>
+        </div>
       </div>
     </div>
   )

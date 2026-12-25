@@ -1,3 +1,4 @@
+import { Aviso } from '../components/Aviso'
 import { Link } from 'react-router-dom'
 import {
   metaCategoria,
@@ -69,14 +70,14 @@ const ICONO_BADGE: Record<string, string> = {
 }
 
 const TEXTO_VACIO: Record<CategoriaSlug, string> = {
-  cpu: 'Elige el procesador',
-  motherboard: 'Elige la placa base',
-  ram: 'Elige la memoria RAM',
-  gpu: 'Elige la tarjeta gráfica',
-  storage: 'Elige el almacenamiento',
-  case: 'Elige la caja',
-  psu: 'Elige la fuente',
-  cooler: 'Elige la refrigeración',
+  cpu: 'Elegí el procesador',
+  motherboard: 'Elegí la placa madre',
+  ram: 'Elegí la memoria RAM',
+  gpu: 'Elegí la tarjeta gráfica',
+  storage: 'Elegí el almacenamiento',
+  case: 'Elegí el gabinete',
+  psu: 'Elegí la fuente',
+  cooler: 'Elegí la refrigeración',
 }
 
 export function ResumenMontaje({
@@ -205,7 +206,7 @@ export function ResumenMontaje({
               <span className="material-symbols-outlined" aria-hidden="true">
                 info
               </span>
-              Elige una CPU y una GPU para ver si el equipo está equilibrado.
+              Elegí una CPU y una GPU para ver si el equipo está equilibrado.
             </p>
           ) : (
             <>
@@ -278,7 +279,7 @@ export function ResumenMontaje({
             : badge.clase === 'error'
               ? 'Hay incompatibilidades: revisa los puntos marcados antes de guardar.'
               : badge.clase === 'warning'
-                ? 'El build funciona, pero revisa las advertencias antes de comprar.'
+                ? 'Las piezas son compatibles. Revisá las advertencias antes de comprar.'
                 : 'Todas las piezas seleccionadas son compatibles.'}
         </p>
 
@@ -415,39 +416,38 @@ export function ResumenMontaje({
             <span className={`material-symbols-outlined${guardando ? ' icon-spin' : ''}`}>
               {guardando ? 'autorenew' : 'save'}
             </span>
-            {guardando ? 'Guardando...' : editando ? 'Guardar cambios' : 'Guardar build'}
+            {guardando ? 'Guardando...' : editando ? 'Guardar cambios' : 'Guardar configuración'}
           </button>
           {!logueado && (
             <p className="avanzado-login-hint">
-              <Link to="/login">Inicia sesión</Link> para guardar tu build.
+              <Link to="/login">Iniciá sesión</Link> para guardar tu configuración.
             </p>
           )}
         </div>
 
         {guardada && (
-          <div className="avanzado-mensaje ok">
-            <span className="material-symbols-outlined">check_circle</span>
-            <div>
-              <strong>{editando ? 'Build actualizada' : 'Build guardada'}</strong>
-              <p>{guardada.title}</p>
-              {editando ? (
-                <Link to="/perfil" className="avanzado-link">
-                  Volver a mi perfil
-                </Link>
-              ) : (
-                <button type="button" className="avanzado-link" onClick={onNuevaBuild}>
-                  Empezar otra build
-                </button>
-              )}
-            </div>
-          </div>
+          <Aviso
+            tipo="exito"
+            titulo={editando ? 'Configuración actualizada' : 'Configuración guardada'}
+            anunciar={false}
+          >
+            <div>{guardada.title}</div>
+            {editando ? (
+              <Link to="/perfil" className="avanzado-link">
+                Volver a mi perfil
+              </Link>
+            ) : (
+              <button type="button" className="avanzado-link" onClick={onNuevaBuild}>
+                Empezar otra configuración
+              </button>
+            )}
+          </Aviso>
         )}
 
         {guardarError && (
-          <div className="avanzado-mensaje error">
-            <span className="material-symbols-outlined">error</span>
-            <p>No se pudo guardar: {guardarError}</p>
-          </div>
+          <Aviso tipo="error" titulo="No pudimos guardar la configuración">
+            {guardarError}
+          </Aviso>
         )}
       </div>
     </aside>

@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useState, type ChangeEvent } from 'react'
+import { Selector } from '../components/Selector'
+import { SelectorCatalogo } from '../components/SelectorCatalogo'
+import { BIBLIOTECA } from '../lib/biblioteca'
+import { Aviso } from '../components/Aviso'
+import { CabeceraPagina } from '../components/CabeceraPagina'
+import { IconoInterfaz } from '../components/IconoInterfaz'
+import { IndicePagina } from '../components/IndicePagina'
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import type { Json } from '../../supabase/database.types'
 import { supabase } from '../lib/supabase'
@@ -343,38 +350,27 @@ function BloqueEditor({
             <div className="editor-campo">
               <label className="editor-label">Componente del catálogo</label>
               {catalogoError ? (
-                <div className="form-error" role="alert">
+                <Aviso tipo="error">
                   No pudimos cargar el catálogo: {catalogoError}
-                </div>
+                </Aviso>
               ) : catalogoLoading ? (
                 <p className="editor-helper">Cargando catálogo de componentes…</p>
               ) : (
-                <select
-                  className="editor-select"
+                <SelectorCatalogo
                   value={bloque.componentId}
-                  onChange={(e) =>
-                    onCambiar({ ...bloque, componentId: e.target.value })
-                  }
-                  aria-label={`Componente del catálogo (bloque ${numero})`}
-                >
-                  <option value="">Elegí un componente…</option>
-                  {bloque.componentId &&
-                    !componentePorId.has(bloque.componentId) && (
-                      <option value={bloque.componentId}>
-                        Componente no disponible en el catálogo activo
-                      </option>
-                    )}
-                  {grupos.map((grupo) => (
-                    <optgroup key={grupo.tipo.id} label={grupo.tipo.name}>
-                      {grupo.items.map((comp) => (
-                        <option key={comp.id} value={comp.id}>
-                          {comp.name}
-                          {comp.brand ? ` · ${comp.brand}` : ''}
-                        </option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
+                  onChange={(componentId) => onCambiar({ ...bloque, componentId })}
+                  etiqueta={`Componente del catálogo (bloque ${numero})`}
+                  opciones={[
+                    { value: '', label: 'Sin componente' },
+                    ...(bloque.componentId && !componentePorId.has(bloque.componentId)
+                      ? [{ value: bloque.componentId, label: 'Componente no disponible en el catálogo activo' }]
+                      : []),
+                    ...grupos.flatMap(({ tipo, items }) => items.map((comp) => ({
+                      value: comp.id, label: comp.name, detalle: [comp.brand, tipo.name].filter(Boolean).join(' · '),
+                      foto: comp.image_url,
+                    }))),
+                  ]}
+                />
               )}
             </div>
 
@@ -458,9 +454,14 @@ export function GuiaEditorPage() {
   const [subiendoPortada, setSubiendoPortada] = useState(false)
   const [subiendoBloque, setSubiendoBloque] = useState<number | null>(null)
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
+  const errorRef = useRef<HTMLDivElement>(null)
   const [porEliminar, setPorEliminar] = useState(false)
   const [eliminando, setEliminando] = useState(false)
   const [errorEliminar, setErrorEliminar] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (errorGeneral) errorRef.current?.focus({ preventScroll: true })
+  }, [errorGeneral])
 
   useEffect(() => {
     let stale = false
@@ -566,7 +567,7 @@ export function GuiaEditorPage() {
               >
                 Reintentar
               </button>
-              <Link to="/guias/mias" className="btn btn-ghost">
+              <Link to={BIBLIOTECA.guias} className="btn btn-ghost">
                 Volver a mis guías
               </Link>
             </div>
@@ -802,7 +803,10 @@ export function GuiaEditorPage() {
         if (destinoPublicada && !publicada) showToast('Guía publicada')
         else if (!destinoPublicada && publicada) showToast('Guía despublicada')
         else showToast('Cambios guardados')
-        navigate(slug ? `/guias/${slug}` : '/guias/mias')
+        navigate(destinoPublicada && slug ? `/guias/${slug}` : BIBLIOTECA.guias, {
+          replace: true,
+          state: { origen: BIBLIOTECA.guias },
+        })
       } else {
         const { data, error: err } = await supabase
           .from('publications')
@@ -815,7 +819,10 @@ export function GuiaEditorPage() {
           .maybeSingle()
         if (err) throw err
         showToast(destinoPublicada ? 'Guía publicada' : 'Borrador guardado')
-        navigate(data?.slug ? `/guias/${data.slug}` : '/guias/mias')
+        navigate(destinoPublicada && data?.slug ? `/guias/${data.slug}` : BIBLIOTECA.guias, {
+          replace: true,
+          state: { origen: BIBLIOTECA.guias },
+        })
       }
     } catch (e) {
       setErrorGeneral(mensajeErrorPublicacion(e))
@@ -836,7 +843,7 @@ export function GuiaEditorPage() {
       if (err) throw err
       setPorEliminar(false)
       showToast('Guía eliminada')
-      navigate('/guias/mias')
+      navigate(BIBLIOTECA.guias)
     } catch (e) {
       setErrorEliminar(mensajeErrorPublicacion(e))
     } finally {
@@ -920,45 +927,41 @@ export function GuiaEditorPage() {
     <div className="social-page editor-page">
       <div className="container editor-container">
         <div className="detalle-barra">
-          <Link to="/guias/mias" className="btn btn-ghost btn-sm">
-            <span className="material-symbols-outlined" aria-hidden="true">
-              arrow_back
-            </span>
+          <Link to={BIBLIOTECA.guias} className="btn btn-ghost btn-sm">
+            <IconoInterfaz nombre="arrow_back" />
             Mis guías
           </Link>
           <div className="detalle-barra-acciones">{botonesGuardado()}</div>
         </div>
 
-        <header className="editor-hero">
-          <span className="social-eyebrow">
-            <span className="material-symbols-outlined" aria-hidden="true">
-              edit_note
-            </span>
-            {id ? 'Edición' : 'Nueva publicación'}
-          </span>
-          <h1>{id ? 'Editar guía' : 'Nueva guía'}</h1>
-          <p>
-            Construí el contenido con bloques estructurados, sin HTML crudo.
-            Podés guardar un borrador privado y publicarlo cuando esté listo.
-          </p>
-        </header>
+        <CabeceraPagina
+          titulo={id ? 'Editar guía' : 'Nueva guía'}
+          descripcion="Completá los datos de la guía y armá el contenido con bloques de texto, imágenes, listas o componentes."
+          icono="menu_book"
+          acciones={
+            id && (
+              <span className={`social-pill ${publicada ? 'publica' : 'borrador'}`}>
+                {publicada ? 'Publicada' : 'Borrador privado'}
+              </span>
+            )
+          }
+        />
+        <IndicePagina secciones={[
+          { id: 'editor-datos-titulo', etiqueta: 'Datos de la guía' },
+          { id: 'editor-bloques-titulo', etiqueta: 'Contenido' },
+        ]} />
 
         {errorGeneral && (
-          <div className="form-error social-alerta" role="alert">
-            <span>{errorGeneral}</span>
-            <button
-              type="button"
-              className="btn-link-inline"
-              onClick={() => setErrorGeneral(null)}
-            >
-              Cerrar
-            </button>
+          <div ref={errorRef} tabIndex={-1} className="destino-seccion">
+            <Aviso tipo="error" className="social-alerta" onCerrar={() => setErrorGeneral(null)}>
+              {errorGeneral}
+            </Aviso>
           </div>
         )}
 
         <section className="editor-card" aria-labelledby="editor-datos-titulo">
           <div className="editor-card-cab">
-            <h2 id="editor-datos-titulo">Datos de la guía</h2>
+            <h2 id="editor-datos-titulo" className="destino-seccion" tabIndex={-1}>Datos de la guía</h2>
             <p>Título, resumen, tipo, categoría y portada.</p>
           </div>
 
@@ -1005,7 +1008,7 @@ export function GuiaEditorPage() {
                 <label className="editor-label" htmlFor="editor-kind">
                   Tipo de publicación
                 </label>
-                <select
+                <Selector
                   id="editor-kind"
                   className="editor-select"
                   value={kind}
@@ -1018,13 +1021,13 @@ export function GuiaEditorPage() {
                       {k.label}
                     </option>
                   ))}
-                </select>
+                </Selector>
               </div>
               <div className="editor-campo">
                 <label className="editor-label" htmlFor="editor-categoria">
                   Categoría
                 </label>
-                <select
+                <Selector
                   id="editor-categoria"
                   className="editor-select"
                   value={categoriaId}
@@ -1038,7 +1041,7 @@ export function GuiaEditorPage() {
                       {cat.name}
                     </option>
                   ))}
-                </select>
+                </Selector>
               </div>
             </div>
 
@@ -1104,7 +1107,7 @@ export function GuiaEditorPage() {
 
         <section className="editor-card" aria-labelledby="editor-bloques-titulo">
           <div className="editor-card-cab">
-            <h2 id="editor-bloques-titulo">
+            <h2 id="editor-bloques-titulo" className="destino-seccion" tabIndex={-1}>
               Bloques de contenido
               <span className="publico-contador">{bloques.length}</span>
             </h2>

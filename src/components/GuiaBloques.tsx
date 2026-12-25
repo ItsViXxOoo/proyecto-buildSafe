@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { fmtPrecio } from '../lib/formato'
 import type { BloquePublicacion } from '../lib/publicaciones'
@@ -20,6 +20,7 @@ interface GuiaBloquesProps {
 }
 
 export function GuiaBloques({ bloques }: GuiaBloquesProps) {
+  const location = useLocation()
   const ids = useMemo(
     () => [
       ...new Set(
@@ -163,6 +164,7 @@ export function GuiaBloques({ bloques }: GuiaBloquesProps) {
                       {bloque.note && <p className="guia-componente-nota">{bloque.note}</p>}
                       <Link
                         to={`/componente/${comp.id}`}
+                        state={{ volver: `${location.pathname}${location.search}`, estado: location.state }}
                         className="guia-componente-link"
                       >
                         Ver ficha técnica

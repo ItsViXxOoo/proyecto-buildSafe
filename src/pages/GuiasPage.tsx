@@ -1,8 +1,11 @@
+import { BIBLIOTECA } from '../lib/biblioteca'
 import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../lib/auth-context'
 import { useGuiasFeed } from '../hooks/usePublicaciones'
 import { GuiaCard } from '../components/GuiaCard'
+import { CabeceraPagina } from '../components/CabeceraPagina'
+import { IconoInterfaz } from '../components/IconoInterfaz'
 
 export function GuiasPage() {
   const { user } = useAuth()
@@ -28,69 +31,27 @@ export function GuiasPage() {
   return (
     <div className="social-page guias-page">
       <div className="container social-container">
-        <header className="social-hero">
-          <div className="social-hero-copy">
-            <span className="social-eyebrow">
-              <span className="material-symbols-outlined" aria-hidden="true">
-                menu_book
-              </span>
-              Recursos
-            </span>
-            <h1>Guías y análisis para armar tu PC</h1>
-            <p>
-              Explicaciones claras sobre compatibilidad, rendimiento y elección
-              de piezas. Las guías del Equipo BuildSafe y de la comunidad se
-              leen sin cuenta; para publicar solo necesitás iniciar sesión.
-            </p>
-            <div className="social-hero-acciones">
-              {user ? (
-                <>
-                  <Link to="/guias/editor" className="btn btn-primary">
-                    <span className="material-symbols-outlined" aria-hidden="true">
-                      edit_note
-                    </span>
-                    Crear guía
-                  </Link>
-                  <Link to="/guias/mias" className="btn btn-ghost">
-                    <span className="material-symbols-outlined" aria-hidden="true">
-                      library_books
-                    </span>
-                    Mis guías
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <Link
-                    to="/login"
-                    state={{ from: '/guias/mias' }}
-                    className="btn btn-primary"
-                  >
-                    <span className="material-symbols-outlined" aria-hidden="true">
-                      edit_note
-                    </span>
-                    Publicar una guía
-                  </Link>
-                  <Link to="/montajes" className="btn btn-ghost">
-                    Ver montajes
-                  </Link>
-                </>
+        <CabeceraPagina
+          icono="menu_book"
+          titulo="Guías para armar tu PC"
+          descripcion="Encontrá guías sobre compatibilidad, rendimiento y elección de piezas. Podés leerlas sin una cuenta."
+          acciones={(
+            <>
+              <Link
+                to={user ? '/guias/editor' : '/login'}
+                state={user ? undefined : { from: '/guias/editor' }}
+                className="btn btn-primary"
+              >
+                {user ? 'Crear guía' : 'Publicar una guía'}
+              </Link>
+              {user && (
+                <Link to={BIBLIOTECA.guias} className="btn btn-ghost">
+                  <IconoInterfaz nombre="menu_book" /> Mis guías
+                </Link>
               )}
-            </div>
-          </div>
-          <aside className="social-hero-nota">
-            <span className="material-symbols-outlined" aria-hidden="true">
-              verified
-            </span>
-            <div>
-              <strong>Contenido sin HTML crudo</strong>
-              <p>
-                Las guías se construyen con bloques estructurados (texto,
-                imágenes, listas y componentes del catálogo) para que se lean
-                seguras en cualquier pantalla.
-              </p>
-            </div>
-          </aside>
-        </header>
+            </>
+          )}
+        />
 
         <div className="guias-filtros" role="group" aria-label="Filtrar guías por categoría">
           <button

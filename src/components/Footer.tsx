@@ -1,4 +1,7 @@
 import { Link } from 'react-router-dom'
+import { useAuth } from '../lib/auth-context'
+import { BIBLIOTECA } from '../lib/biblioteca'
+import { IconoInterfaz } from './IconoInterfaz'
 
 const COLUMNS = [
   {
@@ -15,31 +18,35 @@ const COLUMNS = [
     title: 'Recursos',
     links: [
       { label: 'Guías y análisis', to: '/guias' },
-      { label: 'Mis guías', to: '/guias/mias' },
-      { label: 'Crear una guía', to: '/guias/editor' },
-      { label: 'Montajes guardados', to: '/montajes?tab=guardados' },
-    ],
-  },
-  {
-    title: 'Comunidad',
-    links: [
-      { label: 'Explorar montajes', to: '/montajes' },
-      { label: 'Mi perfil', to: '/perfil' },
-      { label: 'Iniciar sesión', to: '/login' },
-      { label: 'Crear cuenta', to: '/registro' },
+      { label: 'Preguntas frecuentes', to: '/#preguntas-frecuentes' },
     ],
   },
 ]
 
 export function Footer() {
+  const { user } = useAuth()
+  const cuenta = user
+    ? {
+        title: 'Mi biblioteca',
+        links: [
+          { label: 'Mis configuraciones', to: BIBLIOTECA.configuraciones },
+          { label: 'Montajes guardados', to: BIBLIOTECA.guardados },
+          { label: 'Mis guías', to: BIBLIOTECA.guias },
+        ],
+      }
+    : {
+        title: 'Cuenta',
+        links: [
+          { label: 'Iniciar sesión', to: '/login' },
+          { label: 'Crear cuenta', to: '/registro' },
+        ],
+      }
   return (
     <footer className="site-footer">
       <div className="container site-footer-grid">
         <div className="site-footer-brand">
           <Link to="/" className="brand">
-            <span className="material-symbols-outlined" aria-hidden="true">
-              computer
-            </span>
+            <IconoInterfaz nombre="desktop_windows" />
             <span>BuildSafe</span>
           </Link>
           <p>
@@ -50,7 +57,7 @@ export function Footer() {
             © {new Date().getFullYear()} BuildSafe. Todos los derechos reservados.
           </p>
         </div>
-        {COLUMNS.map((col) => (
+        {[...COLUMNS, cuenta].map((col) => (
           <div key={col.title} className="site-footer-col">
             <h3>{col.title}</h3>
             <ul>
