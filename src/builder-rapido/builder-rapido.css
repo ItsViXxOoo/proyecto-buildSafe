@@ -1135,15 +1135,22 @@
 }
 
 /* ===== Ajustes de card (QA Fase: botón Cambiar pill, foto y clic a detalle) ===== */
-.componente-recomendado-card.clipeable {
+.componente-recomendado-detalle {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary-hover);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
-.componente-recomendado-card.clipeable:hover {
-  border-color: var(--color-primary);
+.componente-recomendado-detalle:hover {
+  text-decoration: underline;
 }
 
-.componente-recomendado-card.clipeable:focus-visible {
+.componente-recomendado-detalle:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
@@ -1277,7 +1284,7 @@
   background: #eff6ff;
 }
 
-.modal-item-detalle .material-symbols-outlined {
+.modal-item-detalle .interfaz-icono {
   font-size: 20px;
 }
 

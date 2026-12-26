@@ -8,6 +8,7 @@ import { useBuilds } from '../hooks/useBuilds'
 import { useCompatibility } from '../hooks/useCompatibility'
 import { useAuth } from '../lib/auth-context'
 import { fmtPrecio } from '../lib/formato'
+import { esCategoria, evaluarCandidato, type Seleccion } from '../lib/compat-local'
 import { ComponenteRecomendado } from './ComponenteRecomendado'
 import { ModalEditarComponente } from './ModalEditarComponente'
 import { PanelCompatibilidad, type CompatPart } from './PanelCompatibilidad'
@@ -16,6 +17,7 @@ import {
   motivoComponente,
   PRIORIDAD_LABELS,
   RESOLUCION_LABELS,
+  TIPO_INFO,
   textoRelajacion,
   USO_LABELS,
 } from './contenido'
@@ -148,6 +150,20 @@ export function FinalizarStep() {
 
   const parts: CompatPart[] = recomendaciones.map((r) => ({ id: r.componente.id, quantity: 1 }))
 
+  function opcionesCambio(tipo: string) {
+    const opciones = alternativas(tipo)
+    if (!esCategoria(tipo)) return opciones
+
+    const seleccion: Seleccion = {}
+    for (const { tipoSlug, componente } of recomendaciones) {
+      if (esCategoria(tipoSlug)) seleccion[tipoSlug] = componente
+    }
+    return opciones.filter((candidato) =>
+      candidato.id === seleccion[tipo]?.id ||
+      !evaluarCandidato(tipo, candidato, seleccion).some(({ severity }) => severity === 'error'),
+    )
+  }
+
   const extras = [
     state.detalles.rgb ? 'RGB' : null,
     state.detalles.wifi ? 'WiFi' : null,
@@ -278,7 +294,7 @@ export function FinalizarStep() {
             <ComponenteRecomendado
               key={`${rec.tipoSlug}-${rec.componente.id}`}
               componente={rec.componente}
-              tipo={rec.tipo}
+              tipo={rec.tipoSlug}
               editado={state.overrides[rec.tipoSlug] === rec.componente.id}
               motivo={motivoComponente(rec.tipoSlug, state.uso)}
               onEditar={() => setModalTipo(rec)}
@@ -298,7 +314,7 @@ export function FinalizarStep() {
             onClick={guardarBuild}
             disabled={guardando || !user}
           >
-            <span className={`material-symbols-outlined${guardando ? ' icon-spin' : ''}`}>
+            <span className={`material-symbols-outlined${guardando ? ' icon-spin' : ''}`} aria-hidden="true">
               {guardando ? 'autorenew' : 'save'}
             </span>
             {guardando ? 'Guardando...' : 'Guardar mi PC'}
@@ -310,7 +326,7 @@ export function FinalizarStep() {
             onClick={() => exportar('csv')}
             title="Archivo compatible con Excel"
           >
-            <span className="material-symbols-outlined">table_view</span>
+            <span className="material-symbols-outlined" aria-hidden="true">table_view</span>
             Descargar lista (CSV)
           </button>
           <button
@@ -319,7 +335,7 @@ export function FinalizarStep() {
             onClick={() => exportar('json')}
             title="Archivo de datos para uso técnico"
           >
-            <span className="material-symbols-outlined">data_object</span>
+            <span className="material-symbols-outlined" aria-hidden="true">data_object</span>
             Descargar datos (JSON)
           </button>
         </div>
@@ -340,9 +356,9 @@ export function FinalizarStep() {
       {modalTipo && (
         <ModalEditarComponente
           tipoSlug={modalTipo.tipoSlug}
-          tipoLabel={modalTipo.tipo}
+          tipoLabel={TIPO_INFO[modalTipo.tipoSlug]?.label ?? modalTipo.tipo}
           componenteActualId={modalTipo.componente.id}
-          alternativas={alternativas(modalTipo.tipoSlug)}
+          alternativas={opcionesCambio(modalTipo.tipoSlug)}
           onElegir={(id) => {
             setOverride(modalTipo.tipoSlug, id)
             setModalTipo(null)

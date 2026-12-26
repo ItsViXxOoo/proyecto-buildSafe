@@ -435,30 +435,35 @@ export function ComparadorPage() {
                 {hayDetalles && (
                   <AyudaContextual titulo="Ver ficha técnica y pruebas">
                     <p>Compará puntajes de la misma prueba. «Sin dato» indica que la ficha no incluye ese valor.</p>
-                    <div className="comparador-tabla-wrap" role="region" aria-label="Tabla de detalles técnicos" tabIndex={0}>
-                      <table className="comparador-tabla">
-                        <caption className="herramienta-solo-lector">Detalles de {tipoNombre.toLowerCase()}</caption>
-                        <thead>
-                          <tr>
-                            <th scope="col">Atributo</th>
-                            {seleccionados.map(({ id, name }) => <th key={id} scope="col">{name}</th>)}
-                          </tr>
-                        </thead>
-                        {[
-                          { titulo: 'Especificaciones', filas: filasSpecs },
-                          { titulo: 'Pruebas de rendimiento', filas: filasBenchmarks },
-                        ].filter(({ filas }) => filas.length > 0).map(({ titulo, filas }) => (
-                          <tbody key={titulo}>
-                            <tr className="comparador-grupo"><th colSpan={seleccionados.length + 1} scope="colgroup">{titulo}</th></tr>
-                            {filas.map(({ etiqueta, valores }) => (
-                              <tr key={etiqueta}>
-                                <th scope="row">{etiqueta}</th>
-                                {valores.map((valor, i) => <td key={seleccionados[i].id}>{valor ?? 'Sin dato'}</td>)}
-                              </tr>
-                            ))}
-                          </tbody>
-                        ))}
-                      </table>
+                    <div className="comparador-ficha">
+                      <p className="comparador-tabla-ayuda" data-modelos={seleccionados.length}>
+                        Desplazá la tabla hacia los lados para ver las demás columnas.
+                      </p>
+                      <div className="comparador-tabla-wrap" role="region" aria-label="Tabla de detalles técnicos" tabIndex={0}>
+                        <table className="comparador-tabla">
+                          <caption className="herramienta-solo-lector">Detalles de {tipoNombre.toLowerCase()}</caption>
+                          <thead>
+                            <tr>
+                              <th scope="col">Atributo</th>
+                              {seleccionados.map(({ id, name }) => <th key={id} scope="col">{name}</th>)}
+                            </tr>
+                          </thead>
+                          {[
+                            { titulo: 'Especificaciones', filas: filasSpecs },
+                            { titulo: 'Pruebas de rendimiento', filas: filasBenchmarks },
+                          ].filter(({ filas }) => filas.length > 0).map(({ titulo, filas }) => (
+                            <tbody key={titulo}>
+                              <tr className="comparador-grupo"><th colSpan={seleccionados.length + 1} scope="colgroup">{titulo}</th></tr>
+                              {filas.map(({ etiqueta, valores }) => (
+                                <tr key={etiqueta}>
+                                  <th scope="row">{etiqueta}</th>
+                                  {valores.map((valor, i) => <td key={seleccionados[i].id}>{valor ?? 'Sin dato'}</td>)}
+                                </tr>
+                              ))}
+                            </tbody>
+                          ))}
+                        </table>
+                      </div>
                     </div>
                   </AyudaContextual>
                 )}

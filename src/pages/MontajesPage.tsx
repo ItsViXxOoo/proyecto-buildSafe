@@ -237,7 +237,7 @@ function ListadoMontajes({ guardados }: { guardados: boolean }) {
           <p>
             {guardados
               ? 'Usá «Guardar» en cualquier montaje de la comunidad para volver a encontrarlo acá.'
-              : 'Cuando alguien publique una build desde su perfil, va a aparecer en este espacio.'}
+              : 'Cuando alguien publique una configuración desde su perfil, aparecerá acá.'}
           </p>
           {!guardados && (
             <div className="social-vacio-acciones">
@@ -256,13 +256,13 @@ function ListadoMontajes({ guardados }: { guardados: boolean }) {
             filter_alt_off
           </span>
           <h2>No hay montajes con ese filtro</h2>
-          <p>Probá con otro propósito u orden para ver más resultados.</p>
+          <p>Elegí otro propósito o volvé a ver todos los montajes.</p>
           <button
             type="button"
             className="btn btn-ghost"
-            onClick={() => setParams({})}
+            onClick={() => cambiarFiltro('proposito', 'todos', 'todos')}
           >
-            Limpiar filtros
+            Ver todos los propósitos
           </button>
         </div>
       ) : (

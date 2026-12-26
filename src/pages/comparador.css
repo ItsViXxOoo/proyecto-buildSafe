@@ -159,11 +159,42 @@
   overflow-wrap: anywhere;
 }
 
+.comparador-ficha {
+  container: comparador-ficha / inline-size;
+}
+
+.comparador-tabla-ayuda {
+  display: none;
+  font-size: .8125rem;
+  color: var(--color-on-surface);
+}
+
+@container comparador-ficha (max-width: 229px) {
+  .comparador-tabla-ayuda[data-modelos="1"] { display: block; }
+}
+
+@container comparador-ficha (max-width: 343px) {
+  .comparador-tabla-ayuda[data-modelos="2"] { display: block; }
+}
+
+@container comparador-ficha (max-width: 457px) {
+  .comparador-tabla-ayuda[data-modelos="3"] { display: block; }
+}
+
+@container comparador-ficha (max-width: 571px) {
+  .comparador-tabla-ayuda[data-modelos="4"] { display: block; }
+}
+
 .comparador-tabla-wrap {
   max-width: 100%;
   overflow-x: auto;
   border: 1px solid var(--color-border);
   border-radius: 8px;
+}
+
+.comparador-tabla-wrap:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .comparador-tabla {

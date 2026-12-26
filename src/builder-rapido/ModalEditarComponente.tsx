@@ -1,5 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import { IconoInterfaz } from '../components/IconoInterfaz'
+import { normalizarBusqueda } from '../lib/catalogo'
 import { fmtPrecio } from '../lib/formato'
+import { useFocoModal } from '../lib/useFocoModal'
 import { NivelBadge } from './NivelBadge'
 
 type Alternativa = {
@@ -36,19 +39,16 @@ export function ModalEditarComponente({
   onVerDetalle,
 }: ModalEditarComponenteProps) {
   const [busqueda, setBusqueda] = useState('')
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCerrar()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onCerrar])
+  const panel = useRef<HTMLDivElement>(null)
+  useFocoModal(true, panel, onCerrar)
 
   const lista = useMemo(() => {
-    const q = busqueda.trim().toLowerCase()
+    const tokens = normalizarBusqueda(busqueda).split(/\s+/).filter(Boolean)
     return alternativas
-      .filter((c) => !q || `${c.name} ${c.brand ?? ''}`.toLowerCase().includes(q))
+      .filter((c) => {
+        const nombre = normalizarBusqueda(`${c.name} ${c.brand ?? ''}`)
+        return tokens.every((token) => nombre.includes(token))
+      })
       .slice(0, 60)
   }, [alternativas, busqueda])
 
@@ -57,16 +57,16 @@ export function ModalEditarComponente({
       className="modal-overlay"
       role="dialog"
       aria-modal="true"
-      aria-label={`Cambiar ${tipoLabel}`}
+      aria-labelledby="cambio-componente-titulo"
       onClick={(e) => {
         if (e.target === e.currentTarget) onCerrar()
       }}
     >
-      <div className="modal-card" data-tipo={tipoSlug}>
+      <div className="modal-card" data-tipo={tipoSlug} ref={panel} tabIndex={-1}>
         <div className="modal-header">
           <div>
-            <h3>Cambiar {tipoLabel.toLowerCase()}</h3>
-            <p>Opciones que encajan con tu PC (ordenadas por precio)</p>
+            <h3 id="cambio-componente-titulo">Cambiar {tipoLabel.toLowerCase()}</h3>
+            <p>Ordenado por precio. Se ocultan las piezas con conflictos detectados para este armado.</p>
           </div>
           <button
             type="button"
@@ -74,24 +74,25 @@ export function ModalEditarComponente({
             onClick={onCerrar}
             aria-label="Cerrar"
           >
-            <span className="material-symbols-outlined">close</span>
+            <IconoInterfaz nombre="close" />
           </button>
         </div>
 
         <div className="modal-busqueda">
-          <span className="material-symbols-outlined">search</span>
           <input
             type="search"
+            aria-label="Buscar reemplazos por nombre o marca"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             placeholder="Buscar por nombre o marca..."
-            autoFocus
           />
         </div>
 
         <div className="modal-lista">
           {lista.length === 0 && (
-            <p className="modal-vacio">Sin resultados para "{busqueda}".</p>
+            <p className="modal-vacio" role="status">
+              {busqueda.trim() ? 'No encontramos opciones con esa búsqueda.' : 'No hay opciones para esta pieza.'}
+            </p>
           )}
           {lista.map((c) => (
             <div
@@ -114,6 +115,7 @@ export function ModalEditarComponente({
                 <span className="modal-item-info">
                   <span className="modal-item-nombre">{c.name}</span>
                   <span className="modal-item-meta">
+                    {c.id === componenteActualId && <strong>Pieza actual</strong>}
                     {c.brand && <span>{c.brand}</span>}
                     <NivelBadge tier={c.performance_tier} className="modal-item-tier" />
                   </span>
@@ -130,7 +132,7 @@ export function ModalEditarComponente({
                   aria-label={`Ver detalle de ${c.name}`}
                   onClick={() => onVerDetalle(c.id)}
                 >
-                  <span className="material-symbols-outlined">info</span>
+                  <IconoInterfaz nombre="info" />
                 </button>
               )}
             </div>
