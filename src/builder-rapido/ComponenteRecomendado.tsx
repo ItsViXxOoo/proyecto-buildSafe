@@ -1,4 +1,3 @@
-import type { KeyboardEvent } from 'react'
 import type { ComponenteCore } from '../lib/recomendacion-core'
 import { fmtPrecio } from '../lib/formato'
 import { NivelBadge } from './NivelBadge'
@@ -16,16 +15,12 @@ export const TIPO_ICONOS: Record<string, string> = {
   cooler: 'ac_unit',
 }
 
-function handleError(e: KeyboardEvent<HTMLElement>) {
-  if (e.key === 'Enter' || e.key === ' ') e.currentTarget.click()
-}
-
 interface ComponenteRecomendadoProps {
   componente: ComponenteCore
   tipo: string
   /** Si se entrega, muestra botón "editar" que abre el modal de alternativas */
   onEditar?: () => void
-  /** Si se entrega, la card es clipeable y abre el detalle del componente */
+  /** Si se entrega, el nombre de la pieza abre su detalle. */
   onAbrirDetalle?: () => void
   editado?: boolean
   /** Explicación breve de por qué se eligió esta pieza para el uso indicado. */
@@ -42,17 +37,10 @@ export function ComponenteRecomendado({
 }: ComponenteRecomendadoProps) {
   const label = TIPO_INFO[tipo]?.label ?? tipo
   const precio = componente.current_price
-  const clipeable = typeof onAbrirDetalle === 'function'
-
   return (
     <article
-      className={`componente-recomendado-card${clipeable ? ' clipeable' : ''}`}
+      className="componente-recomendado-card"
       data-id={componente.id}
-      onClick={clipeable ? onAbrirDetalle : undefined}
-      onKeyDown={clipeable ? handleError : undefined}
-      role={clipeable ? 'button' : undefined}
-      tabIndex={clipeable ? 0 : undefined}
-      aria-label={clipeable ? `Ver detalle de ${label}: ${componente.name}` : undefined}
     >
       <div className="componente-recomendado-header">
         <span className="componente-recomendado-tipo" title={TIPO_INFO[tipo]?.explicacion}>
@@ -61,7 +49,7 @@ export function ComponenteRecomendado({
         <div className="componente-recomendado-header-derecha">
           {editado && (
             <span className="componente-recomendado-editado" title="Componente elegido manualmente">
-              <span className="material-symbols-outlined">edit</span>
+              <span className="material-symbols-outlined" aria-hidden="true">edit</span>
               manual
             </span>
           )}
@@ -72,14 +60,11 @@ export function ComponenteRecomendado({
             <button
               type="button"
               className="componente-recomendado-editar"
-              onClick={(e) => {
-                e.stopPropagation()
-                onEditar()
-              }}
+              onClick={onEditar}
               title={`Cambiar ${label.toLowerCase()}`}
               aria-label={`Cambiar ${label.toLowerCase()}`}
             >
-              <span className="material-symbols-outlined">change_circle</span>
+              <span className="material-symbols-outlined" aria-hidden="true">change_circle</span>
               Cambiar
             </button>
           )}
@@ -99,7 +84,18 @@ export function ComponenteRecomendado({
           </div>
         )}
         <div className="componente-recomendado-info">
-          <h4 className="componente-recomendado-nombre">{componente.name}</h4>
+          <h4 className="componente-recomendado-nombre">
+            {onAbrirDetalle ? (
+              <button
+                type="button"
+                className="componente-recomendado-detalle"
+                onClick={onAbrirDetalle}
+                aria-label={`Ver detalle de ${label}: ${componente.name}`}
+              >
+                {componente.name}
+              </button>
+            ) : componente.name}
+          </h4>
           <div className="componente-recomendado-tags">
             <NivelBadge
               tier={componente.performance_tier}
