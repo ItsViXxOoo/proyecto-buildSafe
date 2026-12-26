@@ -42,6 +42,13 @@
   outline-offset: 2px;
 }
 
+@media (pointer: coarse) {
+  .selector > select,
+  .selector > select.editor-select {
+    font-size: 16px;
+  }
+}
+
 .selector-catalogo {
   position: relative;
   min-width: 0;

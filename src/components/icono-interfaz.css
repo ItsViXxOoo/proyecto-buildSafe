@@ -23,6 +23,7 @@
 .interfaz-icono[data-icono="radio_button_unchecked"]::before { content: '○'; }
 .interfaz-icono[data-icono="payments"]::before { content: '$'; }
 .interfaz-icono[data-icono="schedule"]::before { content: '◷'; }
+.interfaz-icono[data-icono="more_vert"]::before { content: '⋮'; }
 
 .interfaz-icono:is([data-icono="calendar_today"], [data-icono="forum"])::before {
   width: .72em;
