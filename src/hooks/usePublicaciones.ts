@@ -4,6 +4,7 @@ import { useAuth } from '../lib/auth-context'
 import type { Tables } from '../../supabase/database.types'
 import type { Perfil } from './usePerfil'
 import type { PublicacionResumen } from '../lib/publicaciones'
+import { SLUGS_GUIAS_EQUIPO } from '../lib/guiasEquipo'
 
 export type CategoriaPublicacion = Tables<'publication_categories'>
 
@@ -25,6 +26,7 @@ export async function fetchCategoriasPublicacion(): Promise<CategoriaPublicacion
 
 interface OpcionesGuias {
   autorId?: string
+  soloEquipo?: boolean
   mias?: boolean
   /** Moderación: todas las guías visibles según RLS (incluye borradores para admin/mod). */
   todas?: boolean
@@ -78,6 +80,7 @@ export async function fetchGuias(opciones: OpcionesGuias = {}): Promise<GuiaFeed
       .order('published_at', { ascending: false })
       .order('created_at', { ascending: false })
     if (opciones.autorId) query = query.eq('author_id', opciones.autorId)
+    if (opciones.soloEquipo) query = query.is('author_id', null).in('slug', SLUGS_GUIAS_EQUIPO)
   }
 
   const { data, error } = await query.limit(500)
@@ -120,7 +123,8 @@ export function useGuiasFeed(opciones: OpcionesGuias = {}): UseGuiasFeedResult {
   const autorId = opciones.autorId ?? ''
   const mias = Boolean(opciones.mias)
   const todas = Boolean(opciones.todas)
-  const key = `${mias ? 'mias' : todas ? 'todas' : 'publicas'}|${autorId}|${user?.id ?? 'anon'}`
+  const soloEquipo = Boolean(opciones.soloEquipo)
+  const key = `${mias ? 'mias' : todas ? 'todas' : soloEquipo ? 'equipo' : 'publicas'}|${autorId}|${user?.id ?? 'anon'}`
   const [estado, setEstado] = useState<{
     key: string
     guias: GuiaFeedItem[]
@@ -131,11 +135,11 @@ export function useGuiasFeed(opciones: OpcionesGuias = {}): UseGuiasFeedResult {
 
   const cargar = useCallback(async () => {
     const [guias, categorias] = await Promise.all([
-      fetchGuias({ autorId: autorId || undefined, mias, todas }),
+      fetchGuias({ autorId: autorId || undefined, mias, todas, soloEquipo }),
       fetchCategoriasPublicacion(),
     ])
     return { key, guias, categorias }
-  }, [autorId, key, mias, todas])
+  }, [autorId, key, mias, todas, soloEquipo])
 
   useEffect(() => {
     if (authLoading) return

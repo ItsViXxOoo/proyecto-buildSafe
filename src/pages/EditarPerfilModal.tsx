@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'r
 import { useFocoModal } from '../lib/useFocoModal'
 import { iniciales } from '../lib/iniciales'
 import { TIPOS_AVATAR, validarArchivoAvatar } from '../lib/avatar'
+import { normalizarRedPerfil, REDES_PERFIL, type CampoRedPerfil, type RedesPerfil } from '../lib/redesPerfil'
 import type { DatosPerfil, Perfil } from '../hooks/usePerfil'
 
 interface EditarPerfilModalProps {
@@ -24,6 +25,13 @@ export function EditarPerfilModal({
   const [fullName, setFullName] = useState(perfil.full_name ?? '')
   const [username, setUsername] = useState(perfil.username)
   const [bio, setBio] = useState(perfil.bio ?? '')
+  const [redes, setRedes] = useState({
+    instagram_url: perfil.instagram_url ?? '',
+    tiktok_url: perfil.tiktok_url ?? '',
+    youtube_url: perfil.youtube_url ?? '',
+    x_url: perfil.x_url ?? '',
+  })
+  const [redInvalida, setRedInvalida] = useState<CampoRedPerfil | null>(null)
   const [archivo, setArchivo] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(perfil.avatar_url)
   const urlTemporal = useRef<string | null>(null)
@@ -57,6 +65,7 @@ export function EditarPerfilModal({
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setErrorLocal(null)
+    setRedInvalida(null)
 
     const nombre = fullName.trim()
     if (nombre.length < 2) {
@@ -78,7 +87,19 @@ export function EditarPerfilModal({
       return
     }
 
-    onGuardar({ full_name: nombre, username: username.trim(), bio: bio.trim() }, archivo)
+    const enlaces: RedesPerfil = { instagram_url: null, tiktok_url: null, youtube_url: null, x_url: null }
+    for (const { campo } of REDES_PERFIL) {
+      const valor = redes[campo].trim()
+      const enlace = normalizarRedPerfil(campo, valor)
+      if (valor && !enlace) {
+        setRedInvalida(campo)
+        ref.current?.querySelector<HTMLInputElement>(`#perfil-${campo}`)?.focus()
+        return
+      }
+      enlaces[campo] = enlace
+    }
+
+    onGuardar({ full_name: nombre, username: username.trim(), bio: bio.trim(), redes: enlaces }, archivo)
   }
 
   const mensaje = errorLocal ?? error
@@ -181,6 +202,40 @@ export function EditarPerfilModal({
               />
               <span className="helper perfil-contador">{bio.length}/280</span>
             </div>
+
+            <fieldset className="perfil-redes-campos">
+              <legend>Redes sociales</legend>
+              <p className="perfil-helper" id="perfil-redes-ayuda">
+                Pegá el enlace a tu perfil o canal. Los enlaces son opcionales y aparecen en tu perfil público.
+              </p>
+              {REDES_PERFIL.map(({ campo, nombre, host, ejemplo }) => (
+                <div className="field" key={campo}>
+                  <label htmlFor={`perfil-${campo}`}>{nombre}</label>
+                  <input
+                    id={`perfil-${campo}`}
+                    type="url"
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    maxLength={240}
+                    placeholder={`https://${host}${ejemplo}`}
+                    value={redes[campo]}
+                    aria-invalid={redInvalida === campo}
+                    aria-describedby={redInvalida === campo ? 'perfil-redes-error' : 'perfil-redes-ayuda'}
+                    onChange={(e) => {
+                      setRedes({ ...redes, [campo]: e.target.value })
+                      if (redInvalida === campo) setRedInvalida(null)
+                    }}
+                    disabled={guardando}
+                  />
+                  {redInvalida === campo && (
+                    <p className="perfil-redes-error" id="perfil-redes-error" role="alert">
+                      Ingresá un enlace válido de {nombre} que empiece con https://.
+                    </p>
+                  )}
+                </div>
+              ))}
+            </fieldset>
 
             {mensaje && (
               <Aviso tipo="error">

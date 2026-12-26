@@ -54,6 +54,9 @@ const guias: Record<string, GuiaEquipo> = {
   },
 }
 
+export const SLUGS_GUIAS_EQUIPO = Object.keys(guias)
+export const RUTA_GUIAS_EQUIPO = '/guias?autor=equipo'
+
 export function guiaDelEquipo(pub: Pick<PublicacionResumen, 'slug' | 'author_id'>) {
   return pub.author_id === null && Object.hasOwn(guias, pub.slug) ? guias[pub.slug] : undefined
 }

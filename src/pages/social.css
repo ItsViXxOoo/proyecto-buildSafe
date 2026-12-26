@@ -1443,7 +1443,9 @@
   font-weight: 600;
 }
 
-.guia-card-autor-link:hover {
+a.guia-card-autor-link:hover,
+a.guia-detalle-autor:hover strong,
+a.guia-detalle-firma:hover strong {
   color: var(--color-primary);
   text-decoration: none;
 }

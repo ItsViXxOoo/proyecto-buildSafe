@@ -488,10 +488,14 @@ export type Database = {
           created_at: string
           full_name: string | null
           id: string
+          instagram_url: string | null
           preferences: Json
           role: Database["public"]["Enums"]["user_role"]
+          tiktok_url: string | null
           updated_at: string
           username: string
+          x_url: string | null
+          youtube_url: string | null
         }
         Insert: {
           avatar_url?: string | null
@@ -500,10 +504,14 @@ export type Database = {
           created_at?: string
           full_name?: string | null
           id: string
+          instagram_url?: string | null
           preferences?: Json
           role?: Database["public"]["Enums"]["user_role"]
+          tiktok_url?: string | null
           updated_at?: string
           username: string
+          x_url?: string | null
+          youtube_url?: string | null
         }
         Update: {
           avatar_url?: string | null
@@ -512,10 +520,14 @@ export type Database = {
           created_at?: string
           full_name?: string | null
           id?: string
+          instagram_url?: string | null
           preferences?: Json
           role?: Database["public"]["Enums"]["user_role"]
+          tiktok_url?: string | null
           updated_at?: string
           username?: string
+          x_url?: string | null
+          youtube_url?: string | null
         }
         Relationships: []
       }

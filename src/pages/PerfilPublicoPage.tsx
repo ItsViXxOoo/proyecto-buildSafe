@@ -1,5 +1,6 @@
 import { IndicePagina } from '../components/IndicePagina'
 import { IconoInterfaz } from '../components/IconoInterfaz'
+import { RedesPerfil } from '../components/RedesPerfil'
 import { Aviso } from '../components/Aviso'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
@@ -189,6 +190,8 @@ export function PerfilPublicoPage() {
               {perfil.bio?.trim() || 'Este usuario todavía no escribió una descripción.'}
             </p>
           </div>
+
+          <RedesPerfil perfil={perfil} />
 
           <div className="publico-stats">
             <div className="publico-stat">
