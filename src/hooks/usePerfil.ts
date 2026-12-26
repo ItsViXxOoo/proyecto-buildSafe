@@ -3,6 +3,7 @@ import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth-context'
 import { prepararAvatar } from '../lib/avatar'
+import type { RedesPerfil } from '../lib/redesPerfil'
 import type { Tables } from '../../supabase/database.types'
 
 export type Perfil = Tables<'profiles'>
@@ -11,6 +12,7 @@ export interface DatosPerfil {
   full_name: string
   username: string
   bio: string
+  redes: RedesPerfil
 }
 
 interface UsePerfilResult {
@@ -109,6 +111,7 @@ export function usePerfil(): UsePerfilResult {
           full_name: fullName || null,
           username,
           bio: bio || null,
+          ...datos.redes,
         })
         .eq('id', userId)
         .select()

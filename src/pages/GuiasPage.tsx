@@ -9,8 +9,9 @@ import { IconoInterfaz } from '../components/IconoInterfaz'
 
 export function GuiasPage() {
   const { user } = useAuth()
-  const { guias, categorias, loading, error, refresh } = useGuiasFeed()
   const [searchParams, setSearchParams] = useSearchParams()
+  const soloEquipo = searchParams.get('autor') === 'equipo'
+  const { guias, categorias, loading, error, refresh } = useGuiasFeed({ soloEquipo })
   const categoriaSlug = searchParams.get('categoria') ?? ''
 
   const categoriaActiva = categorias.find((c) => c.slug === categoriaSlug) ?? null
@@ -24,18 +25,24 @@ export function GuiasPage() {
   )
 
   function elegirCategoria(slug: string) {
-    if (slug) setSearchParams({ categoria: slug })
-    else setSearchParams({})
+    const siguiente = new URLSearchParams(searchParams)
+    if (slug) siguiente.set('categoria', slug)
+    else siguiente.delete('categoria')
+    setSearchParams(siguiente)
   }
 
   return (
     <div className="social-page guias-page">
       <div className="container social-container">
         <CabeceraPagina
-          icono="menu_book"
-          titulo="Guías para armar tu PC"
-          descripcion="Encontrá guías sobre compatibilidad, rendimiento y elección de piezas. Podés leerlas sin una cuenta."
-          acciones={(
+          icono={soloEquipo ? 'verified' : 'menu_book'}
+          titulo={soloEquipo ? 'Equipo BuildSafe' : 'Guías para armar tu PC'}
+          descripcion={soloEquipo
+            ? 'Guías del equipo sobre compatibilidad, rendimiento y elección de componentes.'
+            : 'Encontrá guías sobre compatibilidad, rendimiento y elección de piezas. Podés leerlas sin una cuenta.'}
+          acciones={soloEquipo ? (
+            <Link to="/guias" className="btn btn-ghost">Ver todas las guías</Link>
+          ) : (
             <>
               <Link
                 to={user ? '/guias/editor' : '/login'}
@@ -112,7 +119,7 @@ export function GuiasPage() {
             <p>
               {categoriaSlug
                 ? 'Probá con otra categoría o mirá todas las guías disponibles.'
-                : 'La primera guía de la comunidad puede ser tuya.'}
+                : soloEquipo ? 'Podés explorar las guías de la comunidad.' : 'La primera guía de la comunidad puede ser tuya.'}
             </p>
             <div className="social-vacio-acciones">
               {categoriaSlug && (
@@ -124,7 +131,7 @@ export function GuiasPage() {
                   Ver todas
                 </button>
               )}
-              {!categoriaSlug && user && (
+              {!categoriaSlug && user && !soloEquipo && (
                 <Link to="/guias/editor" className="btn btn-primary">
                   Crear guía
                 </Link>

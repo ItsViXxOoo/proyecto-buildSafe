@@ -7,7 +7,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth-context'
 import { useRol } from '../hooks/useRol'
 import { useGuia } from '../hooks/usePublicaciones'
-import { Avatar } from '../components/Avatar'
+import { AutorGuia } from '../components/AutorGuia'
 import { GuiaBloques } from '../components/GuiaBloques'
 import { Comentarios } from '../components/Comentarios'
 import { ConfirmDialog } from '../components/ConfirmDialog'
@@ -19,7 +19,6 @@ import {
   minutosLectura,
   normalizarBloques,
 } from '../lib/publicaciones'
-import { nombreUsuario, nombreVisible } from '../lib/social'
 import { guiaDelEquipo } from '../lib/guiasEquipo'
 
 export function GuiaDetallePage() {
@@ -101,7 +100,6 @@ export function GuiaDetallePage() {
   const bloques = [...normalizarBloques(pub.content), ...(guiaEquipo?.repaso ?? [])]
   const minutos = minutosLectura(bloques)
   const fecha = pub.published_at ?? pub.created_at
-  const autorNombre = autor ? nombreVisible(autor) : 'Equipo BuildSafe'
   const tipoLabel = ETIQUETA_KIND[pub.kind] ?? 'Guía'
 
   async function cambiarPublicacion() {
@@ -219,25 +217,7 @@ export function GuiaDetallePage() {
             {pub.summary && <p className="guia-detalle-resumen">{pub.summary}</p>}
 
             <div className="guia-detalle-meta">
-              {autor?.username ? (
-                <Link to={`/perfil/${autor.username}`} className="guia-detalle-autor">
-                  <Avatar perfil={autor} tamano={34} />
-                  <span>
-                    <strong>{autorNombre}</strong>
-                    <small>{nombreUsuario(autor)}</small>
-                  </span>
-                </Link>
-              ) : (
-                <span className="guia-detalle-autor">
-                  <span className="guia-equipo-avatar guia-equipo-avatar-grande" aria-hidden="true">
-                    <IconoInterfaz nombre="verified" />
-                  </span>
-                  <span>
-                    <strong>{autorNombre}</strong>
-                    <small>Contenido editorial</small>
-                  </span>
-                </span>
-              )}
+              <AutorGuia autor={autor} equipo={Boolean(guiaEquipo)} variante="cabecera" />
               <span className="guia-detalle-dato">
                 <IconoInterfaz nombre="calendar_today" />
                 {pub.published_at
@@ -281,26 +261,7 @@ export function GuiaDetallePage() {
           </div>
 
           <footer className="guia-detalle-pie">
-            {autor?.username ? (
-              <Link
-                to={`/perfil/${autor.username}`}
-                className="guia-detalle-firma"
-              >
-                <Avatar perfil={autor} tamano={40} />
-                <span>
-                  Escrito por <strong>{autorNombre}</strong>
-                </span>
-              </Link>
-            ) : (
-              <span className="guia-detalle-firma">
-                <span className="guia-equipo-avatar guia-equipo-avatar-grande" aria-hidden="true">
-                  <IconoInterfaz nombre="verified" />
-                </span>
-                <span>
-                  Escrito por <strong>{autorNombre}</strong>
-                </span>
-              </span>
-            )}
+            <AutorGuia autor={autor} equipo={Boolean(guiaEquipo)} variante="firma" />
             <div className="guia-detalle-acciones-pie">
               <Link to="/guias" className="btn btn-ghost btn-sm">
                 Más guías

@@ -3,6 +3,8 @@ import { CabeceraPagina } from '../components/CabeceraPagina'
 import { AyudaContextual } from '../components/AyudaContextual'
 import { MontajePortada } from '../components/MontajePortada'
 import { IconoInterfaz } from '../components/IconoInterfaz'
+import { RedesPerfil } from '../components/RedesPerfil'
+import { REDES_PERFIL } from '../lib/redesPerfil'
 import {
   useEffect,
   useMemo,
@@ -188,7 +190,8 @@ export function PerfilPage() {
     setGuardandoPerfil(true)
     setErrorPerfil(null)
     const hayCambios = datos.full_name !== (perfil?.full_name ?? '') ||
-      datos.username !== perfil?.username || datos.bio !== (perfil?.bio ?? '')
+      datos.username !== perfil?.username || datos.bio !== (perfil?.bio ?? '') ||
+      REDES_PERFIL.some(({ campo }) => datos.redes[campo] !== (perfil?.[campo] ?? null))
     try {
       if (hayCambios) await updatePerfil(datos)
       if (archivo) {
@@ -355,6 +358,7 @@ export function PerfilPage() {
             </div>
 
             {bio && <p className="perfil-bio">{bio}</p>}
+            <RedesPerfil perfil={perfil} />
           </section>
         )}
 

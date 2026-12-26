@@ -22,10 +22,11 @@ export interface PerfilPublicoDatos {
 type ViewStats = Tables<'profile_social_stats'>
 
 async function fetchPerfilPublico(username: string): Promise<PerfilPublicoDatos | null> {
+  if (username.length < 3 || username.length > 30) return null
   const { data: perfil, error } = await supabase
     .from('profiles')
     .select('*')
-    .ilike('username', username)
+    .ilike('username', username.replace(/[\\%_*]/g, '\\$&'))
     .limit(1)
     .maybeSingle()
   if (error) throw error

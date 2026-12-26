@@ -7,9 +7,8 @@ import {
   normalizarBloques,
   type PublicacionResumen,
 } from '../lib/publicaciones'
-import { nombreVisible } from '../lib/social'
 import type { GuiaFeedItem } from '../hooks/usePublicaciones'
-import { Avatar } from './Avatar'
+import { AutorGuia } from './AutorGuia'
 import { BIBLIOTECA } from '../lib/biblioteca'
 import { guiaDelEquipo } from '../lib/guiasEquipo'
 import { IconoInterfaz } from './IconoInterfaz'
@@ -29,7 +28,6 @@ export function GuiaCard({ item, mostrarEstado = false, acciones, desdeMisGuias 
   const bloques = [...normalizarBloques(pub.content), ...(guiaEquipo?.repaso ?? [])]
   const minutos = minutosLectura(bloques)
   const fecha = pub.published_at ?? pub.created_at
-  const autorNombre = autor ? nombreVisible(autor) : 'Equipo BuildSafe'
   const estadoEnlace = desdeMisGuias ? { origen: BIBLIOTECA.guias } : undefined
 
   return (
@@ -73,19 +71,7 @@ export function GuiaCard({ item, mostrarEstado = false, acciones, desdeMisGuias 
         {pub.summary && <p className="guia-card-resumen">{pub.summary}</p>}
 
         <div className="guia-card-autor">
-          {autor?.username ? (
-            <Link to={`/perfil/${autor.username}`} className="guia-card-autor-link">
-              <Avatar perfil={autor} tamano={24} />
-              <span>{autorNombre}</span>
-            </Link>
-          ) : (
-            <span className="guia-card-autor-link">
-              <span className="guia-equipo-avatar" aria-hidden="true">
-                <IconoInterfaz nombre="verified" />
-              </span>
-              <span>{autorNombre}</span>
-            </span>
-          )}
+          <AutorGuia autor={autor} equipo={Boolean(guiaEquipo)} variante="tarjeta" />
         </div>
 
         <div className="guia-card-meta">
