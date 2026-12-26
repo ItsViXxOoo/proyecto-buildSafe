@@ -497,8 +497,8 @@
   }
 
   .user-chip {
-    width: 44px;
-    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .site-header-right .btn-sm {

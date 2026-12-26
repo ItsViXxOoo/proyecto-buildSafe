@@ -2,6 +2,7 @@ import { Aviso } from '../components/Aviso'
 import { CabeceraPagina } from '../components/CabeceraPagina'
 import { AyudaContextual } from '../components/AyudaContextual'
 import { MontajePortada } from '../components/MontajePortada'
+import { IconoInterfaz } from '../components/IconoInterfaz'
 import {
   useEffect,
   useMemo,
@@ -80,7 +81,7 @@ function MenuBuild({
         aria-label={`Acciones de ${resumen.build.title}`}
         onClick={onToggle}
       >
-        <span className="material-symbols-outlined">more_vert</span>
+        <IconoInterfaz nombre="more_vert" />
       </button>
 
       {abierto && (

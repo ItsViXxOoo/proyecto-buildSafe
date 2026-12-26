@@ -1042,9 +1042,10 @@ export function BuilderAvanzadoPage() {
 
             <div className="avanzado-filtros-herramientas">
               <label className="avanzado-busqueda">
-                <span className="material-symbols-outlined">search</span>
+                <span className="material-symbols-outlined" aria-hidden="true">search</span>
                 <input
                   type="search"
+                  aria-label="Buscar componentes por nombre o marca"
                   value={busqueda}
                   placeholder="Buscar por nombre o marca..."
                   onChange={(e) => {
@@ -1054,9 +1055,9 @@ export function BuilderAvanzadoPage() {
                 />
               </label>
 
-              <label className="avanzado-orden">
-                <span className="material-symbols-outlined">sort</span>
+              <div className="avanzado-orden">
                 <Selector
+                  aria-label="Ordenar componentes"
                   value={orden}
                   onChange={(e) => {
                     setOrden(e.target.value as Orden)
@@ -1067,7 +1068,7 @@ export function BuilderAvanzadoPage() {
                   <option value="precio-asc">Precio ↑</option>
                   <option value="precio-desc">Precio ↓</option>
                 </Selector>
-              </label>
+              </div>
 
               <label className="avanzado-toggle">
                 <input

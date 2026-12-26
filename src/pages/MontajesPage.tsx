@@ -162,42 +162,34 @@ function ListadoMontajes({ guardados }: { guardados: boolean }) {
   return (
     <>
       {!guardados && (
-        <div className="social-toolbar social-toolbar--catalogo">
-          <div className="social-filtros">
-            <label className="social-select">
-              <span className="material-symbols-outlined" aria-hidden="true">
-                filter_list
-              </span>
-              <Selector
-                aria-label="Filtrar por propósito"
-                value={proposito}
-                onChange={(e) =>
-                  cambiarFiltro('proposito', e.target.value, 'todos')
-                }
-              >
-                {FILTRO_PROPOSITO.map((p) => (
-                  <option key={p.value} value={p.value}>
-                    {p.label}
-                  </option>
-                ))}
-              </Selector>
-            </label>
-            <label className="social-select">
-              <span className="material-symbols-outlined" aria-hidden="true">
-                sort
-              </span>
-              <Selector
-                aria-label="Ordenar montajes"
-                value={orden}
-                onChange={(e) => cambiarFiltro('orden', e.target.value, 'recientes')}
-              >
-                {ORDENES.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </Selector>
-            </label>
+        <div className="montajes-filtros" role="group" aria-label="Filtros de montajes">
+          <div className="montajes-filtro">
+            <label htmlFor="montajes-proposito">Propósito</label>
+            <Selector
+              id="montajes-proposito"
+              value={proposito}
+              onChange={(e) => cambiarFiltro('proposito', e.target.value, 'todos')}
+            >
+              {FILTRO_PROPOSITO.map((p) => (
+                <option key={p.value} value={p.value}>
+                  {p.label}
+                </option>
+              ))}
+            </Selector>
+          </div>
+          <div className="montajes-filtro">
+            <label htmlFor="montajes-orden">Ordenar por</label>
+            <Selector
+              id="montajes-orden"
+              value={orden}
+              onChange={(e) => cambiarFiltro('orden', e.target.value, 'recientes')}
+            >
+              {ORDENES.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </Selector>
           </div>
         </div>
       )}

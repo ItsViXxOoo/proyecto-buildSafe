@@ -122,7 +122,6 @@ export function EditarPerfilModal({
               </span>
               <div>
                 <label className="btn btn-ghost btn-sm perfil-file-label">
-                  <span className="material-symbols-outlined">photo_camera</span>
                   Cambiar foto
                   <input
                     type="file"
