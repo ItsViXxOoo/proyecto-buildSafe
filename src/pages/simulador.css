@@ -71,7 +71,7 @@
   background: #eff6ff;
 }
 
-.simulador-puntaje strong {
+.simulador-puntaje > strong {
   color: var(--color-primary-hover);
   font-size: clamp(1.8rem, 4vw, 2.6rem);
   line-height: 1;
@@ -84,7 +84,7 @@
   font-weight: 600;
 }
 
-.simulador-puntaje strong > span {
+.simulador-puntaje > strong > span {
   color: var(--color-on-surface-variant);
   font-size: 0.46em;
   font-weight: 600;
@@ -141,6 +141,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+.simulador-resumen-areas small {
+  color: var(--color-on-surface-variant);
+  font-size: .8125rem;
+  line-height: 1.35;
+}
+
 .simulador-areas {
   display: grid;
   gap: 7px;
@@ -168,14 +174,6 @@
 .simulador-areas li > p {
   color: var(--color-on-surface-variant);
   font-size: 13px;
-}
-
-.simulador-recomendacion {
-  margin: 0;
-  padding: 10px 12px;
-  border-inline-start: 3px solid var(--color-primary);
-  color: var(--color-on-surface-variant);
-  font-size: .875rem;
 }
 
 .simulador-lista-tecnica {
