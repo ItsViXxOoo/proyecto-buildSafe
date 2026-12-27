@@ -44,7 +44,7 @@ export function PublicarBuildModal({
     if (!file) return
     setError(null)
     if (!MIMES.includes(file.type)) {
-      setError('Formato no permitido. Usá PNG, JPG, WebP o AVIF.')
+      setError('Formato no permitido. Usa PNG, JPG, WebP o AVIF.')
       return
     }
     if (file.size > MAX_IMAGEN) {
@@ -65,7 +65,7 @@ export function PublicarBuildModal({
     e.preventDefault()
     setError(null)
     if (!proposito) {
-      setError('Elegí para qué la vas a usar antes de publicar.')
+      setError('Elige para qué la vas a usar antes de publicar.')
       return
     }
     setGuardando(true)
@@ -78,7 +78,7 @@ export function PublicarBuildModal({
       setError(
         err instanceof Error && err.message
           ? err.message
-          : 'No pudimos publicar el montaje. Intentá de nuevo.',
+          : 'No pudimos publicar el montaje. Intenta de nuevo.',
       )
     } finally {
       setGuardando(false)
@@ -192,7 +192,7 @@ export function PublicarBuildModal({
                   </button>
                 )}
                 <p className="perfil-helper">
-                  PNG, JPG, WebP o AVIF. Máximo 5 MB. Si no subís una, usamos la
+                  PNG, JPG, WebP o AVIF. Máximo 5 MB. Si no subes una, usamos la
                   foto de una de tus piezas.
                 </p>
               </div>

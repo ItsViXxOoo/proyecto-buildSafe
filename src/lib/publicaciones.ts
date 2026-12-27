@@ -159,8 +159,8 @@ export function mensajeErrorPublicacion(error: unknown): string {
     return 'Uno de los componentes incrustados no es válido.'
   }
   if (raw.includes('publication_block_')) return 'Uno de los bloques tiene un formato inválido. Revisa su contenido.'
-  if (raw.includes('23505') || raw.includes('duplicate key')) return 'Ya existe una guía con ese slug. Cambiá el título o el slug.'
-  if (raw.includes('42501') || raw.includes('row-level security')) return 'No tenés permisos para realizar esta acción.'
+  if (raw.includes('23505') || raw.includes('duplicate key')) return 'Ya existe una guía con esa dirección. Cambia el título e intenta guardarla de nuevo.'
+  if (raw.includes('42501') || raw.includes('row-level security')) return 'No tienes permisos para realizar esta acción.'
   if (e?.message) return e.message
   return 'Ocurrió un error inesperado.'
 }
@@ -181,7 +181,7 @@ export async function subirImagenPublicacion(
   prefijo = 'guia',
 ): Promise<string> {
   const ext = MIME_EXT[archivo.type]
-  if (!ext) throw new Error('Formato no permitido. Usá PNG, JPG, WebP o AVIF.')
+  if (!ext) throw new Error('Formato no permitido. Usa PNG, JPG, WebP o AVIF.')
   if (archivo.size > MAX_IMAGEN) throw new Error('La imagen supera los 5 MB.')
 
   const sufijo = Math.random().toString(36).slice(2, 8)

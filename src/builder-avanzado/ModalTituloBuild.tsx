@@ -58,7 +58,7 @@ export function ModalTituloBuild({
         <div className="modal-header">
           <div>
             <h3 id="titulo-build-titulo">Guardar cambios</h3>
-            <p>Confirmá el nombre de esta configuración.</p>
+            <p>Confirma el nombre de esta configuración.</p>
           </div>
           <button
             type="button"

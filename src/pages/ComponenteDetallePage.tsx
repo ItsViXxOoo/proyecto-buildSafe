@@ -149,7 +149,7 @@ export function ComponenteDetallePage() {
         {destino || flujoModoRapido ? (
           <button type="button" className="btn btn-primary" onClick={volver}>{etiquetaVolver}</button>
         ) : (
-          <Link to="/builder" className="btn btn-primary">Ir al armador</Link>
+          <Link to="/builder" className="btn btn-primary">Armar una PC</Link>
         )}
       </div>
     )

@@ -7,7 +7,7 @@ export const USO_LABELS: Record<string, string> = {
   gaming: 'Juegos',
   oficina: 'Trabajo y estudio',
   edicion: 'Edición de video',
-  streaming: 'Streaming',
+  streaming: 'Transmisión en vivo',
 }
 
 export const RESOLUCION_LABELS = Object.fromEntries(
@@ -79,7 +79,7 @@ export const GLOSARIO: GlosarioItem[] = [
   {
     termino: 'RGB',
     definicion:
-      'Son las luces de colores del gabinete y del cooler. No cambian la velocidad: son solo estética.',
+      'Iluminación de colores del gabinete y del sistema de refrigeración. Su función es decorativa.',
   },
   {
     termino: 'Resolución',
@@ -136,7 +136,7 @@ export const TIPO_INFO: Record<string, TipoInfo> = {
   },
   storage: {
     label: 'Disco',
-    rol: 'Donde guardás todo',
+    rol: 'Donde guardas todo',
     explicacion:
       'Guarda el sistema, los programas y tus archivos. Un SSD hace que la PC arranque y abra todo mucho más rápido.',
   },
@@ -185,7 +185,7 @@ export function textoPresupuesto(valor: number): string {
   if (valor < 2200) {
     return 'Con este monto apuntamos a una PC para jugar en 2K o editar video.'
   }
-  return 'Con este monto apuntamos a una PC de alta gama para 4K, edición pesada o streaming.'
+  return 'Este presupuesto permite buscar una PC para jugar en 4K, editar proyectos exigentes o transmitir en vivo.'
 }
 
 /** Motivo breve de por qué el motor eligió ese tipo de componente para ese uso. */
@@ -255,7 +255,7 @@ export function textoRelajacion(relajacion: string): string {
     return 'Ajustamos la refrigeración para respetar el presupuesto.'
   }
   if (r.includes('psu') || r.includes('fuente') || /\bw\b/.test(r)) {
-    return 'La fuente quedó justa para el consumo de las piezas. Revisá los avisos de compatibilidad.'
+    return 'La fuente tiene poco margen de potencia frente al consumo estimado. Revisa los avisos de compatibilidad.'
   }
   if (r.includes('case') || r.includes('gabinete') || r.includes('form factor')) {
     return 'Ajustamos el gabinete para que las piezas entren correctamente.'

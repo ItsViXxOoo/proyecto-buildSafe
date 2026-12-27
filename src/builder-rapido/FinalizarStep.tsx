@@ -177,7 +177,7 @@ export function FinalizarStep() {
     <div className="wizard-step-content">
       <h2>Tu PC recomendada</h2>
       <p className="wizard-description">
-        Esto elegimos para vos según tu presupuesto y tu uso. Podés cambiar
+        Esta es la configuración sugerida según tu presupuesto y el uso que seleccionaste. Puedes cambiar
         cualquier pieza y te avisamos si algo no encaja.
       </p>
 
@@ -231,7 +231,7 @@ export function FinalizarStep() {
             ? `Te quedan ${fmtPrecio(diferencia)} del presupuesto.`
             : diferencia === 0
               ? 'Usaste todo el presupuesto.'
-              : `Te pasás ${fmtPrecio(Math.abs(diferencia))} del presupuesto.`}
+              : `Te pasas ${fmtPrecio(Math.abs(diferencia))} del presupuesto.`}
         </p>
       )}
 
@@ -319,7 +319,7 @@ export function FinalizarStep() {
             </span>
             {guardando ? 'Guardando...' : 'Guardar mi PC'}
           </button>
-          {!user && <span className="finalizar-login-hint">Iniciá sesión para guardar tu PC</span>}
+          {!user && <span className="finalizar-login-hint">Inicia sesión para guardar tu PC</span>}
           <button
             type="button"
             className="finalizar-boton"

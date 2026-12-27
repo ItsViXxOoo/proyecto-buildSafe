@@ -32,11 +32,11 @@ interface ComponenteDetalleDrawerProps {
 const fmt = fmtPrecio
 
 const TITULO_COMPAT: Record<EstadoFila['tipo'], string> = {
-  compatible: 'Compatible con tu build',
+  compatible: 'Compatible con tu configuración',
   seleccionado: 'Ya está en tu configuración',
   advertencia: 'Compatible con advertencias',
   'sin-datos': 'Compatible (con datos sin informar)',
-  incompatible: 'No es compatible con tu build',
+  incompatible: 'No es compatible con tu configuración',
   pendiente: 'Aún no se puede validar',
 }
 
@@ -290,7 +290,7 @@ export function ComponenteDetalleDrawer({
             {elegido ? (
               <button type="button" className="avanzado-btn avanzado-btn-exito" disabled>
                 <span className="material-symbols-outlined">check_circle</span>
-                Ya está en la build
+                Ya está en tu configuración
               </button>
             ) : estado.tipo === 'incompatible' ? (
               <button
@@ -308,7 +308,7 @@ export function ComponenteDetalleDrawer({
                 onClick={() => onElegir(componente)}
               >
                 <span className="material-symbols-outlined">add</span>
-                {haySeleccion ? 'Cambiar por este' : 'Añadir a la build'}
+                {haySeleccion ? 'Cambiar por este' : 'Agregar a la configuración'}
               </button>
             )}
             <button type="button" className="avanzado-btn avanzado-btn-ghost" onClick={onCerrar}>

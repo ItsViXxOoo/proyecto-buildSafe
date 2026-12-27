@@ -133,7 +133,7 @@ export function useMontajesFeed(
 
   const toggleLike = useCallback(
     async (montaje: MontajeResumen) => {
-      if (!userId) throw new Error('Debés iniciar sesión')
+      if (!userId) throw new Error('Debes iniciar sesión')
       const buildId = montaje.build.id
       const liked = estado?.likes.has(buildId) ?? false
       if (liked) {
@@ -176,7 +176,7 @@ export function useMontajesFeed(
 
   const toggleSave = useCallback(
     async (montaje: MontajeResumen) => {
-      if (!userId) throw new Error('Debés iniciar sesión')
+      if (!userId) throw new Error('Debes iniciar sesión')
       const buildId = montaje.build.id
       const saved = estado?.saves.has(buildId) ?? false
       if (saved) {
@@ -213,8 +213,8 @@ export function useMontajesFeed(
 
   const toggleFollow = useCallback(
     async (autorId: string) => {
-      if (!userId) throw new Error('Debés iniciar sesión')
-      if (autorId === userId) throw new Error('No podés seguirte a vos mismo')
+      if (!userId) throw new Error('Debes iniciar sesión')
+      if (autorId === userId) throw new Error('No puedes seguir tu propio perfil.')
       const siguiendo = estado?.siguiendo.has(autorId) ?? false
       if (siguiendo) {
         const { error: err } = await supabase
@@ -242,7 +242,7 @@ export function useMontajesFeed(
 
   const calificar = useCallback(
     async (buildId: string, score: number) => {
-      if (!userId) throw new Error('Debés iniciar sesión')
+      if (!userId) throw new Error('Debes iniciar sesión')
       const { error: err } = await supabase
         .from('build_ratings')
         .upsert(
@@ -270,7 +270,7 @@ export function useMontajesFeed(
 
   const quitarCalificacion = useCallback(
     async (buildId: string) => {
-      if (!userId) throw new Error('Debés iniciar sesión')
+      if (!userId) throw new Error('Debes iniciar sesión')
       const { error: err } = await supabase
         .from('build_ratings')
         .delete()
@@ -400,7 +400,7 @@ export function useMontajeDetalle(id: string | undefined): MontajeDetalleResult 
   }, [])
 
   const toggleLike = useCallback(async () => {
-    if (!montaje || !userId) throw new Error('Debés iniciar sesión')
+    if (!montaje || !userId) throw new Error('Debes iniciar sesión')
     const buildId = montaje.build.id
     if (liked) {
       const { error: err } = await supabase
@@ -430,7 +430,7 @@ export function useMontajeDetalle(id: string | undefined): MontajeDetalleResult 
   }, [liked, montaje, userId])
 
   const toggleSave = useCallback(async () => {
-    if (!montaje || !userId) throw new Error('Debés iniciar sesión')
+    if (!montaje || !userId) throw new Error('Debes iniciar sesión')
     const buildId = montaje.build.id
     if (saved) {
       const { error: err } = await supabase
@@ -449,9 +449,9 @@ export function useMontajeDetalle(id: string | undefined): MontajeDetalleResult 
   }, [montaje, saved, userId])
 
   const toggleFollow = useCallback(async () => {
-    if (!montaje || !userId) throw new Error('Debés iniciar sesión')
+    if (!montaje || !userId) throw new Error('Debes iniciar sesión')
     const autorId = montaje.build.user_id
-    if (autorId === userId) throw new Error('No podés seguirte a vos mismo')
+    if (autorId === userId) throw new Error('No puedes seguir tu propio perfil.')
     if (siguiendo) {
       const { error: err } = await supabase
         .from('user_follows')
@@ -470,7 +470,7 @@ export function useMontajeDetalle(id: string | undefined): MontajeDetalleResult 
 
   const calificar = useCallback(
     async (score: number) => {
-      if (!montaje || !userId) throw new Error('Debés iniciar sesión')
+      if (!montaje || !userId) throw new Error('Debes iniciar sesión')
       const buildId = montaje.build.id
       const { error: err } = await supabase
         .from('build_ratings')
@@ -487,7 +487,7 @@ export function useMontajeDetalle(id: string | undefined): MontajeDetalleResult 
   )
 
   const quitarCalificacion = useCallback(async () => {
-    if (!montaje || !userId) throw new Error('Debés iniciar sesión')
+    if (!montaje || !userId) throw new Error('Debes iniciar sesión')
     const buildId = montaje.build.id
     const { error: err } = await supabase
       .from('build_ratings')

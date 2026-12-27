@@ -46,11 +46,11 @@ export function MontajesPage({ guardados = false }: { guardados?: boolean }) {
         <CabeceraPagina
           icono="bookmark"
           titulo="Montajes guardados"
-          descripcion="Encontrá los montajes de la comunidad que marcaste para consultar más tarde. Estos marcadores son privados."
+          descripcion="Encuentra los montajes de la comunidad que marcaste para consultar más tarde. Estos marcadores son privados."
           acciones={<Link to="/montajes" className="btn btn-primary">Explorar montajes</Link>}
         />
         <AyudaContextual titulo="¿Cómo agrego o quito un montaje?">
-          <p>En Montajes de la comunidad, seleccioná «Guardar» en una tarjeta. Para quitar solo el marcador, seleccioná «Guardado» en esa tarjeta o en el detalle del montaje.</p>
+          <p>En Montajes de la comunidad, selecciona «Guardar» en una tarjeta. Para quitar solo el marcador, selecciona «Guardado» en esa tarjeta o en el detalle del montaje.</p>
         </AyudaContextual>
         <ListadoMontajes guardados />
       </>
@@ -63,7 +63,7 @@ export function MontajesPage({ guardados = false }: { guardados?: boolean }) {
         <CabeceraPagina
           icono="desktop_windows"
           titulo="Montajes de la comunidad"
-          descripcion="Explorá las piezas, el precio estimado y las valoraciones de cada PC. Guardá los montajes que te sirvan de referencia."
+          descripcion="Explora las piezas, el precio estimado y las valoraciones de cada PC. Guarda los montajes que te sirvan de referencia."
           acciones={(
             <Link to={BIBLIOTECA.guardados} className="btn btn-ghost">
               <IconoInterfaz nombre="bookmark" /> Montajes guardados
@@ -72,7 +72,7 @@ export function MontajesPage({ guardados = false }: { guardados?: boolean }) {
         />
         <AyudaContextual titulo="¿Cómo encuentro un montaje para mi uso?">
           <p>Un montaje es una lista de piezas elegidas para armar una PC. El filtro «Propósito» indica para qué la pensó su autor.</p>
-          <p>Elegí «Gaming» para jugar, «Oficina» para trabajar o estudiar, «Edición» para crear contenido o «Streaming» para transmitir en vivo.</p>
+          <p>Filtra por el uso del equipo: «Juegos», «Oficina», «Edición» o «Transmisión en vivo».</p>
         </AyudaContextual>
         <ListadoMontajes guardados={false} />
       </div>
@@ -240,8 +240,8 @@ function ListadoMontajes({ guardados }: { guardados: boolean }) {
           </h2>
           <p>
             {guardados
-              ? 'Usá «Guardar» en cualquier montaje de la comunidad para volver a encontrarlo acá.'
-              : 'Cuando alguien publique una configuración desde su perfil, aparecerá acá.'}
+              ? 'Usa «Guardar» en cualquier montaje de la comunidad para volver a encontrarlo aquí.'
+              : 'Cuando alguien publique una configuración desde su perfil, aparecerá aquí.'}
           </p>
           {!guardados && (
             <div className="social-vacio-acciones">
@@ -260,7 +260,7 @@ function ListadoMontajes({ guardados }: { guardados: boolean }) {
             filter_alt_off
           </span>
           <h2>No hay montajes con ese filtro</h2>
-          <p>Elegí otro propósito o volvé a ver todos los montajes.</p>
+          <p>Elige otro propósito o vuelve a ver todos los montajes.</p>
           <button
             type="button"
             className="btn btn-ghost"

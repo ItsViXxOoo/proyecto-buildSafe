@@ -7,8 +7,8 @@ import { textoPresupuesto } from './contenido'
 const QUICK_PICKS = [
   { label: 'Básica', valor: 500, descripcion: 'Para estudiar, navegar y tareas simples' },
   { label: 'Jugar en Full HD', valor: 1000, descripcion: 'Buena fluidez en un monitor común' },
-    { label: 'Jugar en 1440p', valor: 1800, descripcion: 'Más detalle en monitores QHD' },
-  { label: 'Alta gama / 4K', valor: 3000, descripcion: 'Máximo detalle y edición pesada' },
+  { label: 'Jugar en 1440p', valor: 1800, descripcion: 'Más detalle en monitores QHD' },
+  { label: 'Alta gama / 4K', valor: 3000, descripcion: 'Juegos en 4K y edición de video exigente' },
 ]
 
 export function PresupuestoStep() {
@@ -23,9 +23,9 @@ export function PresupuestoStep() {
 
   return (
     <div className="wizard-step-content">
-      <h2>¿Cuánto querés gastar en la computadora?</h2>
+      <h2>¿Cuánto quieres gastar en la computadora?</h2>
       <p className="wizard-description">
-        Elegí un monto aproximado en dólares. Lo usamos para buscar las piezas que mejor se ajusten a tu presupuesto.
+        Elige un monto aproximado en dólares. Lo usamos para buscar las piezas que mejor se ajusten a tu presupuesto.
       </p>
 
       <div className="aviso-inline">

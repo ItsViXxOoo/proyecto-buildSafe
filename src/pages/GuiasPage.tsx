@@ -40,7 +40,7 @@ export function GuiasPage() {
           titulo={soloEquipo ? 'Equipo BuildSafe' : 'Guías para armar tu PC'}
           descripcion={soloEquipo
             ? 'Guías del equipo sobre compatibilidad, rendimiento y elección de componentes.'
-            : 'Encontrá guías sobre compatibilidad, rendimiento y elección de piezas. Podés leerlas sin una cuenta.'}
+            : 'Encuentra guías sobre compatibilidad, rendimiento y elección de piezas. Puedes leerlas sin una cuenta.'}
           acciones={soloEquipo ? (
             <Link to="/guias" className="btn btn-ghost">Ver todas las guías</Link>
           ) : (
@@ -63,7 +63,7 @@ export function GuiasPage() {
 
         {!soloEquipo && (
           <AyudaContextual titulo="¿Por dónde empiezo?">
-            <p>En «Montaje» encontrás guías para elegir piezas y armar una PC. En «Optimización» hay consejos para mejorar cómo funciona. En «Análisis» podés leer comparaciones antes de comprar.</p>
+            <p>En «Montaje» encuentras guías para elegir piezas y armar una PC. En «Optimización» hay consejos para mejorar cómo funciona. En «Análisis» puedes leer comparaciones antes de comprar.</p>
             <Link to="/ayuda">Consultar el glosario</Link>
           </AyudaContextual>
         )}
@@ -126,8 +126,8 @@ export function GuiasPage() {
             </h2>
             <p>
               {categoriaSlug
-                ? 'Probá con otra categoría o mirá todas las guías disponibles.'
-                : soloEquipo ? 'Podés explorar las guías de la comunidad.' : 'La primera guía de la comunidad puede ser tuya.'}
+                ? 'Prueba con otra categoría o mira todas las guías disponibles.'
+                : soloEquipo ? 'Puedes explorar las guías de la comunidad.' : 'La primera guía de la comunidad puede ser tuya.'}
             </p>
             <div className="social-vacio-acciones">
               {categoriaSlug && (

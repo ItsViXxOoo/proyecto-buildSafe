@@ -42,21 +42,21 @@ export interface EscenarioSim {
 export const ESCENARIOS_SIM: readonly EscenarioSim[] = [
   {
     id: 'gaming-1080p',
-    label: 'Gaming 1080p',
+    label: 'Juegos 1080p',
     descripcion: 'En Full HD importan tanto el procesador como la tarjeta gráfica.',
     icono: 'sports_esports',
     pesos: { cpu: 0.28, gpu: 0.3, ram: 0.16, storage: 0.1, psu: 0.08, cooler: 0.08 },
   },
   {
     id: 'gaming-1440p',
-    label: 'Gaming 1440p',
+    label: 'Juegos 1440p',
     descripcion: 'En QHD la tarjeta gráfica dibuja más píxeles y tiene más peso en el índice.',
     icono: 'sports_esports',
     pesos: { cpu: 0.24, gpu: 0.36, ram: 0.14, storage: 0.1, psu: 0.08, cooler: 0.08 },
   },
   {
     id: 'gaming-4k',
-    label: 'Gaming 4K',
+    label: 'Juegos 4K',
     descripcion: 'En 4K la tarjeta gráfica tiene el mayor peso porque dibuja muchos más píxeles.',
     icono: 'sports_esports',
     pesos: { cpu: 0.18, gpu: 0.42, ram: 0.14, storage: 0.1, psu: 0.08, cooler: 0.08 },
@@ -346,12 +346,12 @@ function puntajeCooler(
     if (!soporta) {
       score = Math.min(score, 20)
       avisos.push(
-        `El disipador no declara soporte para el socket ${cpuSocket}. Confirmá la compatibilidad antes de comprar.`,
+        `El disipador no declara soporte para el socket ${cpuSocket}. Confirma la compatibilidad antes de comprar.`,
       )
     }
   } else if ((!sockets || sockets.length === 0) && cpuSocket) {
     avisos.push(
-      'El catálogo no informa los sockets soportados por este disipador; verificá el socket de tu placa antes de comprar.',
+      'El catálogo no informa los sockets soportados por este disipador; verifica el socket de tu placa antes de comprar.',
     )
   }
 
@@ -401,20 +401,20 @@ function recomendarPara(id: AreaId, escenario: EscenarioSim): string {
   switch (id) {
     case 'cpu':
       return escenario.id === 'gaming-4k'
-        ? 'La CPU es el área más justa, aunque a 4K la GPU manda. Si notás tirones o querés más margen para multitarea, priorizá un procesador de mayor nivel.'
-        : 'El procesador es el área más justa. Subir de nivel de CPU (o elegir uno con más núcleos/hilos) dará más margen al resto de las piezas.'
+        ? 'El procesador obtuvo el puntaje más bajo. En 4K la tarjeta gráfica suele tener más influencia. Si notas interrupciones al jugar o necesitas ejecutar varias aplicaciones a la vez, considera un procesador de mayor nivel.'
+        : 'El procesador obtuvo el puntaje más bajo. Un modelo de mayor nivel puede mejorar el rendimiento en tareas que dependen del procesador.'
     case 'gpu':
       return escenario.id === 'trabajo'
-        ? 'La GPU es el área más justa, pero en trabajo pesa poco. Solo conviene mejorarla si tus tareas usan aceleración gráfica.'
-        : 'La tarjeta gráfica es el área más justa. Es la mejora con más impacto para juegos: apuntá a un nivel de rendimiento superior antes que a más CPU.'
+        ? 'La tarjeta gráfica obtuvo el puntaje más bajo y tiene poca influencia en este escenario. Una mejora puede ser útil si tus aplicaciones aprovechan la aceleración gráfica.'
+        : 'La tarjeta gráfica obtuvo el puntaje más bajo. Para juegos exigentes, considera un modelo de mayor nivel.'
     case 'ram':
-      return 'La memoria RAM es el área más justa. Pasar a 32 GB (o a una velocidad mayor) evita que el equipo se quede corto al abrir muchas cosas.'
+      return 'La memoria RAM obtuvo el puntaje más bajo. Si utilizas varias aplicaciones a la vez, una mayor capacidad puede mejorar la respuesta del equipo.'
     case 'storage':
-      return 'El almacenamiento es el área más justa. Un SSD NVMe PCIe 3.0 o superior mejora arranque, carga de juegos y apertura de programas.'
+      return 'El almacenamiento obtuvo el puntaje más bajo. Un SSD NVMe compatible puede reducir los tiempos de inicio y de carga.'
     case 'psu':
-      return 'La fuente es el área más justa: tiene poco margen frente al consumo estimado. Elegí una fuente con más watts y, si podés, mejor certificación.'
+      return 'La fuente obtuvo el puntaje más bajo. Revisa que su potencia supere el consumo estimado del equipo y que cuente con los conectores necesarios.'
     case 'cooler':
-      return 'La refrigeración es el área más justa. Un disipador más alto o una líquida compatible con tu socket evita temperaturas altas y pérdida de rendimiento.'
+      return 'La refrigeración obtuvo el puntaje más bajo. Comprueba que el disipador sea adecuado para el procesador y compatible con la placa madre y el gabinete.'
   }
 }
 
@@ -484,10 +484,10 @@ export function simularBuild(
       equilibrio: {
         etiqueta: 'Sin datos suficientes',
         tono: 'atencion',
-        detalle: 'Elegí piezas con datos en el catálogo para obtener un índice.',
+        detalle: 'Elige piezas con datos en el catálogo para obtener un índice.',
       },
       recomendacion:
-        'No hay suficientes datos para señalar un cuello de botella. Probá elegir componentes con nivel de rendimiento y especificaciones informadas.',
+        'No hay suficientes datos para identificar qué pieza conviene revisar. Prueba elegir componentes con nivel de rendimiento y especificaciones informadas.',
       avisos,
       documentacion: DOCUMENTACION_SIMULADOR,
     }

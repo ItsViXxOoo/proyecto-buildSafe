@@ -20,7 +20,7 @@ export type SeccionInfo = {
 export const SECCIONES: Record<SeccionId, SeccionInfo> = {
   montajes: {
     nombre: 'Montajes',
-    descripcion: 'Todavía no podés ver ni compartir montajes desde acá.',
+    descripcion: 'Todavía no puedes ver ni compartir montajes desde aquí.',
   },
   guias: {
     nombre: 'Guías',
@@ -28,7 +28,7 @@ export const SECCIONES: Record<SeccionId, SeccionInfo> = {
   },
   comparador: {
     nombre: 'Comparador',
-    descripcion: 'Todavía no podés comparar componentes desde acá.',
+    descripcion: 'Todavía no puedes comparar componentes desde aquí.',
   },
   simulador: {
     nombre: 'Simulador',

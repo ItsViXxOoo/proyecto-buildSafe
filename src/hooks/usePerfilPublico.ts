@@ -122,10 +122,10 @@ export function usePerfilPublico(username: string | undefined): UsePerfilPublico
   }, [cargar])
 
   const toggleFollow = useCallback(async () => {
-    if (!userId) throw new Error('Debés iniciar sesión')
+    if (!userId) throw new Error('Debes iniciar sesión')
     if (!datos) return
     const autorId = datos.perfil.id
-    if (autorId === userId) throw new Error('No podés seguirte a vos mismo')
+    if (autorId === userId) throw new Error('No puedes seguir tu propio perfil.')
     if (siguiendo) {
       const { error: err } = await supabase
         .from('user_follows')

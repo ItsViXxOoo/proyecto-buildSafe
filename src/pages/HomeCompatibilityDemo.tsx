@@ -19,7 +19,7 @@ const ejemplos = [
     tab: 'No encajan',
     icono: 'cancel',
     titulo: 'Tipos de memoria distintos',
-    detalle: 'Elegí memoria del tipo que admite la placa madre.',
+    detalle: 'Elige memoria del tipo que admite la placa madre.',
     valores: [
       ['Memoria seleccionada', 'DDR4'],
       ['Memoria que admite la placa', 'DDR5'],
@@ -30,7 +30,7 @@ const ejemplos = [
     tab: 'Faltan datos',
     icono: 'info',
     titulo: 'Espacio por confirmar',
-    detalle: 'Consultá la ficha del gabinete para confirmar que admite el largo de la tarjeta.',
+    detalle: 'Consulta la ficha del gabinete para confirmar que admite el largo de la tarjeta.',
     valores: [
       ['Largo de la tarjeta gráfica', '310 mm'],
       ['Espacio máximo del gabinete', 'Sin dato'],
@@ -62,7 +62,7 @@ export function HomeCompatibilityDemo() {
       <div className="home-demo">
         <div className="home-demo-texto">
           <h2 id="demostracion" tabIndex={-1}>Cómo leer un aviso de compatibilidad</h2>
-          <p>Probá los tres ejemplos. Cada estado te ayuda a decidir si podés seguir, cambiar una pieza o confirmar sus medidas.</p>
+          <p>Prueba los tres ejemplos. Cada estado te ayuda a decidir si puedes seguir, cambiar una pieza o confirmar sus medidas.</p>
           <Link className="home-enlace" to="/builder-avanzado">
             Abrir el Modo Avanzado
             <IconoInterfaz nombre="arrow_forward" />

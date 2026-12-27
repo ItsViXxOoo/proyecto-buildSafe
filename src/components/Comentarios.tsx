@@ -294,7 +294,7 @@ export function Comentarios({
               <textarea
                 value={textoRespuesta}
                 onChange={(e) => setTextoRespuesta(e.target.value)}
-                placeholder={`Respondé a ${nombre}...`}
+                placeholder={`Responde a ${nombre}...`}
                 rows={2}
                 maxLength={MAX_COMENTARIO}
                 aria-label={`Responder a ${nombre}`}
@@ -359,7 +359,7 @@ export function Comentarios({
           <textarea
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
-            placeholder="Compartí tu opinión o una duda sobre este montaje..."
+            placeholder="Comparte tu opinión o una duda sobre este montaje..."
             rows={3}
             maxLength={MAX_COMENTARIO}
             aria-label="Nuevo comentario"
@@ -379,7 +379,7 @@ export function Comentarios({
         </form>
       ) : (
         <div className="comentarios-login">
-          <p>Iniciá sesión para comentar, responder y dar me gusta.</p>
+          <p>Inicia sesión para comentar, responder y dar me gusta.</p>
           <button type="button" className="btn btn-outline btn-sm" onClick={pedirSesion}>
             Iniciar sesión
           </button>

@@ -15,7 +15,7 @@ const USOS: { valor: UsoPrincipal; label: string; icono: string; detalle: string
   { valor: 'gaming', label: 'Gaming', icono: 'sports_esports', detalle: 'FPS y gráficos' },
   { valor: 'oficina', label: 'Oficina', icono: 'work', detalle: 'Productividad' },
   { valor: 'edicion', label: 'Edición', icono: 'movie_edit', detalle: 'Video y 3D' },
-  { valor: 'streaming', label: 'Streaming', icono: 'podcasts', detalle: 'Jugar y emitir' },
+  { valor: 'streaming', label: 'Transmisión en vivo', icono: 'podcasts', detalle: 'Jugar y transmitir en directo' },
 ]
 
 const PRESETS = [700, 1000, 1500, 2500]
@@ -54,7 +54,7 @@ export function ModalAutoCompletar({ onCerrar, onAplicar, error, tieneSeleccion 
         <div className="modal-header">
           <div>
             <h3 id="auto-titulo">Sugerir componentes</h3>
-            <p>Elegí un presupuesto y un uso para completar el armado con piezas sugeridas.</p>
+            <p>Elige un presupuesto y un uso para completar el armado con piezas sugeridas.</p>
           </div>
           <button type="button" className="modal-cerrar" onClick={onCerrar} aria-label="Cerrar">
             <span className="material-symbols-outlined">close</span>

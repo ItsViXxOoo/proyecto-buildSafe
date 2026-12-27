@@ -209,9 +209,9 @@ export function PerfilPage() {
     } catch (e) {
       const error = e as { code?: string; message?: string }
       if (error.code === '23505') {
-        setErrorPerfil('Ese nombre de usuario ya está en uso. Probá con otro.')
+        setErrorPerfil('Ese nombre de usuario ya está en uso. Prueba con otro.')
       } else {
-        setErrorPerfil('No pudimos guardar los cambios de tu perfil. Volvé a intentarlo.')
+        setErrorPerfil('No pudimos guardar los cambios de tu perfil. Vuelve a intentarlo.')
       }
     } finally {
       setGuardandoPerfil(false)
@@ -260,7 +260,7 @@ export function PerfilPage() {
       showToast('Configuración eliminada')
     } catch (e) {
       setErrorEliminar(
-        `No pudimos eliminar la build: ${e instanceof Error ? e.message : String(e)}`,
+        `No pudimos eliminar la configuración: ${e instanceof Error ? e.message : String(e)}`,
       )
     } finally {
       setEliminando(false)
@@ -272,7 +272,7 @@ export function PerfilPage() {
       <CabeceraPagina
         icono="desktop_windows"
         titulo="Mis configuraciones"
-        descripcion="Encontrá y editá las PC que guardaste desde el Modo Rápido o el Modo Avanzado."
+        descripcion="Encuentra y edita las PC que guardaste desde el Modo Rápido o el Modo Avanzado."
         acciones={(
           <Link to="/builder" className="btn btn-primary">
             <span className="material-symbols-outlined" aria-hidden="true">add</span>
@@ -281,7 +281,7 @@ export function PerfilPage() {
         )}
       />
       <AyudaContextual titulo="¿Cómo comparto una configuración?">
-        <p>Usá «Publicar montaje» en el menú de la tarjeta para mostrar las piezas en la comunidad. Podés volver a hacerla privada desde el mismo menú.</p>
+        <p>Usa «Publicar montaje» en el menú de la tarjeta para mostrar las piezas en la comunidad. Puedes volver a hacerla privada desde el mismo menú.</p>
       </AyudaContextual>
       <div className="perfil-contenido">
         {perfilLoading && !perfilError && !perfil ? (
@@ -291,7 +291,7 @@ export function PerfilPage() {
             <span className="material-symbols-outlined">error</span>
             <div>
               <h2>No pudimos cargar tu perfil</h2>
-              <p>{perfilError ?? 'Volvé a intentarlo en unos segundos.'}</p>
+              <p>{perfilError ?? 'Vuelve a intentarlo en unos segundos.'}</p>
               <button type="button" className="btn btn-ghost" onClick={refreshPerfil}>
                 Reintentar
               </button>
@@ -421,16 +421,16 @@ export function PerfilPage() {
           ) : builds.length === 0 ? (
             <div className="social-vacio">
               <span className="material-symbols-outlined">inventory_2</span>
-              <h2>Todavía no tenés configuraciones</h2>
+              <h2>Todavía no tienes configuraciones</h2>
               <p>
-                Elegí un modo de armado y guardá tu primera PC para retomarla desde acá.
+                Elige un modo de armado y guarda tu primera configuración para poder editarla más adelante.
               </p>
             </div>
           ) : filtradas.length === 0 ? (
             <div className="social-vacio">
               <span className="material-symbols-outlined">filter_alt_off</span>
               <h2>No hay configuraciones con este filtro</h2>
-              <p>Seleccioná «Todas» para ver tus otras configuraciones.</p>
+              <p>Selecciona «Todas» para ver tus otras configuraciones.</p>
               <button
                 type="button"
                 className="btn btn-ghost"
@@ -575,7 +575,7 @@ export function PerfilPage() {
             </div>
             <div className="perfil-modal-eliminar-body">
               <p>
-                ¿Seguro que querés eliminar <strong>{porEliminar.build.title}</strong> y
+                ¿Seguro que quieres eliminar <strong>{porEliminar.build.title}</strong> y
                 todas sus piezas?
               </p>
               {errorEliminar && (

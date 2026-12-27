@@ -100,7 +100,7 @@ export function usePerfil(): UsePerfilResult {
 
   const updatePerfil = useCallback(
     async (datos: DatosPerfil) => {
-      if (!userId) throw new Error('Iniciá sesión para editar tu perfil.')
+      if (!userId) throw new Error('Inicia sesión para editar tu perfil.')
       const fullName = datos.full_name.trim()
       const username = datos.username.trim()
       const bio = datos.bio.trim()
@@ -135,10 +135,10 @@ export function usePerfil(): UsePerfilResult {
 
   const uploadAvatar = useCallback(
     async (archivo: File) => {
-      if (!userId) throw new Error('Iniciá sesión para cambiar la foto.')
+      if (!userId) throw new Error('Inicia sesión para cambiar la foto.')
       const foto = await prepararAvatar(archivo)
       const { data: { session } } = await supabase.auth.getSession()
-      if (session?.user.id !== userId) throw new Error('Iniciá sesión para cambiar la foto.')
+      if (session?.user.id !== userId) throw new Error('Inicia sesión para cambiar la foto.')
       const { data, error: err } = await supabase.functions.invoke<{ perfil: Perfil }>('moderar-avatar', {
         body: foto,
         headers: {
@@ -151,7 +151,7 @@ export function usePerfil(): UsePerfilResult {
         const respuesta = await contexto.json().catch(() => null) as { mensaje?: string } | null
         if (respuesta?.mensaje) throw new Error(respuesta.mensaje)
         if (contexto.status === 401 || contexto.status === 403) {
-          throw new Error('Tu sesión ya no es válida. Volvé a iniciar sesión para cambiar la foto.')
+          throw new Error('Tu sesión ya no es válida. Vuelve a iniciar sesión para cambiar la foto.')
         }
         if (contexto.status === 404) {
           throw new Error('El servicio de fotos todavía no está habilitado.')
@@ -161,7 +161,7 @@ export function usePerfil(): UsePerfilResult {
         throw new Error('No pudimos conectarnos con el servicio de fotos. Tu foto anterior se conserva.')
       }
       if (data?.perfil?.id !== userId) {
-        throw new Error('No pudimos confirmar el cambio de foto. Recargá tu perfil antes de volver a intentarlo.')
+        throw new Error('No pudimos confirmar el cambio de foto. Recarga tu perfil antes de volver a intentarlo.')
       }
       setData({ uid: userId, perfil: data.perfil })
       avisarActualizacion(data.perfil)

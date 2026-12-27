@@ -13,7 +13,7 @@ export function passwordScore(password: string): number {
 export const SCORE_LABELS = ['', 'Débil', 'Regular', 'Buena', 'Fuerte']
 
 export function validarContrasena(password: string): string | null {
-  if (!password) return 'Ingresá una contraseña.'
+  if (!password) return 'Ingresa una contraseña.'
   if (password.length < MIN_PASSWORD_LENGTH) {
     return `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres.`
   }

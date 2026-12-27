@@ -78,7 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     cerrandoSesionRef.current = false
 
     if (errorCierre) {
-      showToast('No se pudo cerrar sesión. Intentá de nuevo.', 'error')
+      showToast('No se pudo cerrar sesión. Intenta de nuevo.', 'error')
       return
     }
     showToast('Cerraste sesión correctamente')

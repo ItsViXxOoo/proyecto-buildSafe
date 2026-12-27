@@ -20,7 +20,7 @@ export function AccesoGoogle({ destino = '/', volver, disabled }: {
         setOcupado(false)
       }
     } catch {
-      setError('No pudimos abrir Google. Volvé a intentarlo.')
+      setError('No pudimos abrir Google. Vuelve a intentarlo.')
       setOcupado(false)
     }
   }

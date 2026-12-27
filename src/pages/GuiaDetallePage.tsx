@@ -204,7 +204,7 @@ export function GuiaDetallePage() {
               visibility_off
             </span>
             Este borrador solo es visible para su autor y para moderadores.
-            Publicalo para que aparezca en el listado público.
+            Publica la guía para que aparezca en el listado público.
           </p>
         )}
 
@@ -305,7 +305,7 @@ export function GuiaDetallePage() {
           titulo="Eliminar guía"
           descripcion={
             <>
-              ¿Seguro que querés eliminar <strong>«{pub.title}»</strong>? También
+              ¿Seguro que quieres eliminar <strong>«{pub.title}»</strong>? También
               se borrarán sus comentarios. Esta acción no se puede deshacer.
             </>
           }

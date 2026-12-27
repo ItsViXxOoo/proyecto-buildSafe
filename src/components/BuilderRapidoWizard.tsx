@@ -61,11 +61,11 @@ function WizardContent() {
     <div className="builder-rapido-wizard">
       <CabeceraPagina
         titulo="Modo Rápido"
-        descripcion="Contanos qué necesitás y revisá una configuración sugerida para tu presupuesto."
+        descripcion="Cuéntanos qué necesitas y revisa una configuración sugerida para tu presupuesto."
         icono="bolt"
       />
       <NavegacionModos />
-      <div className="wizard-stepper" role="navigation" aria-label="Progreso del builder">
+      <div className="wizard-stepper" role="navigation" aria-label="Progreso de la configuración">
         {PASOS.map((paso, i) => {
           const isCompleted = i < currentIndex
           const isCurrent = i === currentIndex

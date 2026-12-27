@@ -7,7 +7,7 @@ import './home.css'
 const revisiones = [
   { icono: 'memory', titulo: 'Procesador y placa madre', descripcion: 'Comparamos el socket, el conector físico que debe coincidir.' },
   { icono: 'view_stream', titulo: 'Memoria RAM', descripcion: 'Revisamos el tipo de memoria y cuántos módulos admite la placa.' },
-  { icono: 'aspect_ratio', titulo: 'Espacio en el gabinete', descripcion: 'Contrastamos dimensiones y formatos con lo que admite la caja.' },
+  { icono: 'aspect_ratio', titulo: 'Espacio en el gabinete', descripcion: 'Comprobamos si las piezas caben en el gabinete.' },
   { icono: 'power', titulo: 'Fuente de poder', descripcion: 'Contrastamos la potencia con el consumo estimado del armado.' },
 ] as const
 
@@ -17,7 +17,7 @@ const herramientas = [
     titulo: 'Comparador',
     icono: 'compare_arrows',
     ruta: '/comparador',
-    descripcion: 'Poné hasta cuatro piezas del mismo tipo lado a lado. Empezá por el precio y los datos clave, y abrí las especificaciones completas cuando las necesites.',
+    descripcion: 'Compara el precio y las características de hasta cuatro componentes del mismo tipo. Consulta la ficha técnica cuando necesites más detalles.',
     accion: 'Comparar componentes',
   },
   {
@@ -25,7 +25,7 @@ const herramientas = [
     titulo: 'Simulador',
     icono: 'speed',
     ruta: '/simulador',
-    descripcion: 'Elegí un uso y evaluá las piezas que ya tenés en mente. El índice orientativo te ayuda a identificar qué área conviene revisar primero.',
+    descripcion: 'Selecciona el uso del equipo y los componentes que quieres evaluar. El Simulador muestra un puntaje orientativo y el aporte de cada pieza.',
     accion: 'Simular una PC',
   },
   {
@@ -33,7 +33,7 @@ const herramientas = [
     titulo: 'Montajes de la comunidad',
     icono: 'desktop_windows',
     ruta: '/montajes',
-    descripcion: 'Explorá configuraciones publicadas por otras personas, consultá sus piezas y guardá las que te sirvan de referencia.',
+    descripcion: 'Explora configuraciones publicadas por otras personas, consulta sus piezas y guarda las que te sirvan de referencia.',
     accion: 'Explorar montajes',
   },
   {
@@ -41,7 +41,7 @@ const herramientas = [
     titulo: 'Guías y análisis',
     icono: 'menu_book',
     ruta: '/guias',
-    descripcion: 'Buscá explicaciones sobre compatibilidad, rendimiento y elección de componentes antes de comprar o actualizar un equipo.',
+    descripcion: 'Busca explicaciones sobre compatibilidad, rendimiento y elección de componentes antes de comprar o actualizar un equipo.',
     accion: 'Leer guías',
   },
 ] as const
@@ -49,23 +49,23 @@ const herramientas = [
 const preguntas = [
   {
     titulo: '¿Qué significa que una pieza sea compatible?',
-    respuesta: 'Significa que cumple las comprobaciones aplicables con los datos disponibles, como el conector del procesador, el tipo de memoria y el espacio del gabinete. Cuando falte un dato, confirmá esa especificación en la ficha del fabricante.',
+    respuesta: 'Significa que cumple las comprobaciones aplicables con los datos disponibles, como el conector del procesador, el tipo de memoria y el espacio del gabinete. Cuando falte un dato, confirma esa especificación en la ficha del fabricante.',
   },
   {
     titulo: '¿Qué incluye el presupuesto del armador?',
-    respuesta: 'El presupuesto se destina a las piezas de la torre. Calculá por separado el monitor, los periféricos y el sistema operativo. Los precios se muestran como referencias en dólares y pueden variar según la tienda.',
+    respuesta: 'El presupuesto se destina a las piezas de la torre. Calcula por separado el monitor, los periféricos y el sistema operativo. Los precios se muestran como referencias en dólares y pueden variar según la tienda.',
   },
   {
     titulo: '¿El simulador me dice cuántos FPS voy a tener?',
-    respuesta: 'El simulador calcula un índice de 0 a 100 con los datos disponibles y el uso que selecciones. Los FPS, o cuadros por segundo, dependen del juego, la calidad gráfica y los controladores. Para conocerlos, consultá mediciones hechas en una configuración similar.',
+    respuesta: 'El simulador calcula un índice de 0 a 100 con los datos disponibles y el uso que selecciones. Los FPS, o cuadros por segundo, dependen del juego, la calidad gráfica y los controladores. Para conocerlos, consulta mediciones hechas en una configuración similar.',
   },
   {
     titulo: '¿Puedo planificar una mejora para una PC que ya tengo?',
-    respuesta: 'Sí. En el Modo Avanzado podés elegir las piezas que ya tenés si están en el catálogo y evaluar alternativas para el componente que querés cambiar.',
+    respuesta: 'Sí. En el Modo Avanzado puedes elegir las piezas que ya tienes si están en el catálogo y evaluar alternativas para el componente que quieres cambiar.',
   },
   {
     titulo: '¿Cuándo necesito crear una cuenta?',
-    respuesta: 'Podés usar el armador, el Comparador y el Simulador, y leer las guías sin iniciar sesión. La cuenta te permite guardar tus configuraciones, marcar montajes y publicar guías o montajes.',
+    respuesta: 'Puedes usar el armador, el Comparador y el Simulador, y leer las guías sin iniciar sesión. La cuenta te permite guardar tus configuraciones, marcar montajes y publicar guías o montajes.',
   },
 ] as const
 
@@ -76,10 +76,10 @@ export function HomePage() {
         <div className="home-wrap home-hero-interior">
           <div className="home-hero-texto">
             <h1 id="inicio-titulo">
-              Armá tu PC.<br />
-              Elegí con <em>confianza.</em>
+              Planifica tu PC<br />
+              antes de <em>comprar.</em>
             </h1>
-            <p>Diseñá una PC para tu presupuesto. Compará piezas, revisá la compatibilidad y guardá tu configuración antes de decidir qué comprar.</p>
+            <p>Configura un equipo según tu presupuesto. Compara componentes, comprueba que sean compatibles y guarda tu selección.</p>
             <div className="home-acciones">
               <Link to="/builder" className="home-boton home-boton-principal">
                 Armar mi PC <Icono nombre="arrow_forward" />
@@ -88,7 +88,7 @@ export function HomePage() {
                 Cómo funciona <Icono nombre="arrow_downward" />
               </Link>
             </div>
-            <p className="home-hero-aclaracion"><Icono nombre="check_circle" /> Podés empezar sin crear una cuenta.</p>
+            <p className="home-hero-aclaracion"><Icono nombre="check_circle" /> Puedes empezar sin crear una cuenta.</p>
           </div>
 
           <div className="home-hero-visual">
@@ -129,7 +129,7 @@ export function HomePage() {
         </div>
         <div className="home-proyecto-texto">
           <h2 id="proyecto" tabIndex={-1}>Qué revisa BuildSafe antes de que compres</h2>
-          <p>BuildSafe reúne un catálogo de componentes, un armador y un motor de compatibilidad para ayudarte a planificar una PC nueva o actualizar la que ya tenés.</p>
+          <p>BuildSafe reúne un catálogo de componentes, una herramienta para configurar equipos y comprobaciones de compatibilidad para ayudarte a planificar una PC nueva o actualizar la que ya tienes.</p>
           <dl className="home-revisiones">
             {revisiones.map(({ icono, titulo, descripcion }) => (
               <div key={titulo}>
@@ -145,8 +145,8 @@ export function HomePage() {
       <section className="home-modos-banda" aria-labelledby="como-funciona">
         <div className="home-wrap home-seccion">
           <div className="home-seccion-intro">
-            <h2 id="como-funciona" tabIndex={-1}>Elegí cómo querés armar tu PC</h2>
-            <p>Podés partir de una recomendación guiada o elegir cada componente desde el catálogo. Los dos modos te permiten revisar el armado y guardarlo en tu cuenta.</p>
+            <h2 id="como-funciona" tabIndex={-1}>Dos formas de configurar tu PC</h2>
+            <p>El Modo Rápido sugiere componentes según tu presupuesto. El Modo Avanzado te permite seleccionar cada pieza. En ambos puedes revisar y guardar tu configuración.</p>
           </div>
           <ModosArmado nivel="h3" />
         </div>
@@ -157,7 +157,7 @@ export function HomePage() {
       <section className="home-wrap home-seccion home-herramientas-seccion" aria-labelledby="herramientas">
         <div className="home-seccion-intro">
           <h2 id="herramientas" tabIndex={-1}>Herramientas para decidir mejor</h2>
-          <p>Usá el catálogo para comparar alternativas y apoyate en la comunidad cuando necesites una referencia o una explicación.</p>
+          <p>Compara opciones en el catálogo y consulta los montajes y las guías de la comunidad.</p>
         </div>
         <div className="home-herramientas">
           {herramientas.map(({ id, titulo, icono, ruta, descripcion, accion }) => (
@@ -187,7 +187,7 @@ export function HomePage() {
       <section className="home-wrap home-seccion home-faq" aria-labelledby="preguntas-frecuentes">
         <div>
           <h2 id="preguntas-frecuentes" tabIndex={-1}>Preguntas frecuentes</h2>
-          <p>Qué podés esperar de una recomendación y cómo usarla para tomar una decisión de compra.</p>
+          <p>Qué puedes esperar de una recomendación y cómo usarla para tomar una decisión de compra.</p>
         </div>
         <div className="home-preguntas">
           {preguntas.map(({ titulo, respuesta }) => (
@@ -202,8 +202,8 @@ export function HomePage() {
       <section className="home-cierre" aria-labelledby="home-cierre-titulo">
         <div className="home-wrap home-cierre-interior">
           <div>
-            <h2 id="home-cierre-titulo">Empezá tu próxima configuración.</h2>
-            <p>Elegí cómo armarla y revisá tus opciones antes de comprar.</p>
+            <h2 id="home-cierre-titulo">Empieza tu próxima configuración.</h2>
+            <p>Revisa las piezas y su compatibilidad antes de comprar.</p>
           </div>
           <Link to="/builder" className="home-boton home-boton-principal">
             Armar mi PC <Icono nombre="arrow_forward" />

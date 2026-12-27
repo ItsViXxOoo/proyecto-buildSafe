@@ -102,8 +102,8 @@ export function PanelCompatibilidad({ parts }: { parts: CompatPart[] }) {
           {totalAvisos > 0
             ? `${totalAvisos} cosa${totalAvisos !== 1 ? 's' : ''} para revisar · ${
                 errores.length > 0
-                  ? 'corregí los errores antes de guardar.'
-                  : 'la PC funciona, pero revisá los avisos.'
+                  ? 'corrige los errores antes de guardar.'
+                  : 'la PC funciona, pero revisa los avisos.'
               }`
             : 'Todo en orden.'}
           {notas.length > 0 &&

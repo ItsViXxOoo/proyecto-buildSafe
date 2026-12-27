@@ -155,7 +155,7 @@ export function RestablecerContrasenaPage() {
       return
     }
     if (!confirmPassword) {
-      setError('Confirmá tu contraseña.')
+      setError('Confirma tu contraseña.')
       return
     }
     if (password !== confirmPassword) {
@@ -190,12 +190,12 @@ export function RestablecerContrasenaPage() {
         state: {
           tipoAviso: resultado.revocacionCompleta ? 'exito' : 'advertencia',
           mensaje: resultado.revocacionCompleta
-            ? 'Tu contraseña se actualizó. Iniciá sesión con la nueva.'
-            : 'Tu contraseña se actualizó. Iniciá sesión de nuevo. No fue posible confirmar el cierre de todas las sesiones anteriores.',
+            ? 'Tu contraseña se actualizó. Inicia sesión con la nueva.'
+            : 'Tu contraseña se actualizó. Inicia sesión de nuevo. No fue posible confirmar el cierre de todas las sesiones anteriores.',
         },
       })
     } catch {
-      setError('No pudimos cambiar tu contraseña. Volvé a intentarlo.')
+      setError('No pudimos cambiar tu contraseña. Vuelve a intentarlo.')
     } finally {
       loadingRef.current = false
       setLoading(false)
@@ -227,7 +227,7 @@ export function RestablecerContrasenaPage() {
           <h1>El tiempo para restablecer tu contraseña venció</h1>
           <p>
             Por seguridad, el formulario solo está disponible durante 10
-            minutos después de abrir el enlace. Pedí uno nuevo para crear tu
+            minutos después de abrir el enlace. Solicita uno nuevo para crear tu
             contraseña.
           </p>
           <div className="auth-result-actions">
@@ -259,7 +259,7 @@ export function RestablecerContrasenaPage() {
           <h1>El enlace venció o ya fue usado</h1>
           <p>
             Los enlaces de recuperación son de un solo uso y tienen fecha de
-            vencimiento. Si recargaste o saliste del formulario, solicitá un nuevo enlace.
+            vencimiento. Si recargaste o saliste del formulario, solicita un nuevo enlace.
           </p>
           <div className="auth-result-actions">
             <Link
@@ -284,7 +284,7 @@ export function RestablecerContrasenaPage() {
     <div className="card auth-card">
       <div className="auth-brand">
         <h1>Crear nueva contraseña</h1>
-        <p>Ingresá una contraseña nueva para tu cuenta.</p>
+        <p>Ingresa una contraseña nueva para tu cuenta.</p>
       </div>
 
       {emailCuenta && (
@@ -358,7 +358,7 @@ export function RestablecerContrasenaPage() {
         </div>
 
         <div className="field">
-          <label htmlFor="confirm-password">Confirmá la contraseña</label>
+          <label htmlFor="confirm-password">Confirma la contraseña</label>
           <div className="password-wrap">
             <span
               className="material-symbols-outlined input-leading"

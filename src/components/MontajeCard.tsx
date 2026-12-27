@@ -141,14 +141,14 @@ export function MontajeCard({
               aria-pressed={liked}
               aria-label={
                 esPropio
-                  ? 'No podés dar me gusta a tu propio montaje'
+                  ? 'No puedes dar me gusta a tu propio montaje'
                   : liked
                     ? 'Quitar me gusta'
                     : 'Dar me gusta'
               }
               title={
                 esPropio
-                  ? 'No podés dar me gusta a tu propio montaje'
+                  ? 'No puedes dar me gusta a tu propio montaje'
                   : liked
                     ? 'Quitar me gusta'
                     : 'Dar me gusta'
@@ -171,14 +171,14 @@ export function MontajeCard({
                 aria-pressed={saved}
                 aria-label={
                   esPropio
-                    ? 'No podés guardar tu propio montaje'
+                    ? 'No puedes guardar tu propio montaje'
                     : saved
                       ? 'Quitar de guardados'
                       : 'Guardar montaje'
                 }
                 title={
                   esPropio
-                    ? 'No podés guardar tu propio montaje'
+                    ? 'No puedes guardar tu propio montaje'
                     : saved
                       ? 'Quitar de guardados'
                       : 'Guardar en favoritos'

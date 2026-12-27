@@ -127,7 +127,7 @@ export function SelectorCatalogo({ id, etiqueta, value, onChange, opciones, disa
           ))}
         </ul>
         {mostrar && resultados.length === 0 && <p role="status">No encontramos modelos con ese nombre.</p>}
-        {mostrar && resultados.length > MAX_RESULTADOS && <p role="status">Escribí un nombre para acotar los resultados.</p>}
+        {mostrar && resultados.length > MAX_RESULTADOS && <p role="status">Escribe un nombre para acotar los resultados.</p>}
       </div>
     </div>
   )

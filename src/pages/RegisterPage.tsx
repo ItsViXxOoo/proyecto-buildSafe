@@ -46,7 +46,7 @@ export function RegisterPage() {
       return 'El nombre de usuario debe tener entre 3 y 30 caracteres y solo puede incluir letras, números y guiones bajos.'
     }
     if (!firstName.trim() || !lastName.trim()) {
-      return 'Completá tu nombre y apellido.'
+      return 'Completa tu nombre y apellido.'
     }
     if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/.test(firstName.trim())) {
       return 'El nombre solo puede contener letras.'
@@ -55,7 +55,7 @@ export function RegisterPage() {
       return 'El apellido solo puede contener letras.'
     }
     if (!birthDate) {
-      return 'Ingresá tu fecha de nacimiento.'
+      return 'Ingresa tu fecha de nacimiento.'
     }
     // Comparación de strings ISO locales: evita que la zona horaria deje pasar
     // el día de hoy o una fecha futura.
@@ -67,7 +67,7 @@ export function RegisterPage() {
       return passwordError
     }
     if (!email.trim() || emailRef.current?.validity.typeMismatch) {
-      return 'Ingresá un correo electrónico válido.'
+      return 'Ingresa un correo electrónico válido.'
     }
     return null
   }
@@ -122,7 +122,7 @@ export function RegisterPage() {
       setPassword('')
       setCorreoRegistrado(emailNormalizado)
     } catch {
-      setError('No se pudo completar el registro. Intentá de nuevo.')
+      setError('No se pudo completar el registro. Intenta de nuevo.')
     } finally {
       setLoading(false)
     }
@@ -139,10 +139,10 @@ export function RegisterPage() {
           <span className="material-symbols-outlined auth-result-icon" aria-hidden="true">
             mark_email_read
           </span>
-          <h1 ref={confirmacionRef} tabIndex={-1}>Confirmá tu correo</h1>
+          <h1 ref={confirmacionRef} tabIndex={-1}>Confirma tu correo</h1>
           <p>
             Te enviamos un enlace a <strong>{correoRegistrado}</strong>. Abrilo
-            para confirmar tu cuenta. Si no lo ves, revisá la carpeta de spam.
+            para confirmar tu cuenta. Si no lo ves, revisa la carpeta de correo no deseado.
           </p>
           <div className="auth-result-actions">
             <Link to="/login" className="btn btn-primary btn-block">
@@ -167,7 +167,7 @@ export function RegisterPage() {
             {error}
             {emailDuplicado && (
               <Link to="/login" className="aviso-enlace">
-                Iniciá sesión con ese correo
+                Inicia sesión con ese correo
               </Link>
             )}
           </Aviso>
@@ -285,7 +285,7 @@ export function RegisterPage() {
       <AccesoGoogle destino={destinoLocal(state?.from)} volver="/registro" disabled={loading} />
 
       <p className="auth-footer-link">
-        ¿Ya tenés una cuenta? <Link to="/login">Iniciá sesión</Link>
+        ¿Ya tienes una cuenta? <Link to="/login">Inicia sesión</Link>
       </p>
     </div>
   )
