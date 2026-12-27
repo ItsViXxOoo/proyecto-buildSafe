@@ -11,6 +11,7 @@ import {
 } from '../lib/compat-local'
 import { calcularBalance, type Escenario } from '../lib/balance'
 import { clavesPorTipo, fichaTecnica } from '../lib/componente-specs'
+import { TerminoTecnico } from '../components/TerminoTecnico'
 import { ComponenteFoto } from './ComponenteFoto'
 import { fmtPrecio } from '../lib/formato'
 
@@ -257,7 +258,7 @@ export function ComponenteDetalleDrawer({
               <div className="avanzado-drawer-claves">
                 {claves.map((p) => (
                   <div key={p.etiqueta} className="avanzado-drawer-clave">
-                    <span>{p.etiqueta}</span>
+                    <span><TerminoTecnico termino={p.etiqueta} /></span>
                     <strong>{p.valor}</strong>
                   </div>
                 ))}
@@ -271,7 +272,7 @@ export function ComponenteDetalleDrawer({
               <div className="avanzado-drawer-ficha">
                 {ficha.map((p) => (
                   <div key={p.etiqueta} className="avanzado-drawer-ficha-item">
-                    <span>{p.etiqueta}</span>
+                    <span><TerminoTecnico termino={p.etiqueta} /></span>
                     <strong>{p.valor}</strong>
                   </div>
                 ))}

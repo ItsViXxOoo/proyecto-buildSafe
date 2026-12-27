@@ -18,6 +18,7 @@ const COLUMNS = [
     title: 'Recursos',
     links: [
       { label: 'Guías y análisis', to: '/guias' },
+      { label: 'Ayuda y glosario', to: '/ayuda' },
       { label: 'Preguntas frecuentes', to: '/#preguntas-frecuentes' },
     ],
   },

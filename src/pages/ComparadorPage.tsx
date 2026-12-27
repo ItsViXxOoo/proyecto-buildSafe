@@ -4,6 +4,7 @@ import { IconoInterfaz } from '../components/IconoInterfaz'
 import { FotoCatalogo } from '../components/FotoCatalogo'
 import { Selector } from '../components/Selector'
 import { NavegacionHerramientas } from '../components/NavegacionHerramientas'
+import { TerminoTecnico } from '../components/TerminoTecnico'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useComponents } from '../hooks/useComponents'
@@ -424,8 +425,8 @@ export function ComparadorPage() {
                         </strong>
                         {(nivel || valorClave) && (
                           <dl>
-                            {nivel && <div><dt>Rendimiento</dt><dd>{nivel.label}</dd></div>}
-                            {valorClave && <div><dt>{datoClave.label}</dt><dd>{valorClave}</dd></div>}
+                            {nivel && <div><dt><TerminoTecnico termino="Rendimiento" /></dt><dd>{nivel.label}</dd></div>}
+                            {valorClave && <div><dt><TerminoTecnico termino={datoClave.label} /></dt><dd>{valorClave}</dd></div>}
                           </dl>
                         )}
                       </article>
@@ -434,7 +435,7 @@ export function ComparadorPage() {
                 </div>
                 {hayDetalles && (
                   <AyudaContextual titulo="Ver ficha técnica y pruebas">
-                    <p>Compará puntajes de la misma prueba. «Sin dato» indica que la ficha no incluye ese valor.</p>
+                    <p>Tocá el nombre de un atributo para ver qué significa. Compará puntajes de la misma prueba y versión.</p>
                     <div className="comparador-ficha">
                       <p className="comparador-tabla-ayuda" data-modelos={seleccionados.length}>
                         Desplazá la tabla hacia los lados para ver las demás columnas.
@@ -456,7 +457,7 @@ export function ComparadorPage() {
                               <tr className="comparador-grupo"><th colSpan={seleccionados.length + 1} scope="colgroup">{titulo}</th></tr>
                               {filas.map(({ etiqueta, valores }) => (
                                 <tr key={etiqueta}>
-                                  <th scope="row">{etiqueta}</th>
+                                  <th scope="row"><TerminoTecnico termino={etiqueta} /></th>
                                   {valores.map((valor, i) => <td key={seleccionados[i].id}>{valor ?? 'Sin dato'}</td>)}
                                 </tr>
                               ))}

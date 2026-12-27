@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { TIPO_ICONOS } from '../builder-rapido/ComponenteRecomendado'
 import { NivelBadge } from '../builder-rapido/NivelBadge'
 import { TIPO_INFO } from '../builder-rapido/contenido'
 import { clavesPorTipo, fichaTecnica } from '../lib/componente-specs'
+import { TerminoTecnico } from '../components/TerminoTecnico'
 import { fmtPrecio } from '../lib/formato'
 import { IconoInterfaz } from '../components/IconoInterfaz'
 
@@ -180,7 +180,7 @@ export function ComponenteDetallePage() {
               <img src={comp.image_url} alt={comp.name} loading="lazy" />
             ) : (
               <div className="detalle-hero-fallback" aria-hidden="true">
-                <span className="material-symbols-outlined">{TIPO_ICONOS[tipoSlug] ?? 'computer'}</span>
+                <IconoInterfaz nombre="memory" />
               </div>
             )}
             <span className="detalle-hero-badge">{tipoNombre}</span>
@@ -208,7 +208,7 @@ export function ComponenteDetallePage() {
               <h3>Especificaciones clave</h3>
               {claves.map((p) => (
                 <div key={p.etiqueta} className="detalle-clave">
-                  <span className="detalle-clave-etiqueta">{p.etiqueta}</span>
+                  <span className="detalle-clave-etiqueta"><TerminoTecnico termino={p.etiqueta} /></span>
                   <span className="detalle-clave-valor">{p.valor}</span>
                 </div>
               ))}
@@ -235,7 +235,7 @@ export function ComponenteDetallePage() {
           <div className="detalle-ficha-grid">
             {ficha.map((p) => (
               <div key={p.etiqueta} className="detalle-ficha-item">
-                <span className="detalle-ficha-etiqueta">{p.etiqueta}</span>
+                <span className="detalle-ficha-etiqueta"><TerminoTecnico termino={p.etiqueta} /></span>
                 <span className="detalle-ficha-valor">{p.valor}</span>
               </div>
             ))}
