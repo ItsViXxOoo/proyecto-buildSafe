@@ -29,6 +29,7 @@ import { GuiaDetallePage } from './pages/GuiaDetallePage'
 import { GuiaEditorPage } from './pages/GuiaEditorPage'
 import { ComparadorPage } from './pages/ComparadorPage'
 import { SimuladorPage } from './pages/SimuladorPage'
+import { AyudaPage } from './pages/AyudaPage'
 import { EnConstruccionPage } from './pages/EnConstruccionPage'
 import { PageSkeleton } from './components/PageSkeleton'
 import { BibliotecaLayout } from './components/BibliotecaLayout'
@@ -104,6 +105,7 @@ export default function App() {
           <Route path="/guias/:slug" element={<GuiaDetallePage />} />
           <Route path="/comparador" element={<ComparadorPage />} />
           <Route path="/simulador" element={<SimuladorPage />} />
+          <Route path="/ayuda" element={<AyudaPage />} />
           <Route path="/builder-rapido" element={<BuilderRapidoWizard />}>
             <Route path="presupuesto" element={<PresupuestoStep />} />
             <Route path="uso" element={<UsoStep />} />

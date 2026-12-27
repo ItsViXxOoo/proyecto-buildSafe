@@ -1,4 +1,5 @@
 import { Aviso } from '../components/Aviso'
+import { TerminoTecnico } from '../components/TerminoTecnico'
 import { Link } from 'react-router-dom'
 import {
   metaCategoria,
@@ -165,20 +166,20 @@ export function ResumenMontaje({
               bolt
             </span>
             <strong>{consumo > 0 ? `${consumo} W` : '—'}</strong>
-            <small>Consumo estimado</small>
+            <small><TerminoTecnico termino="Consumo estimado" /></small>
           </div>
           <div className="avanzado-metrica-card">
             <span className="material-symbols-outlined" aria-hidden="true">
               power
             </span>
             <strong>{wattsSugeridos > 0 ? `${wattsSugeridos} W` : '—'}</strong>
-            <small>Fuente sugerida</small>
+            <small><TerminoTecnico termino="Fuente sugerida" /></small>
           </div>
         </div>
 
         <section className="avanzado-balance" aria-labelledby="avanzado-balance-titulo">
           <div className="avanzado-balance-top">
-            <h3 id="avanzado-balance-titulo">Balance CPU–GPU</h3>
+            <h3 id="avanzado-balance-titulo"><TerminoTecnico termino="Balance CPU–GPU" /></h3>
             <div
               className="avanzado-balance-chips"
               role="group"

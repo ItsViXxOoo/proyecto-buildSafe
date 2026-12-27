@@ -30,7 +30,7 @@
 
 .detalle-grid {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 24px;
   align-items: start;
 }
@@ -74,7 +74,7 @@
   color: var(--color-outline);
 }
 
-.detalle-hero-fallback .material-symbols-outlined {
+.detalle-hero-fallback .interfaz-icono {
   font-size: 96px;
 }
 
@@ -190,6 +190,7 @@
 }
 
 .detalle-clave-etiqueta {
+  min-width: 0;
   font-size: 14px;
   color: var(--color-on-surface-variant);
 }
@@ -199,6 +200,7 @@
   font-weight: 500;
   color: var(--color-on-surface);
   text-align: right;
+  overflow-wrap: anywhere;
 }
 
 /* Acciones (flujo Modo Rápido) */
@@ -268,7 +270,7 @@
 .detalle-ficha-etiqueta {
   font-size: 14px;
   color: var(--color-on-surface-variant);
-  flex-shrink: 0;
+  min-width: 0;
 }
 
 .detalle-ficha-valor {
@@ -335,7 +337,7 @@
   }
 
   .detalle-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
 
@@ -352,7 +354,7 @@
   }
 
   .detalle-ficha-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .detalle-ficha-item:nth-last-child(-n + 2) {
