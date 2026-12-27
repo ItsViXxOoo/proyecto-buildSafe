@@ -30,6 +30,8 @@ const USOS: Record<EscenarioSimId, string> = {
 const PIEZAS_PRINCIPALES: AreaId[] = ['cpu', 'gpu', 'ram']
 const AREAS_PRINCIPALES = AREAS_SIM.filter(({ id }) => PIEZAS_PRINCIPALES.includes(id))
 const AREAS_ADICIONALES = AREAS_SIM.filter(({ id }) => !PIEZAS_PRINCIPALES.includes(id))
+const formatoPeso = new Intl.NumberFormat('es-CL', { style: 'percent', maximumFractionDigits: 1 })
+const formatoPuntos = new Intl.NumberFormat('es-CL', { maximumFractionDigits: 1 })
 const AYUDA_PIEZAS: Record<AreaId, string> = {
   cpu: 'Hace los cálculos de la computadora. Influye al usar programas, editar archivos y jugar.',
   gpu: 'Dibuja la imagen y acelera tareas gráficas. En juegos a alta resolución suele ser la pieza más importante.',
@@ -136,7 +138,10 @@ export function SimuladorPage() {
     )
   }
 
-  const areasConDatos = resultado?.areas.filter(({ score }) => score != null) ?? []
+  const areasElegidas = resultado?.areas.filter(({ id }) => seleccion[id]) ?? []
+  const areasConDatos = areasElegidas.filter((area): area is typeof area & { score: number } => area.score != null)
+  const areasSinPuntaje = areasElegidas.filter(({ score }) => score == null)
+  const pesoTotal = areasConDatos.reduce((suma, area) => suma + area.peso, 0)
   const extrasElegidos = AREAS_ADICIONALES.filter(({ id }) => Boolean(piezas[id])).length
   const areaPrioritaria = resultado?.cuello && resultado.siguiente &&
     resultado.cuello.score !== resultado.siguiente.score
@@ -170,7 +175,7 @@ export function SimuladorPage() {
       <div className="container herramienta-container">
         <CabeceraPagina
           titulo="Simulá el rendimiento de tu PC"
-          descripcion="Probá cómo se complementan tus piezas para jugar, trabajar o editar contenido."
+          descripcion="Compará tus piezas con un puntaje orientativo para jugar, trabajar o editar contenido."
           icono="speed"
         />
         <NavegacionHerramientas />
@@ -199,7 +204,7 @@ export function SimuladorPage() {
 
             {AREAS_PRINCIPALES.map(campoPieza)}
             <AyudaContextual titulo={`Almacenamiento, fuente y refrigeración${extrasElegidos > 0 ? ` (${extrasElegidos} elegidas)` : ''}`}>
-              <p>Son opcionales. Agregalas si querés que el índice también considere esas áreas.</p>
+              <p>Son opcionales. Agregalas si querés incluirlas en el puntaje.</p>
               <div className="simulador-campos">
                 {AREAS_ADICIONALES.map(campoPieza)}
               </div>
@@ -207,7 +212,7 @@ export function SimuladorPage() {
             <div className="simulador-calculo">
               <button type="button" className="btn btn-primary" disabled={!tienePiezas} onClick={calcular}>
                 <IconoInterfaz nombre="speed" />
-                {calculo ? 'Recalcular rendimiento' : 'Calcular rendimiento'}
+                {calculo ? 'Recalcular puntaje' : 'Calcular puntaje'}
               </button>
               <p className="herramienta-nota">
                 {tienePiezas ? `${elegidas} de ${AREAS_SIM.length} piezas elegidas` : 'Elegí al menos una pieza para calcular.'}
@@ -224,47 +229,68 @@ export function SimuladorPage() {
                   {pendiente ? (
                     <div>
                       <h3>Tu selección cambió</h3>
-                      <p>Pulsá «Recalcular rendimiento» para ver el índice de las piezas y el uso actuales.</p>
+                      <p>Pulsá «Recalcular puntaje» para actualizar el resultado.</p>
                     </div>
                   ) : (
                     <div>
-                      <h3>Calculá el rendimiento para tu uso</h3>
+                      <h3>Cómo obtener tu puntaje</h3>
                       <ol>
                         <li>Elegí qué querés hacer con la PC.</li>
                         <li>Buscá al menos una pieza por nombre o marca.</li>
-                        <li>Pulsá «Calcular rendimiento» para ver el índice y las áreas que conviene revisar.</li>
+                        <li>Pulsá «Calcular puntaje» para ver qué obtuvo cada pieza y cuánto influyó en el resultado.</li>
                       </ol>
                     </div>
                   )}
                 </div>
               ) : areasConDatos.length === 0 ? (
-                <p className="herramienta-nota" role="status">El catálogo no tiene datos suficientes de las piezas elegidas. Probá con otro modelo y volvé a calcular.</p>
+                <p className="herramienta-nota" role="status">No pudimos puntuar las piezas elegidas con los datos del catálogo. Abrí el detalle para ver qué falta o probá con otro modelo.</p>
               ) : (
                 <>
                   <div className="simulador-puntaje">
-                    <span className="simulador-puntaje-etiqueta">Índice de rendimiento · {USOS[resultado.escenario.id]}</span>
-                    <strong role="status">{resultado.total}<span>%</span></strong>
+                    <span className="simulador-puntaje-etiqueta">Puntaje · {USOS[resultado.escenario.id]}</span>
+                    <strong role="status">{resultado.total}<span> / 100</span></strong>
                     <div className="simulador-medidor" aria-hidden="true">
                       <span style={{ width: `${resultado.total}%` }} />
                     </div>
-                    <p>Basado en {areasConDatos.length} de {AREAS_SIM.length} áreas. {areasConDatos.length < AREAS_SIM.length && 'Las áreas sin datos quedan fuera del cálculo.'}</p>
+                    <p><strong>Más alto es mejor.</strong> 100 es el máximo de la escala de BuildSafe. Compará montajes para el mismo uso y con los mismos tipos de piezas evaluados.</p>
+                    <p>{areasConDatos.length === 1
+                      ? `El resultado es la nota de «${areasConDatos[0].label}», la única pieza que pudimos evaluar.`
+                      : 'La nota final combina los puntajes de las piezas que pudimos evaluar.'}</p>
+                    <p>Evaluamos {areasConDatos.length} de {elegidas} {elegidas === 1 ? 'pieza elegida' : 'piezas elegidas'}.
+                      {areasSinPuntaje.length > 0 && ` Sin puntaje por falta de datos: ${areasSinPuntaje.map(({ label }) => label).join(', ')}.`}
+                    </p>
+                    <p><strong>Fuente de datos:</strong> fichas que BuildSafe incorpora desde <a href="https://www.solotodo.cl/">SoloTodo</a> y niveles del catálogo de BuildSafe.</p>
                   </div>
                   <div className="simulador-lectura">
                     {areaPrioritaria ? (
                       <>
                         <TerminoTecnico termino="Área a revisar" />
                         <p><strong>{areaPrioritaria.label}</strong></p>
+                        <p>Obtuvo {areaPrioritaria.score} de 100, la nota más baja entre las piezas evaluadas.</p>
                       </>
                     ) : areasConDatos.length < 2 ? (
                       <p>Agregá otra pieza con datos para comparar el rendimiento entre áreas.</p>
-                    ) : (
+                    ) : resultado.areas.some(({ score }) => score != null && score !== resultado.cuello?.score) ? (
                       <p>Varias áreas comparten el puntaje más bajo.</p>
+                    ) : (
+                      <p>Todas las piezas evaluadas obtuvieron la misma nota.</p>
                     )}
                   </div>
-                  <ul className="simulador-resumen-areas" aria-label="Índice por pieza">
-                    {areasConDatos.map((area) => (
-                      <li key={area.id}><span>{area.label}</span><strong>{area.score}/100</strong></li>
-                    ))}
+                  <p className="herramienta-nota">
+                    <strong>Qué significa la influencia.</strong> Indica cuánto cuenta la nota de cada pieza en el resultado. Si una pieza tiene 80 puntos y su influencia es del 50 %, aporta 40 puntos al total.
+                  </p>
+                  <ul className="simulador-resumen-areas" aria-label="Nota, influencia y aporte de cada pieza">
+                    {areasConDatos.map((area) => {
+                      const influencia = area.peso / pesoTotal
+                      return (
+                        <li key={area.id}>
+                          <span>{area.label}</span>
+                          <strong>{area.score}/100</strong>
+                          <small>Influencia en el resultado: {formatoPeso.format(influencia)}</small>
+                          <small>Aporta {formatoPuntos.format(area.score * influencia)} puntos al total</small>
+                        </li>
+                      )
+                    })}
                   </ul>
                 </>
               )}
@@ -272,15 +298,16 @@ export function SimuladorPage() {
 
             {resultado && (
               <>
-                <p className="herramienta-nota">El índice orienta sobre el rendimiento de las piezas elegidas. No indica FPS ni confirma que las piezas sean compatibles entre sí.</p>
-                {areaPrioritaria && <p className="simulador-recomendacion">{resultado.recomendacion}</p>}
-                <AyudaContextual titulo="Ver detalle por área">
+                {areasConDatos.length > 0 && (
+                  <p className="herramienta-nota">Para conocer los FPS o el cuello de botella, hace falta probar un juego concreto. La compatibilidad se revisa en el armador.</p>
+                )}
+                <AyudaContextual titulo="Qué datos se usaron en cada pieza">
                   <ul className="simulador-areas">
-                    {resultado.areas.map((area) => (
+                    {areasElegidas.map((area) => (
                       <li key={area.id}>
                         <div>
                           <strong>{area.label}</strong>
-                          <span>{area.score == null ? 'Sin datos' : `${area.score}/100`}</span>
+                          <span>{area.score == null ? 'Sin puntaje' : `${area.score}/100`}</span>
                         </div>
                         <p>{area.detalle}</p>
                       </li>
@@ -299,12 +326,14 @@ export function SimuladorPage() {
           </section>
         </div>
 
-        <AyudaContextual titulo="Cómo se calcula el puntaje">
-          <p>El índice combina las piezas con datos disponibles y le da más peso a las más importantes para el uso elegido. Los cuadros por segundo (FPS) se miden ejecutando un juego.</p>
+        <AyudaContextual titulo="De dónde salen los datos y cómo se calcula">
+          <p><strong>Especificaciones.</strong> De las fichas del catálogo salen datos como los GB y la velocidad de la memoria, el tipo de disco y los watts de la fuente.</p>
+          <p><strong>Notas e influencia.</strong> BuildSafe asigna niveles de 1 a 5 a procesadores y tarjetas gráficas en su catálogo. Para las otras piezas usa las reglas de abajo. La influencia depende del uso y se reparte entre las piezas evaluadas. Los aportes se suman y el total se redondea al punto más cercano.</p>
+          <p><strong>Pruebas de referencia.</strong> Si la ficha trae PCMark 10 o 3DMark Time Spy, el detalle los muestra como información adicional. La nota del procesador y la tarjeta gráfica se calcula con su nivel del catálogo.</p>
           <ol className="simulador-lista-tecnica">
             {DOCUMENTACION_SIMULADOR.map((linea) => <li key={linea}>{linea}</li>)}
           </ol>
-          <h3 className="simulador-pesos-titulo">Pesos para {USOS[escenario.id]}</h3>
+          <h3 className="simulador-pesos-titulo">Influencia con las seis piezas evaluadas · {USOS[escenario.id]}</h3>
           <dl className="simulador-pesos">
             {AREAS_SIM.map(({ id, label }) => (
               <div key={id}><dt>{label}</dt><dd>{Math.round(escenario.pesos[id] * 100)}%</dd></div>

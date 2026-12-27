@@ -51,7 +51,7 @@ const DEFINICIONES = {
   'Cinebench R20 (multinúcleo)': 'Prueba de renderizado que usa varios núcleos. Orienta sobre tareas que pueden repartir el trabajo.',
   '3DMark Time Spy': 'Prueba de gráficos 3D con DirectX 12. Sirve para comparar la misma prueba entre modelos.',
   '3DMark Port Royal': 'Prueba 3D que usa trazado de rayos, una técnica que simula reflejos e iluminación.',
-  'Resultado estimado': 'Índice de 0 a 100 que orienta sobre las piezas con datos para el uso elegido. No mide FPS ni garantiza la compatibilidad.',
+  'Resultado estimado': 'Puntaje de 0 a 100 que promedia las notas de las piezas evaluadas. Las más importantes para el uso elegido tienen más peso.',
   'Área a revisar': 'Pieza o área con el índice más bajo entre las evaluadas. Es una pista para comparar opciones, no una medición de un cuello de botella real.',
   'Compatibilidad de piezas': 'Revisión de si las piezas pueden funcionar juntas. Incluye conexiones, espacio y potencia según los datos disponibles.',
   'Balance CPU–GPU': 'Compara el procesador con la tarjeta gráfica para el uso elegido. Ayuda a ver cuál podría limitar más al otro.',

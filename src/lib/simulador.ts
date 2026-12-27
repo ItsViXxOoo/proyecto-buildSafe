@@ -78,14 +78,11 @@ export const ESCENARIOS_SIM: readonly EscenarioSim[] = [
 ]
 
 export const DOCUMENTACION_SIMULADOR: readonly string[] = [
-  'Cada área recibe un índice de capacidad de 0 a 100 con datos del catálogo. No es una medición de FPS ni una prueba de rendimiento real.',
-  'Procesador y tarjeta gráfica: nivel de rendimiento del catálogo (1 a 5) × 20. Si el nivel no está informado, el área queda como «sin datos».',
-  'Memoria RAM: 70% por capacidad y 30% por velocidad, con escala por tramos (4/8/16/24/32/64 GB y 1600/2400/3200/3600/5600/6400 MT/s).',
-  'Almacenamiento: base según tipo (HDD 20, SSD 55, otro 40), más un extra por NVMe/PCIe según generación declarada, más un ajuste por capacidad.',
-  'Fuente: margen de potencia frente al consumo TDP estimado de CPU y GPU multiplicado por 1,3, más un pequeño bono por certificación 80 Plus declarada (hasta +8).',
-  'Refrigeración: tipo (líquida o aire), altura del disipador, compatibilidad de socket declarada y TDP de la CPU. Si los sockets no coinciden, el área queda limitada a 20.',
-  'El resultado general es el promedio ponderado de las áreas disponibles según el escenario elegido. Las áreas sin datos se excluyen y se avisan.',
-  'El cuello de botella probable es simplemente el área con el índice más bajo (desempate por mayor peso en el escenario). No se expresa como porcentaje ni como FPS.',
+  'Procesador y tarjeta gráfica. Cada nivel del catálogo vale 20 puntos. Un nivel 3 de 5 da 60 de 100. PCMark y Time Spy se muestran como referencia si están disponibles.',
+  'Memoria RAM. La capacidad aporta el 70 % de su nota y la velocidad, el 30 %. Si falta la velocidad, se usa un valor de referencia para esa parte.',
+  'Almacenamiento. Se considera el tipo de disco, su conexión y su capacidad. Un SSD NVMe puede sumar más puntos que un disco mecánico.',
+  'Fuente. Se estima el margen sobre el consumo del procesador y la tarjeta gráfica. Si no se conoce el consumo, se usa una nota base. La certificación puede sumar puntos.',
+  'Refrigeración. Se considera el tipo de disipador y, cuando hay datos, su tamaño, el calor del procesador y si el disipador se puede montar en su socket. Un socket incompatible limita la nota a 20.',
 ]
 
 const PUNTOS_RAM_CAPACIDAD: [number, number][] = [
@@ -221,7 +218,7 @@ function puntajeRam(c: Componente): PuntajeArea {
   const tipo = c.ram_type ?? (typeof sp.ram_type === 'string' ? sp.ram_type : null)
   const detalle = [
     fmtCapacidad(capGb),
-    velocidad != null ? `${formatearNumero(velocidad)} MT/s` : 'velocidad sin dato',
+    velocidad != null ? `${formatearNumero(velocidad)} MT/s` : 'velocidad no informada, se usó un valor de referencia',
     tipo,
   ]
     .filter(Boolean)
@@ -308,7 +305,7 @@ function puntajePsu(
   const detalle = [
     `${formatearNumero(watts)} W`,
     certRaw ? certRaw : 'certificación sin dato',
-    consumo > 0 ? `consumo estimado ${consumo} W (recomendado ${recomendado} W)` : 'sin consumo estimado',
+    consumo > 0 ? `consumo estimado ${consumo} W (recomendado ${recomendado} W)` : 'sin consumo estimado, se usó una nota base',
   ].join(' · ')
   return { score: clampPuntaje(score + bono), detalle, avisos }
 }
@@ -557,15 +554,6 @@ export function simularBuild(
       tono: 'alerta',
       detalle: 'El área más débil está muy por debajo del resto: conviene mejorarla antes de exigir el equipo.',
     }
-  }
-
-  if (disponibles.length < AREAS_SIM.length) {
-    const faltantes = AREAS_SIM.filter(
-      (a) => !disponibles.some((d) => d.area.id === a.id),
-    ).map((a) => a.label.toLowerCase())
-    avisos.push(
-      `El índice general excluye las áreas sin datos: ${faltantes.join(', ')}.`,
-    )
   }
 
   return {
