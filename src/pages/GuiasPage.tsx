@@ -6,6 +6,7 @@ import { useGuiasFeed } from '../hooks/usePublicaciones'
 import { GuiaCard } from '../components/GuiaCard'
 import { CabeceraPagina } from '../components/CabeceraPagina'
 import { IconoInterfaz } from '../components/IconoInterfaz'
+import { AyudaContextual } from '../components/AyudaContextual'
 
 export function GuiasPage() {
   const { user } = useAuth()
@@ -59,6 +60,13 @@ export function GuiasPage() {
             </>
           )}
         />
+
+        {!soloEquipo && (
+          <AyudaContextual titulo="¿Por dónde empiezo?">
+            <p>En «Montaje» encontrás guías para elegir piezas y armar una PC. En «Optimización» hay consejos para mejorar cómo funciona. En «Análisis» podés leer comparaciones antes de comprar.</p>
+            <Link to="/ayuda">Consultar el glosario</Link>
+          </AyudaContextual>
+        )}
 
         <div className="guias-filtros" role="group" aria-label="Filtrar guías por categoría">
           <button

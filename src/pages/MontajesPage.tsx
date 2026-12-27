@@ -70,6 +70,10 @@ export function MontajesPage({ guardados = false }: { guardados?: boolean }) {
             </Link>
           )}
         />
+        <AyudaContextual titulo="¿Cómo encuentro un montaje para mi uso?">
+          <p>Un montaje es una lista de piezas elegidas para armar una PC. El filtro «Propósito» indica para qué la pensó su autor.</p>
+          <p>Elegí «Gaming» para jugar, «Oficina» para trabajar o estudiar, «Edición» para crear contenido o «Streaming» para transmitir en vivo.</p>
+        </AyudaContextual>
         <ListadoMontajes guardados={false} />
       </div>
     </div>

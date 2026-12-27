@@ -861,6 +861,7 @@
   font-size: 14px;
   font-weight: 600;
   line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .montaje-pieza-info > a:hover {
@@ -1696,6 +1697,12 @@ a.guia-detalle-firma:hover strong {
   font-size: 14px;
 }
 
+.guia-lectura-ayuda {
+  border-color: var(--color-border);
+  background: var(--color-primary-soft);
+  color: var(--color-on-surface);
+}
+
 .guia-bloque-parrafo {
   margin: 0;
 }
@@ -1737,7 +1744,7 @@ a.guia-detalle-firma:hover strong {
   color: #78350f;
 }
 
-.guia-callout .material-symbols-outlined {
+.guia-callout > .interfaz-icono {
   color: #d97706;
   font-size: 22px;
   flex-shrink: 0;
