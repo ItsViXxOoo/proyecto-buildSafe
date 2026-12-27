@@ -2,17 +2,17 @@
 export const EMAIL_YA_REGISTRADO = 'Ese correo ya tiene una cuenta.'
 
 const RATE_LIMIT =
-  'Hiciste demasiadas solicitudes. Esperá unos minutos antes de volver a intentarlo.'
+  'Hiciste demasiadas solicitudes. Espera unos minutos antes de volver a intentarlo.'
 const NUEVA_DISTINTA =
   'La nueva contraseña debe ser distinta de la anterior.'
 const ENLACE_INVALIDO =
-  'El enlace de recuperación venció o no es válido. Pedí uno nuevo.'
+  'El enlace de recuperación venció o no es válido. Solicita uno nuevo.'
 
 const CODES: Record<string, string> = {
   over_email_send_rate_limit: RATE_LIMIT,
   over_request_rate_limit: RATE_LIMIT,
   same_password: NUEVA_DISTINTA,
-  weak_password: 'La contraseña es demasiado débil. Probá con una más segura.',
+  weak_password: 'La contraseña es demasiado débil. Prueba con una más segura.',
   otp_expired: ENLACE_INVALIDO,
 }
 
@@ -22,10 +22,10 @@ const MESSAGES: Record<string, string> = {
   'User already registered': EMAIL_YA_REGISTRADO,
   'Password should be at least 6 characters.':
     'La contraseña debe tener al menos 8 caracteres.',
-  'Email not confirmed': 'Todavía falta confirmar tu correo electrónico. Revisá tu bandeja de entrada.',
-  'Signup requires a valid password': 'Ingresá una contraseña válida.',
+  'Email not confirmed': 'Todavía falta confirmar tu correo electrónico. Revisa tu bandeja de entrada.',
+  'Signup requires a valid password': 'Ingresa una contraseña válida.',
   'Unable to validate email address: invalid format':
-    'Ingresá un correo electrónico válido.',
+    'Ingresa un correo electrónico válido.',
   'Anonymous sign-ins are disabled': 'El registro está temporalmente deshabilitado.',
   'Email rate limit exceeded': RATE_LIMIT,
   'Too many requests': RATE_LIMIT,
@@ -56,5 +56,5 @@ export function authErrorMessage(error: unknown): string {
       // Los detalles técnicos del proveedor no se muestran en el formulario.
     }
   }
-  return 'Ocurrió un error. Intentá de nuevo.'
+  return 'Ocurrió un error. Intenta de nuevo.'
 }

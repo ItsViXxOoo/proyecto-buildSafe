@@ -5,17 +5,17 @@ const PRIORIDADES: { valor: Prioridad; label: string; descripcion: string }[] = 
   {
     valor: 'rendimiento',
     label: 'Máxima velocidad',
-    descripcion: 'Priorizá el rendimiento de las piezas.',
+    descripcion: 'Prioriza el rendimiento de las piezas.',
   },
   {
     valor: 'equilibrio',
     label: 'Equilibrio',
-    descripcion: 'Combiná rendimiento y eficiencia.',
+    descripcion: 'Combina rendimiento y eficiencia.',
   },
   {
     valor: 'silencio',
     label: 'Silencio',
-    descripcion: 'Dale más peso a una fuente eficiente.',
+    descripcion: 'Prioriza una fuente eficiente.',
   },
 ]
 
@@ -25,9 +25,9 @@ export function DetallesStep() {
 
   return (
     <div className="wizard-step-content">
-      <h2>¿Querés personalizar tu PC?</h2>
+      <h2>¿Quieres personalizar tu PC?</h2>
       <p className="wizard-description">
-        Este paso es opcional. Podés seguir con las opciones predeterminadas.
+        Este paso es opcional. Puedes seguir con las opciones predeterminadas.
       </p>
 
       <div className="detalles-section">
@@ -43,7 +43,7 @@ export function DetallesStep() {
               <span className="material-symbols-outlined">light_mode</span>
               <span>
                 <strong>Iluminación RGB</strong>
-                <small>Agregá luces de colores al equipo.</small>
+                <small>Agrega luces de colores al equipo.</small>
               </span>
             </span>
           </label>
@@ -58,7 +58,7 @@ export function DetallesStep() {
               <span className="material-symbols-outlined">wifi</span>
               <span>
                 <strong>WiFi integrado</strong>
-                <small>Priorizá una placa madre con conexión inalámbrica.</small>
+                <small>Prioriza una placa madre con conexión inalámbrica.</small>
               </span>
             </span>
           </label>
@@ -84,7 +84,7 @@ export function DetallesStep() {
       </div>
 
       <div className="detalles-section">
-        <h3>¿Qué te importa más?</h3>
+        <h3>¿Qué quieres priorizar?</h3>
         <div className="prioridad-grid" role="group" aria-label="Prioridad de la configuración">
           {PRIORIDADES.map((p) => (
             <button
@@ -103,7 +103,7 @@ export function DetallesStep() {
 
       <AyudaContextual titulo="¿Cuándo conviene elegir overclock?">
         <p>
-          Activá esta opción si pensás configurarlo vos. BuildSafe buscará un
+          Activa esta opción si planeas ajustar la frecuencia del procesador. BuildSafe buscará un
           procesador desbloqueado dentro de tu presupuesto. El overclock puede
           aumentar el consumo y la temperatura, así que requiere refrigeración adecuada.
         </p>

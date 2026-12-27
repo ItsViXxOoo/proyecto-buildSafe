@@ -42,12 +42,12 @@ export function LoginPage() {
     setError(null)
     const correo = email.trim()
     if (!correo || emailRef.current?.validity.typeMismatch) {
-      setError('Ingresá un correo electrónico válido.')
+      setError('Ingresa un correo electrónico válido.')
       emailRef.current?.focus()
       return
     }
     if (!password) {
-      setError('Ingresá tu contraseña.')
+      setError('Ingresa tu contraseña.')
       return
     }
 
@@ -64,7 +64,7 @@ export function LoginPage() {
       showToast('Sesión iniciada correctamente')
       navigate(from, { replace: true })
     } catch {
-      setError('Intentá de nuevo en unos momentos.')
+      setError('Intenta de nuevo en unos momentos.')
     } finally {
       setLoading(false)
     }
@@ -74,7 +74,7 @@ export function LoginPage() {
     <div className="card auth-card">
       <div className="auth-brand">
         <h1>Iniciar sesión</h1>
-        <p>Accedé a tus proyectos y configuraciones guardadas.</p>
+        <p>Accede a tus proyectos y configuraciones guardadas.</p>
       </div>
 
       {mensaje && (
@@ -139,8 +139,8 @@ export function LoginPage() {
       <AccesoGoogle destino={from} volver="/login" disabled={loading} />
 
       <p className="auth-footer-link">
-        ¿Todavía no tenés una cuenta?{' '}
-        <Link to="/registro">Creá una cuenta</Link>
+        ¿Todavía no tienes una cuenta?{' '}
+        <Link to="/registro">Crea una cuenta</Link>
       </p>
     </div>
   )

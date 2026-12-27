@@ -6,8 +6,8 @@ export function BuilderInfoPage() {
     <div className="social-page">
       <div className="container social-container">
         <CabeceraPagina
-          titulo="Elegí cómo querés armar tu PC"
-          descripcion="Partí de una recomendación guiada o elegí cada componente. Podés probar ambos modos sin iniciar sesión."
+          titulo="Dos formas de configurar tu PC"
+          descripcion="Parte de una recomendación guiada o elige cada componente. Puedes probar ambos modos sin iniciar sesión."
           icono="desktop_windows"
         />
         <ModosArmado />

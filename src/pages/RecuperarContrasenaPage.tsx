@@ -22,11 +22,11 @@ export function RecuperarContrasenaPage() {
 
     const correo = email.trim().toLowerCase()
     if (!correo) {
-      setError('Ingresá tu correo electrónico.')
+      setError('Ingresa tu correo electrónico.')
       return
     }
     if (!EMAIL_RE.test(correo)) {
-      setError('Ingresá un correo electrónico válido.')
+      setError('Ingresa un correo electrónico válido.')
       return
     }
 
@@ -43,7 +43,7 @@ export function RecuperarContrasenaPage() {
       setCorreoEnviado(correo)
       setEnviado(true)
     } catch {
-      setError('No pudimos enviar el enlace. Volvé a intentarlo.')
+      setError('No pudimos enviar el enlace. Vuelve a intentarlo.')
     } finally {
       enviandoRef.current = false
       setLoading(false)
@@ -67,10 +67,10 @@ export function RecuperarContrasenaPage() {
           >
             mark_email_read
           </span>
-          <h1>Revisá tu correo</h1>
+          <h1>Revisa tu correo</h1>
           <p>
             Si existe una cuenta asociada a <strong>{correoEnviado}</strong>, te
-            enviamos un enlace para restablecer tu contraseña. Revisá la carpeta de correo no deseado si no
+            enviamos un enlace para restablecer tu contraseña. Revisa la carpeta de correo no deseado si no
             lo ves.
           </p>
           <p className="auth-result-note">
@@ -98,7 +98,7 @@ export function RecuperarContrasenaPage() {
       <div className="auth-brand">
         <h1>Recuperar contraseña</h1>
         <p>
-          Ingresá tu correo y te enviaremos un enlace para crear una nueva
+          Ingresa tu correo y te enviaremos un enlace para crear una nueva
           contraseña.
         </p>
       </div>

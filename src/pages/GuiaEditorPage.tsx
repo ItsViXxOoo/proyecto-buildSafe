@@ -154,7 +154,7 @@ function BloqueEditor({
             rows={4}
             value={bloque.text}
             onChange={(e) => onCambiar({ ...bloque, text: e.target.value })}
-            placeholder="Escribí un párrafo claro y directo..."
+            placeholder="Escribe un párrafo claro y directo..."
             aria-label={`Texto del párrafo (bloque ${numero})`}
           />
         )}
@@ -312,7 +312,7 @@ function BloqueEditor({
                 />
                 <p className="editor-helper">
                   Se sube al almacenamiento de BuildSafe (PNG, JPG, WebP o AVIF,
-                  máximo 5 MB) o pegá una URL https://.
+                  máximo 5 MB) o pega una URL https://.
                 </p>
               </div>
               <div className="editor-dos-columnas">
@@ -406,7 +406,7 @@ function BloqueEditor({
                 className="editor-input"
                 value={bloque.note ?? ''}
                 onChange={(e) => onCambiar({ ...bloque, note: e.target.value })}
-                placeholder="Por qué lo recomendás o qué tener en cuenta"
+                placeholder="Por qué lo recomiendas o qué tener en cuenta"
                 maxLength={500}
                 aria-label={`Nota del componente (bloque ${numero})`}
               />
@@ -476,7 +476,7 @@ export function GuiaEditorPage() {
           if (stale) return
           if (!pub) {
             setErrorCarga(
-              'No encontramos la guía o no tenés permisos para editarla.',
+              'No encontramos la guía o no tienes permisos para editarla.',
             )
             return
           }
@@ -696,7 +696,7 @@ export function GuiaEditorPage() {
         if (!componentId) {
           if (note) {
             setErrorGeneral(
-              `Elegí un componente en el bloque ${numero} o eliminá el bloque.`,
+              `Elige un componente en el bloque ${numero} o elimina el bloque.`,
             )
             return null
           }
@@ -732,7 +732,7 @@ export function GuiaEditorPage() {
       else salida.push({ type: 'paragraph', text })
     }
     if (salida.length === 0) {
-      setErrorGeneral('Agregá al menos un bloque con contenido antes de guardar.')
+      setErrorGeneral('Agrega al menos un bloque con contenido antes de guardar.')
       return null
     }
     if (salida.length > 60) {
@@ -740,7 +740,7 @@ export function GuiaEditorPage() {
       return null
     }
     if (JSON.stringify(salida).length > 200000) {
-      setErrorGeneral('La guía es demasiado extensa. Reducí su contenido.')
+      setErrorGeneral('La guía es demasiado extensa. Reduce su contenido.')
       return null
     }
     return salida
@@ -761,7 +761,7 @@ export function GuiaEditorPage() {
       return
     }
     if (!categoriaId) {
-      setErrorGeneral('Elegí una categoría para la guía.')
+      setErrorGeneral('Elige una categoría para la guía.')
       return
     }
     const portadaLimpia = portada?.trim() || null
@@ -936,7 +936,7 @@ export function GuiaEditorPage() {
 
         <CabeceraPagina
           titulo={id ? 'Editar guía' : 'Nueva guía'}
-          descripcion="Completá los datos de la guía y armá el contenido con bloques de texto, imágenes, listas o componentes."
+          descripcion="Completa los datos de la guía y arma el contenido con bloques de texto, imágenes, listas o componentes."
           icono="menu_book"
           acciones={
             id && (
@@ -1112,7 +1112,7 @@ export function GuiaEditorPage() {
               <span className="publico-contador">{bloques.length}</span>
             </h2>
             <p>
-              Reordená, editá o quitá bloques. Los componentes se muestran con
+              Reordena, edita o quita bloques. Los componentes se muestran con
               su ficha resumida del catálogo.
             </p>
           </div>
@@ -1124,7 +1124,7 @@ export function GuiaEditorPage() {
                   article
                 </span>
                 <p>
-                  Esta guía no tiene bloques todavía. Agregá el primero desde la
+                  Esta guía no tiene bloques todavía. Agrega el primero desde la
                   paleta de abajo.
                 </p>
               </div>
@@ -1190,7 +1190,7 @@ export function GuiaEditorPage() {
           titulo="Eliminar guía"
           descripcion={
             <>
-              ¿Seguro que querés eliminar <strong>«{titulo.trim() || 'esta guía'}»</strong>?
+              ¿Seguro que quieres eliminar <strong>«{titulo.trim() || 'esta guía'}»</strong>?
               También se borrarán sus comentarios. Esta acción no se puede
               deshacer.
             </>

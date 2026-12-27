@@ -279,15 +279,15 @@ export function ComparadorPage() {
     <div className="herramienta-page">
       <div className="container herramienta-container">
         <CabeceraPagina
-          titulo="Compará componentes"
-          descripcion="Elegí un tipo de pieza y agregá hasta cuatro modelos."
+          titulo="Compara componentes"
+          descripcion="Elige un tipo de pieza y agrega hasta cuatro modelos."
           icono="compare_arrows"
         />
         <NavegacionHerramientas />
 
         <div className="herramienta-layout">
           <section className="herramienta-panel" aria-labelledby="buscar-componentes">
-            <h2 id="buscar-componentes">Elegí tus piezas</h2>
+            <h2 id="buscar-componentes">Elige tus piezas</h2>
             <label className="herramienta-campo">
               Tipo de componente
               <Selector value={tipoActivo?.slug ?? ''} onChange={(e) => elegirTipo(e.target.value)}>
@@ -302,7 +302,7 @@ export function ComparadorPage() {
                 type="search"
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
-                placeholder="Escribí un nombre o marca"
+                placeholder="Escribe un nombre o marca"
               />
             </label>
 
@@ -383,7 +383,7 @@ export function ComparadorPage() {
             </div>
             <p className="herramienta-nota" role="status">
               {seleccionados.length === 0
-                ? 'Agregá una pieza para ver sus datos.'
+                ? 'Agrega una pieza para ver sus datos.'
                 : lleno ? 'Agregaste el máximo de cuatro piezas.' : `${seleccionados.length} de ${MAX_COMPARAR} piezas seleccionadas.`}
             </p>
 
@@ -435,10 +435,10 @@ export function ComparadorPage() {
                 </div>
                 {hayDetalles && (
                   <AyudaContextual titulo="Ver ficha técnica y pruebas">
-                    <p>Tocá el nombre de un atributo para ver qué significa. Compará puntajes de la misma prueba y versión.</p>
+                    <p>Selecciona el nombre de un atributo para ver qué significa. Compara puntajes de la misma prueba y versión.</p>
                     <div className="comparador-ficha">
                       <p className="comparador-tabla-ayuda" data-modelos={seleccionados.length}>
-                        Desplazá la tabla hacia los lados para ver las demás columnas.
+                        Desplaza la tabla hacia los lados para ver las demás columnas.
                       </p>
                       <div className="comparador-tabla-wrap" role="region" aria-label="Tabla de detalles técnicos" tabIndex={0}>
                         <table className="comparador-tabla">

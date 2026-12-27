@@ -6,5 +6,5 @@ const modos = [
 ] as const
 
 export function NavegacionModos() {
-  return <NavegacionSegmentada etiqueta="Modo del PC Builder" enlaces={modos} className="modos-nav" />
+  return <NavegacionSegmentada etiqueta="Modo de armado" enlaces={modos} className="modos-nav" />
 }

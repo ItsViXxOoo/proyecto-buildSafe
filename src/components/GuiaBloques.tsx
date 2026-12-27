@@ -195,7 +195,7 @@ export function GuiaBloques({ bloques }: GuiaBloquesProps) {
       {vistos.size > 0 && (
         <p className="social-nota guia-lectura-ayuda">
           <IconoInterfaz nombre="help" />
-          <span>Seleccioná una palabra subrayada para ver su significado.</span>
+          <span>Selecciona una palabra subrayada para ver su significado.</span>
         </p>
       )}
       {contenido}

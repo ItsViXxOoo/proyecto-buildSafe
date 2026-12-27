@@ -49,7 +49,7 @@ export function PerfilPublicoPage() {
     setSiguiendoOcupado(true)
     try {
       await toggleFollow()
-      showToast(siguiendo ? 'Dejaste de seguir a este autor' : 'Ahora seguís a este autor')
+      showToast(siguiendo ? 'Dejaste de seguir a este autor' : 'Ahora sigues a este autor')
     } catch (e) {
       setErrorAccion(mensajeErrorSocial(e))
     } finally {
@@ -113,7 +113,7 @@ export function PerfilPublicoPage() {
             <h1>{error ? 'No pudimos cargar el perfil' : 'Perfil no encontrado'}</h1>
             <p>
               {error
-                ? 'El perfil no se pudo cargar en este momento. Podés reintentar desde acá.'
+                ? 'No se pudo cargar el perfil. Intenta volver a cargarlo.'
                 : `No existe ningún usuario con el nombre «${username ?? ''}».`}
             </p>
             <div className="social-vacio-acciones">
@@ -266,8 +266,7 @@ export function PerfilPublicoPage() {
               </span>
               <h3>Todavía no publicó montajes</h3>
               <p>
-                Cuando {esPropio ? 'publiques una build' : 'publique una build'}{' '}
-                desde el perfil, va a aparecer acá.
+                {esPropio ? 'Los montajes que publiques aparecerán aquí.' : 'Los montajes que publique esta persona aparecerán aquí.'}
               </p>
             </div>
           ) : (

@@ -74,7 +74,7 @@ export function GuiasMiasPage() {
       <CabeceraPagina
         icono="menu_book"
         titulo="Mis guías"
-        descripcion="Escribí y organizá tus guías con texto, imágenes y fichas de componentes."
+        descripcion="Escribe y organiza tus guías con texto, imágenes y fichas de componentes."
         acciones={(
           <>
             <Link to="/guias/editor" className="btn btn-primary">
@@ -86,7 +86,7 @@ export function GuiasMiasPage() {
         )}
       />
       <AyudaContextual titulo="¿Quién puede ver mis guías?">
-        <p>Los borradores son visibles para vos y el equipo de moderación. Al publicar una guía, cualquier persona puede leerla desde Guías públicas.</p>
+        <p>Solo tú y el equipo de moderación pueden ver tus borradores. Al publicar una guía, cualquier persona puede leerla desde Guías públicas.</p>
       </AyudaContextual>
       {esModerador && (
         <div className="social-toolbar">
@@ -122,7 +122,7 @@ export function GuiasMiasPage() {
           <span className="material-symbols-outlined" aria-hidden="true">
             shield
           </span>
-          Como moderador podés ver y gestionar guías de otras personas,
+          Como moderador puedes ver y gestionar guías de otras personas,
           incluidos sus borradores.
         </p>
       )}
@@ -169,7 +169,7 @@ export function GuiasMiasPage() {
           <p>
             {modoTodas
               ? 'Cuando alguien cree una guía, va a aparecer en esta vista.'
-              : 'Podés empezar con un borrador y publicarlo cuando lo tengas listo.'}
+              : 'Puedes empezar con un borrador y publicarlo cuando lo tengas listo.'}
           </p>
           {!modoTodas && (
             <Link to="/guias/editor" className="btn btn-primary">
@@ -255,7 +255,7 @@ export function GuiasMiasPage() {
           titulo="Eliminar guía"
           descripcion={
             <>
-              ¿Seguro que querés eliminar{' '}
+              ¿Seguro que quieres eliminar{' '}
               <strong>«{porEliminar.publicacion.title}»</strong>? También se
               borrarán sus comentarios. Esta acción no se puede deshacer.
             </>

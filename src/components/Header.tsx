@@ -8,7 +8,7 @@ import { usePerfil } from '../hooks/usePerfil'
 
 const NAV_LINKS = [
   { to: '/', label: 'Inicio' },
-  { to: '/builder', label: 'PC Builder' },
+  { to: '/builder', label: 'Armar PC' },
   { to: '/montajes', label: 'Montajes' },
   { to: '/guias', label: 'Guías' },
   { to: '/comparador', label: 'Comparador' },

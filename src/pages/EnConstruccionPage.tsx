@@ -39,7 +39,7 @@ export function EnConstruccionPage({ seccion, generica = false }: Props) {
         <p>
           {mostrarSeccion && info
             ? info.descripcion
-            : 'No encontramos esta página. Podés volver al inicio o armar tu PC con nosotros.'}
+            : 'No encontramos esta página. Puedes volver al inicio o armar tu PC con nosotros.'}
         </p>
         <div className="en-construccion-acciones">
           <Link to="/builder" className="btn btn-primary">

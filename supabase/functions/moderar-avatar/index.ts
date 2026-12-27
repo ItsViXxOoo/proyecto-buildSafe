@@ -102,7 +102,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') return responder(405, { mensaje: 'Método no permitido.' })
 
   const token = req.headers.get('Authorization')?.match(/^Bearer (\S+)$/i)?.[1]
-  if (!token) return responder(401, { mensaje: 'Iniciá sesión para cambiar la foto.' })
+  if (!token) return responder(401, { mensaje: 'Inicia sesión para cambiar la foto.' })
   if (!url || !adminKey || (revisarContenido && !visionKey)) {
     return responder(503, { codigo: 'avatar_sin_configurar', mensaje: 'La subida de fotos no está disponible en este momento.' })
   }
@@ -114,7 +114,7 @@ Deno.serve(async (req: Request) => {
   try {
     const { data: { user }, error } = await supabase.auth.getUser(token)
     if (error || !user || user.is_anonymous) {
-      return responder(401, { mensaje: 'Iniciá sesión para cambiar la foto.' })
+      return responder(401, { mensaje: 'Inicia sesión para cambiar la foto.' })
     }
 
     if (req.headers.get('content-type') !== 'image/jpeg' || Number(req.headers.get('content-length')) > MAX_BYTES) {
@@ -123,7 +123,7 @@ Deno.serve(async (req: Request) => {
     etapa = 'limite'
     const { data: permitido, error: errorLimite } = await supabase.rpc('reservar_revision_avatar', { usuario: user.id })
     if (errorLimite) throw errorLimite
-    if (!permitido) return responder(429, { mensaje: 'Esperá unos segundos antes de volver a cambiar la foto.' })
+    if (!permitido) return responder(429, { mensaje: 'Espera unos segundos antes de volver a cambiar la foto.' })
 
     let bytes: Uint8Array
     try {
@@ -135,7 +135,7 @@ Deno.serve(async (req: Request) => {
     if (revisarContenido && visionKey) {
       etapa = 'vision'
       if (!await moderar(bytes, visionKey)) {
-        return responder(422, { mensaje: 'La foto no pasó la revisión de contenido. Probá con una imagen apta para todos los públicos.' })
+        return responder(422, { mensaje: 'La foto no pasó la revisión de contenido. Prueba con una imagen apta para todos los públicos.' })
       }
     }
 
@@ -160,7 +160,7 @@ Deno.serve(async (req: Request) => {
       // Una respuesta de red ambigua no demuestra que la escritura haya fallado.
       if (!errorCambio) {
         await bucket.remove([ruta])
-        return responder(409, { mensaje: 'La foto cambió en otra sesión. Volvé a intentarlo.' })
+        return responder(409, { mensaje: 'La foto cambió en otra sesión. Vuelve a intentarlo.' })
       }
       const { data: confirmado, error: errorConfirmacion } = await supabase.from('profiles')
         .select('id, avatar_url').eq('id', user.id).maybeSingle()

@@ -3,7 +3,7 @@ const MAX_AVATAR = 5 * 1024 * 1024
 const LADO_AVATAR = 512
 
 export function validarArchivoAvatar(archivo: File) {
-  if (!TIPOS_AVATAR.includes(archivo.type)) return 'Formato no permitido. Usá PNG, JPG, WebP o AVIF.'
+  if (!TIPOS_AVATAR.includes(archivo.type)) return 'Formato no permitido. Usa PNG, JPG, WebP o AVIF.'
   if (archivo.size > MAX_AVATAR) return 'La imagen supera los 5 MB.'
   if (!archivo.size) return 'La imagen está vacía.'
   return null
@@ -16,7 +16,7 @@ export async function prepararAvatar(archivo: File): Promise<Blob> {
   try {
     imagen = await createImageBitmap(archivo)
   } catch {
-    throw new Error('No pudimos abrir esa imagen. Probá con otro archivo.')
+    throw new Error('No pudimos abrir esa imagen. Prueba con otro archivo.')
   }
 
   try {

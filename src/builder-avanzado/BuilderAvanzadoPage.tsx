@@ -862,8 +862,8 @@ export function BuilderAvanzadoPage() {
   return (
     <div className="avanzado-page">
       <CabeceraPagina
-        titulo="Armá tu PC pieza por pieza"
-        descripcion="Elegí una categoría y agregá componentes. Los avisos de compatibilidad se actualizan a medida que avanzás."
+        titulo="Arma tu PC pieza por pieza"
+        descripcion="Elige una categoría y agrega componentes. Los avisos de compatibilidad se actualizan a medida que avanzas."
         icono="tune"
         acciones={(
           <button

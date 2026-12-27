@@ -69,7 +69,7 @@ export function EditarPerfilModal({
 
     const nombre = fullName.trim()
     if (nombre.length < 2) {
-      setErrorLocal('Ingresá tu nombre (mínimo 2 caracteres).')
+      setErrorLocal('Ingresa tu nombre (mínimo 2 caracteres).')
       return
     }
     if (nombre.length > 80) {
@@ -197,7 +197,7 @@ export function EditarPerfilModal({
                 maxLength={280}
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
-                placeholder="Contá qué buscás en tu próxima PC, qué armaste o qué te gusta del hardware."
+                placeholder="Cuéntanos sobre tu equipo, tus proyectos o los componentes que te interesan."
                 disabled={guardando}
               />
               <span className="helper perfil-contador">{bio.length}/280</span>
@@ -206,7 +206,7 @@ export function EditarPerfilModal({
             <fieldset className="perfil-redes-campos">
               <legend>Redes sociales</legend>
               <p className="perfil-helper" id="perfil-redes-ayuda">
-                Pegá el enlace a tu perfil o canal. Los enlaces son opcionales y aparecen en tu perfil público.
+                Pega el enlace a tu perfil o canal. Los enlaces son opcionales y aparecen en tu perfil público.
               </p>
               {REDES_PERFIL.map(({ campo, nombre, host, ejemplo }) => (
                 <div className="field" key={campo}>
@@ -230,7 +230,7 @@ export function EditarPerfilModal({
                   />
                   {redInvalida === campo && (
                     <p className="perfil-redes-error" id="perfil-redes-error" role="alert">
-                      Ingresá un enlace válido de {nombre} que empiece con https://.
+                      Ingresa un enlace válido de {nombre} que empiece con https://.
                     </p>
                   )}
                 </div>

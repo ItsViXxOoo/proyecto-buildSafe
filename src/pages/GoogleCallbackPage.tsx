@@ -32,7 +32,7 @@ export function GoogleCallbackPage() {
       </div>
       {fallo ? (
         <>
-          <Aviso tipo="error">Volvé al formulario para intentar de nuevo.</Aviso>
+          <Aviso tipo="error">Vuelve al formulario para intentar de nuevo.</Aviso>
           <Link className="btn btn-primary btn-block auth-footer-link" to={fallo.volver}
             state={{ from: fallo.destino }} replace>Volver al formulario</Link>
         </>

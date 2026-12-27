@@ -7,8 +7,8 @@ const COLUMNS = [
   {
     title: 'Plataforma',
     links: [
-      { label: 'PC Builder', to: '/builder' },
-      { label: 'Modo avanzado', to: '/builder-avanzado' },
+      { label: 'Armar PC', to: '/builder' },
+      { label: 'Modo Avanzado', to: '/builder-avanzado' },
       { label: 'Montajes', to: '/montajes' },
       { label: 'Comparador', to: '/comparador' },
       { label: 'Simulador', to: '/simulador' },
@@ -51,8 +51,8 @@ export function Footer() {
             <span>BuildSafe</span>
           </Link>
           <p>
-            Armá tu PC con el catálogo de componentes, verificá la compatibilidad
-            y compartí tu montaje con la comunidad.
+            Arma tu PC con el catálogo de componentes, verifica la compatibilidad
+            y comparte tu montaje con la comunidad.
           </p>
           <p className="copyright">
             © {new Date().getFullYear()} BuildSafe. Todos los derechos reservados.

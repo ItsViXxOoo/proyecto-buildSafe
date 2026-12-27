@@ -175,9 +175,9 @@ export function useComentarios(
 
   const comentar = useCallback(
     async (contenido: string, parentId: string | null = null) => {
-      if (!userId) throw new Error('Debés iniciar sesión')
+      if (!userId) throw new Error('Debes iniciar sesión')
       const texto = contenido.trim()
-      if (!texto) throw new Error('Escribí un comentario antes de enviarlo.')
+      if (!texto) throw new Error('Escribe un comentario antes de enviarlo.')
       if (texto.length > 2000) throw new Error('El comentario no puede superar los 2000 caracteres.')
       if (!buildId && !publicationId) throw new Error('Comentario sin destino')
       const { error: err } = await supabase.from('comments').insert({
@@ -218,7 +218,7 @@ export function useComentarios(
 
   const alternarLike = useCallback(
     async (hilo: ComentarioHilo) => {
-      if (!userId) throw new Error('Debés iniciar sesión')
+      if (!userId) throw new Error('Debes iniciar sesión')
       const id = hilo.comentario.id
       const { error: err } = hilo.meGusta
         ? await supabase

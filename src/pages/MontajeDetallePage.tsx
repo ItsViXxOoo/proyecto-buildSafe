@@ -89,7 +89,7 @@ export function MontajeDetallePage() {
       if (typeof navigator.share === 'function') {
         await navigator.share({
           title: montaje.build.title,
-          text: 'Mirá este montaje en BuildSafe',
+          text: 'Mira este montaje en BuildSafe',
           url,
         })
         return
@@ -211,7 +211,7 @@ export function MontajeDetallePage() {
             <span className="material-symbols-outlined" aria-hidden="true">
               lock
             </span>
-            Este montaje es privado: solo vos podés verlo. Hacelo público desde
+            Solo tú puedes ver este montaje privado. Puedes publicarlo desde
             tu perfil para compartirlo con la comunidad.
           </p>
         )}
@@ -278,7 +278,7 @@ export function MontajeDetallePage() {
                     onClick={() =>
                       void ejecutar('follow', async () => {
                         await toggleFollow()
-                        showToast(siguiendo ? 'Dejaste de seguir a este autor' : 'Ahora seguís a este autor')
+                        showToast(siguiendo ? 'Dejaste de seguir a este autor' : 'Ahora sigues a este autor')
                       })
                     }
                     disabled={ocupado === 'follow'}
@@ -312,7 +312,7 @@ export function MontajeDetallePage() {
                 aria-pressed={liked}
                 title={
                   esPropio
-                    ? 'No podés dar me gusta a tu propio montaje'
+                    ? 'No puedes dar me gusta a tu propio montaje'
                     : liked
                       ? 'Quitar me gusta'
                       : 'Dar me gusta'
@@ -337,7 +337,7 @@ export function MontajeDetallePage() {
                 aria-pressed={saved}
                 title={
                   esPropio
-                    ? 'No podés guardar tu propio montaje'
+                    ? 'No puedes guardar tu propio montaje'
                     : saved
                       ? 'Quitar de guardados'
                       : 'Guardar en favoritos'
@@ -382,7 +382,7 @@ export function MontajeDetallePage() {
 
               {esPropio ? (
                 <p className="rating-aviso">
-                  No podés valorar tu propio montaje.
+                  No puedes valorar tu propio montaje.
                 </p>
               ) : !user ? (
                 <p className="rating-aviso">
@@ -391,7 +391,7 @@ export function MontajeDetallePage() {
                     className="btn-link-inline"
                     onClick={pedirSesion}
                   >
-                    Iniciá sesión
+                    Inicia sesión
                   </button>{' '}
                   para valorar este montaje del 1 al 5.
                 </p>
@@ -451,7 +451,7 @@ export function MontajeDetallePage() {
               </div>
               {piezas.length > 0 && (
                 <AyudaContextual titulo="¿Cómo leo esta lista?">
-                  <p>Seleccioná el tipo de pieza para saber para qué sirve. El nombre del modelo abre su ficha técnica.</p>
+                  <p>Selecciona el tipo de pieza para saber para qué sirve. El nombre del modelo abre su ficha técnica.</p>
                   <p><TerminoTecnico termino="Nivel de rendimiento" /> resume cómo se ubica la pieza frente a otras de su tipo.</p>
                 </AyudaContextual>
               )}
@@ -552,7 +552,7 @@ export function MontajeDetallePage() {
                   : `Actualizado ${fechaRelativaSocial(build.updated_at)}`}
               </p>
               <p className="resumen-nota">
-                Precios de referencia en dólares del catálogo. Confirmá el valor
+                Precios de referencia en dólares del catálogo. Confirma el valor
                 y el stock en la tienda antes de comprar.
               </p>
               <div className="resumen-stats">

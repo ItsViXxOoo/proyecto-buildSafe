@@ -174,8 +174,8 @@ export function SimuladorPage() {
     <div className="herramienta-page">
       <div className="container herramienta-container">
         <CabeceraPagina
-          titulo="Simulá el rendimiento de tu PC"
-          descripcion="Compará tus piezas con un puntaje orientativo para jugar, trabajar o editar contenido."
+          titulo="Simula el rendimiento de tu PC"
+          descripcion="Compara tus piezas con un puntaje orientativo para jugar, trabajar o editar contenido."
           icono="speed"
         />
         <NavegacionHerramientas />
@@ -199,12 +199,12 @@ export function SimuladorPage() {
             </label>
             <p className="herramienta-nota">{escenario.descripcion}</p>
             <AyudaContextual titulo="¿Qué resolución elijo para jugar?">
-              <p>Elegí la resolución a la que jugás. Full HD (1080p), QHD (1440p) y 4K indican cuántos píxeles se dibujan. Si no sabés cuál usa tu monitor, podés empezar con Full HD.</p>
+              <p>Elige la resolución a la que juegas. Full HD (1080p), QHD (1440p) y 4K indican cuántos píxeles componen la imagen. Si no sabes cuál usa tu monitor, puedes empezar con Full HD.</p>
             </AyudaContextual>
 
             {AREAS_PRINCIPALES.map(campoPieza)}
             <AyudaContextual titulo={`Almacenamiento, fuente y refrigeración${extrasElegidos > 0 ? ` (${extrasElegidos} elegidas)` : ''}`}>
-              <p>Son opcionales. Agregalas si querés incluirlas en el puntaje.</p>
+              <p>Son opcionales. Agrégalas si quieres incluirlas en el puntaje.</p>
               <div className="simulador-campos">
                 {AREAS_ADICIONALES.map(campoPieza)}
               </div>
@@ -215,7 +215,7 @@ export function SimuladorPage() {
                 {calculo ? 'Recalcular puntaje' : 'Calcular puntaje'}
               </button>
               <p className="herramienta-nota">
-                {tienePiezas ? `${elegidas} de ${AREAS_SIM.length} piezas elegidas` : 'Elegí al menos una pieza para calcular.'}
+                {tienePiezas ? `${elegidas} de ${AREAS_SIM.length} piezas elegidas` : 'Elige al menos una pieza para calcular.'}
               </p>
             </div>
           </section>
@@ -229,21 +229,21 @@ export function SimuladorPage() {
                   {pendiente ? (
                     <div>
                       <h3>Tu selección cambió</h3>
-                      <p>Pulsá «Recalcular puntaje» para actualizar el resultado.</p>
+                      <p>Pulsa «Recalcular puntaje» para actualizar el resultado.</p>
                     </div>
                   ) : (
                     <div>
                       <h3>Cómo obtener tu puntaje</h3>
                       <ol>
-                        <li>Elegí qué querés hacer con la PC.</li>
-                        <li>Buscá al menos una pieza por nombre o marca.</li>
-                        <li>Pulsá «Calcular puntaje» para ver qué obtuvo cada pieza y cuánto influyó en el resultado.</li>
+                        <li>Selecciona el uso principal del equipo.</li>
+                        <li>Busca al menos una pieza por nombre o marca.</li>
+                        <li>Pulsa «Calcular puntaje» para ver qué obtuvo cada pieza y cuánto influyó en el resultado.</li>
                       </ol>
                     </div>
                   )}
                 </div>
               ) : areasConDatos.length === 0 ? (
-                <p className="herramienta-nota" role="status">No pudimos puntuar las piezas elegidas con los datos del catálogo. Abrí el detalle para ver qué falta o probá con otro modelo.</p>
+                <p className="herramienta-nota" role="status">No pudimos puntuar las piezas elegidas con los datos del catálogo. Abre el detalle para ver qué falta o prueba con otro modelo.</p>
               ) : (
                 <>
                   <div className="simulador-puntaje">
@@ -252,7 +252,7 @@ export function SimuladorPage() {
                     <div className="simulador-medidor" aria-hidden="true">
                       <span style={{ width: `${resultado.total}%` }} />
                     </div>
-                    <p><strong>Más alto es mejor.</strong> 100 es el máximo de la escala de BuildSafe. Compará montajes para el mismo uso y con los mismos tipos de piezas evaluados.</p>
+                    <p><strong>Más alto es mejor.</strong> 100 es el máximo de la escala de BuildSafe. Compara montajes para el mismo uso y con los mismos tipos de piezas evaluados.</p>
                     <p>{areasConDatos.length === 1
                       ? `El resultado es la nota de «${areasConDatos[0].label}», la única pieza que pudimos evaluar.`
                       : 'La nota final combina los puntajes de las piezas que pudimos evaluar.'}</p>
@@ -269,7 +269,7 @@ export function SimuladorPage() {
                         <p>Obtuvo {areaPrioritaria.score} de 100, la nota más baja entre las piezas evaluadas.</p>
                       </>
                     ) : areasConDatos.length < 2 ? (
-                      <p>Agregá otra pieza con datos para comparar el rendimiento entre áreas.</p>
+                      <p>Agrega otra pieza con datos para comparar el rendimiento entre áreas.</p>
                     ) : resultado.areas.some(({ score }) => score != null && score !== resultado.cuello?.score) ? (
                       <p>Varias áreas comparten el puntaje más bajo.</p>
                     ) : (

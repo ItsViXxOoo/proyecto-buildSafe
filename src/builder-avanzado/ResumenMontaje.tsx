@@ -71,14 +71,14 @@ const ICONO_BADGE: Record<string, string> = {
 }
 
 const TEXTO_VACIO: Record<CategoriaSlug, string> = {
-  cpu: 'Elegí el procesador',
-  motherboard: 'Elegí la placa madre',
-  ram: 'Elegí la memoria RAM',
-  gpu: 'Elegí la tarjeta gráfica',
-  storage: 'Elegí el almacenamiento',
-  case: 'Elegí el gabinete',
-  psu: 'Elegí la fuente',
-  cooler: 'Elegí la refrigeración',
+  cpu: 'Elige el procesador',
+  motherboard: 'Elige la placa madre',
+  ram: 'Elige la memoria RAM',
+  gpu: 'Elige la tarjeta gráfica',
+  storage: 'Elige el almacenamiento',
+  case: 'Elige el gabinete',
+  psu: 'Elige la fuente',
+  cooler: 'Elige la refrigeración',
 }
 
 export function ResumenMontaje({
@@ -207,7 +207,7 @@ export function ResumenMontaje({
               <span className="material-symbols-outlined" aria-hidden="true">
                 info
               </span>
-              Elegí una CPU y una GPU para ver si el equipo está equilibrado.
+              Elige una CPU y una GPU para ver si el equipo está equilibrado.
             </p>
           ) : (
             <>
@@ -280,7 +280,7 @@ export function ResumenMontaje({
             : badge.clase === 'error'
               ? 'Hay incompatibilidades: revisa los puntos marcados antes de guardar.'
               : badge.clase === 'warning'
-                ? 'Las piezas son compatibles. Revisá las advertencias antes de comprar.'
+                ? 'Las piezas son compatibles. Revisa las advertencias antes de comprar.'
                 : 'Todas las piezas seleccionadas son compatibles.'}
         </p>
 
@@ -421,7 +421,7 @@ export function ResumenMontaje({
           </button>
           {!logueado && (
             <p className="avanzado-login-hint">
-              <Link to="/login">Iniciá sesión</Link> para guardar tu configuración.
+              <Link to="/login">Inicia sesión</Link> para guardar tu configuración.
             </p>
           )}
         </div>

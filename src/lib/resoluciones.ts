@@ -20,4 +20,4 @@ export const RESOLUCIONES_MONITOR = [
 ] as const
 
 export const AYUDA_RESOLUCION =
-  'Buscá «Resolución de pantalla» en los ajustes de tu equipo y usá el valor recomendado para tu monitor. Si todavía no sabés cuál vas a usar, empezá por Full HD.'
+  'Busca «Resolución de pantalla» en los ajustes de tu equipo y usa el valor recomendado para tu monitor. Si todavía no sabes cuál vas a usar, empieza por Full HD.'

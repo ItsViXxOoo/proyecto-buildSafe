@@ -23,8 +23,8 @@ export function AuthShell() {
           <aside className="auth-presentacion" aria-labelledby="auth-presentacion-titulo">
             <img src="/landing-torre-azul.webp" width="1536" height="1024" alt="" />
             <div className="auth-presentacion-texto">
-              <h2 id="auth-presentacion-titulo">Tu próximo PC empieza acá</h2>
-              <p>Guardá configuraciones, retomá tus montajes y compartí lo que aprendés con la comunidad.</p>
+              <h2 id="auth-presentacion-titulo">Tu próxima PC</h2>
+              <p>Guarda configuraciones, retoma tus montajes y comparte lo que aprendes con la comunidad.</p>
               <Link to="/builder">
                 Explorar el armador <IconoInterfaz nombre="arrow_forward" />
               </Link>

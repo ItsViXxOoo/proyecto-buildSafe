@@ -13,13 +13,13 @@ const USOS: {
     label: 'Juegos',
     icon: 'sports_esports',
     descripcion: 'Jugar con buena fluidez',
-    implicacion: 'Prioriza la placa de video.',
+    implicacion: 'Prioriza la tarjeta gráfica.',
   },
   {
     valor: 'oficina',
     label: 'Trabajo y estudio',
     icon: 'business_center',
-    descripcion: 'Navegador, planillas, documentos y videollamadas',
+    descripcion: 'Navegador, hojas de cálculo, documentos y videollamadas',
     implicacion: 'Prioriza los gráficos integrados.',
   },
   {
@@ -31,10 +31,10 @@ const USOS: {
   },
   {
     valor: 'streaming',
-    label: 'Streaming',
+    label: 'Transmisión en vivo',
     icon: 'live_tv',
     descripcion: 'Jugar y transmitir al mismo tiempo',
-    implicacion: 'Equilibra procesador y placa de video.',
+    implicacion: 'Equilibra procesador y tarjeta gráfica.',
   },
 ]
 
@@ -45,8 +45,7 @@ export function UsoStep() {
     <div className="wizard-step-content">
       <h2>¿Para qué vas a usar la PC?</h2>
       <p className="wizard-description">
-        Elegí la actividad que más tiempo le vas a dedicar. Con eso decidimos en
-        qué gastar más y en qué no hace falta gastar.
+        Selecciona la actividad principal del equipo. BuildSafe priorizará los componentes más importantes para ese uso.
       </p>
 
       <div className="uso-grid" role="group" aria-label="Uso principal">
@@ -66,11 +65,9 @@ export function UsoStep() {
         ))}
       </div>
 
-      <AyudaContextual titulo="¿Y si hago varias cosas?">
+      <AyudaContextual titulo="¿Qué uso elijo si hago varias actividades?">
         <p>
-          Elegí la que más tiempo te lleve. Por ejemplo, si trabajás y también
-          jugás, pero jugás más, elegí Gaming. No hace falta que sea perfecto:
-          después podés cambiar piezas en el resumen final.
+          Elige la actividad a la que dedicas más tiempo. Por ejemplo, si usas el equipo principalmente para jugar, selecciona «Juegos». Puedes cambiar las piezas en el resumen final.
         </p>
       </AyudaContextual>
     </div>
