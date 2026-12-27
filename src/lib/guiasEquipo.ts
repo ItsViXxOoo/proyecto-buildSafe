@@ -50,6 +50,7 @@ const guias: Record<string, GuiaEquipo> = {
         'Comprobá si el resultado usa trazado de rayos, reescalado o generación de cuadros. Compará también mediciones sin esas funciones cuando puedas.',
         'Mirar el promedio de FPS junto con el percentil bajo ayuda a detectar caídas de fluidez.',
       ] },
+      { type: 'callout', text: 'El Simulador de BuildSafe usa un índice general del catálogo. El rendimiento de un juego concreto depende del resto de la PC, la resolución y los ajustes.' },
     ],
   },
 }

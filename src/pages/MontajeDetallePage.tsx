@@ -1,5 +1,9 @@
 import { IconoInterfaz } from '../components/IconoInterfaz'
 import { IndicePagina } from '../components/IndicePagina'
+import { AyudaContextual } from '../components/AyudaContextual'
+import { TerminoTecnico } from '../components/TerminoTecnico'
+import { TextoConAyuda } from '../components/TextoConAyuda'
+import { anotarTerminos } from '../lib/terminosLectura'
 import { Aviso } from '../components/Aviso'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
@@ -247,7 +251,7 @@ export function MontajeDetallePage() {
                 <h1>{build.title}</h1>
                 {build.description && (
                   <p className="montaje-detalle-descripcion">
-                    {build.description}
+                    <TextoConAyuda fragmentos={anotarTerminos(build.description)} />
                   </p>
                 )}
               </div>
@@ -445,6 +449,12 @@ export function MontajeDetallePage() {
                   {piezas.length} {piezas.length === 1 ? 'pieza' : 'piezas'}
                 </span>
               </div>
+              {piezas.length > 0 && (
+                <AyudaContextual titulo="¿Cómo leo esta lista?">
+                  <p>Seleccioná el tipo de pieza para saber para qué sirve. El nombre del modelo abre su ficha técnica.</p>
+                  <p><TerminoTecnico termino="Nivel de rendimiento" /> resume cómo se ubica la pieza frente a otras de su tipo.</p>
+                </AyudaContextual>
+              )}
               {piezas.length === 0 ? (
                 <p className="piezas-vacio">
                   Este montaje no tiene piezas cargadas en el catálogo.
@@ -468,15 +478,11 @@ export function MontajeDetallePage() {
                                 e.currentTarget.style.display = 'none'
                               }}
                             />
-                          ) : (
-                            <span className="material-symbols-outlined" aria-hidden="true">
-                              memory
-                            </span>
-                          )}
+                          ) : <IconoInterfaz nombre="memory" />}
                         </div>
                         <div className="montaje-pieza-info">
                           <span className="montaje-pieza-tipo">
-                            {ETIQUETAS_PIEZA[slug] ?? 'Pieza'}
+                            <TerminoTecnico termino={ETIQUETAS_PIEZA[slug] ?? 'Pieza'} />
                             {cantidad > 1 ? ` ×${cantidad}` : ''}
                           </span>
                           <Link
@@ -504,7 +510,7 @@ export function MontajeDetallePage() {
                 </ul>
               )}
               <div className="piezas-total">
-                <span>Precio total estimado</span>
+                <TerminoTecnico termino="Precio total estimado" />
                 <strong>{fmtPrecio(montaje.precio)}</strong>
               </div>
             </section>

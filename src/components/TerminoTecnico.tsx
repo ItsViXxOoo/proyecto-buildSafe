@@ -5,10 +5,11 @@ import { explicarTermino } from '../lib/glosario'
 import { IconoInterfaz } from './IconoInterfaz'
 import './termino-tecnico.css'
 
-export function TerminoTecnico({ termino, definicion = explicarTermino(termino), soloIcono = false }: {
+export function TerminoTecnico({ termino, definicion = explicarTermino(termino), soloIcono = false, enTexto = false }: {
   termino: string
   definicion?: string
   soloIcono?: boolean
+  enTexto?: boolean
 }) {
   const titulo = useId()
   const boton = useRef<HTMLButtonElement>(null)
@@ -21,14 +22,14 @@ export function TerminoTecnico({ termino, definicion = explicarTermino(termino),
     <>
       <button
         ref={boton}
-        className={soloIcono ? 'termino-tecnico termino-tecnico--icono' : 'termino-tecnico'}
+        className={'termino-tecnico' + (soloIcono ? ' termino-tecnico--icono' : enTexto ? ' termino-tecnico--texto' : '')}
         type="button"
         aria-label={`Qué significa ${termino}`}
         aria-haspopup="dialog"
         onClick={() => setAbierto(true)}
       >
         {!soloIcono && <span>{termino}</span>}
-        <IconoInterfaz nombre="help" />
+        {!enTexto && <IconoInterfaz nombre="help" />}
       </button>
       {abierto && createPortal(
         <dialog

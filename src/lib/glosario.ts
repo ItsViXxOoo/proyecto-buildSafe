@@ -57,6 +57,33 @@ const DEFINICIONES = {
   'Balance CPU–GPU': 'Compara el procesador con la tarjeta gráfica para el uso elegido. Ayuda a ver cuál podría limitar más al otro.',
   'Consumo estimado': 'Suma orientativa de la energía que necesitan las piezas con datos de consumo. Se expresa en watts.',
   'Fuente sugerida': 'Potencia orientativa de la fuente, con margen sobre el consumo estimado de las piezas seleccionadas.',
+  'Precio total estimado': 'Suma de los precios informados para las piezas del montaje, según sus cantidades. La tienda puede mostrar otro precio o no tener stock.',
+  Almacenamiento: 'Pieza en la que quedan guardados los programas y archivos aunque apagues la PC. Puede ser un SSD o un disco mecánico (HDD).',
+  BIOS: 'Programa interno que prepara la placa madre antes de iniciar la PC. Algunos procesadores necesitan una versión determinada.',
+  AM5: 'Socket de AMD. Compartir el socket es necesario, pero igual tenés que confirmar que la placa madre admite el modelo exacto del procesador.',
+  'Formato M.2': 'Formato de pieza angosta que se instala directamente en la placa madre. En un disco M.2, comprobá el tamaño y si usa SATA o PCIe.',
+  NVMe: 'Forma en que un SSD se comunica con la computadora a través de PCIe. M.2 indica el formato físico, no el protocolo.',
+  PCIe: 'Conexión de alta velocidad que usan, entre otras piezas, las tarjetas gráficas y los SSD NVMe.',
+  SATA: 'Conexión habitual en discos mecánicos y algunos SSD. También hay discos M.2 que usan SATA.',
+  DDR4: 'Generación de memoria RAM. La placa madre debe admitir DDR4; DDR5 usa ranuras distintas.',
+  DDR5: 'Generación de memoria RAM. La placa madre debe admitir DDR5; DDR4 usa ranuras distintas.',
+  'Doble canal': 'Modo en que el procesador usa dos canales de memoria en paralelo. Para aprovecharlo, instalá los módulos en las ranuras que indica la placa.',
+  ATX: 'Familia de estándares para el tamaño y montaje de piezas de PC. Revisá el formato concreto de la placa o la fuente que admite el gabinete.',
+  '80 PLUS': 'Certificación de eficiencia de fuentes de poder. Niveles como Bronze y Gold indican cuánta energía se aprovecha bajo ciertas condiciones de prueba.',
+  OCP: 'Protección de la fuente que limita una corriente demasiado alta.',
+  OVP: 'Protección de la fuente ante una tensión demasiado alta.',
+  UVP: 'Protección de la fuente ante una tensión demasiado baja.',
+  OPP: 'Protección que actúa si la potencia que pide el equipo supera el límite previsto para la fuente.',
+  SCP: 'Protección que actúa ante un cortocircuito.',
+  Watts: 'Unidad de potencia eléctrica. El consumo de una pieza y la potencia que puede entregar una fuente se expresan en watts (W).',
+  Benchmark: 'Prueba repetible para medir rendimiento con una tarea y unos ajustes definidos. Compará resultados de la misma prueba y versión.',
+  'Cuello de botella': 'Pieza o recurso que limita el rendimiento en una tarea concreta. Puede cambiar según el juego, el programa y los ajustes.',
+  'Trazado de rayos': 'Técnica gráfica que simula cómo viaja la luz para producir reflejos, sombras e iluminación. Puede aumentar el trabajo de la tarjeta gráfica.',
+  Reescalado: 'El juego dibuja a una resolución menor y reconstruye una imagen más grande. Puede mejorar la fluidez según el modo y el equipo.',
+  'Generación de cuadros': 'Función que crea imágenes intermedias para que el movimiento se vea más fluido. El conteo de cuadros no equivale a la respuesta que se obtiene de forma nativa.',
+  'Percentil bajo': 'Medida de las caídas de rendimiento. Complementa el promedio de FPS para ver si hay tirones aunque el juego normalmente vaya fluido.',
+  Gaming: 'Uso orientado a videojuegos. La resolución y los juegos elegidos ayudan a decidir qué procesador y tarjeta gráfica convienen.',
+  Streaming: 'Transmitir video en vivo, por ejemplo mientras jugás. La PC también tiene que preparar esa transmisión.',
 } satisfies Record<string, string>
 
 const ALIAS = {
@@ -67,6 +94,9 @@ const ALIAS = {
   'Memoria de video': 'VRAM',
   'Formato de placa': 'Factor de forma',
   Rendimiento: 'Nivel de rendimiento',
+  Procesador: 'Procesador (CPU)',
+  'Tarjeta gráfica': 'Placa de video (GPU)',
+  'Fuente de poder': 'Fuente (PSU)',
 } satisfies Record<string, string>
 
 const definiciones = new Map([

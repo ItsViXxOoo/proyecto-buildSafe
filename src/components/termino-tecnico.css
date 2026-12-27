@@ -84,3 +84,11 @@
   .termino-tecnico { min-height: 44px; }
   .termino-tecnico--icono { min-width: 44px; }
 }
+
+.termino-tecnico--texto {
+  display: inline-block;
+  min-width: 24px;
+  min-height: 24px;
+  vertical-align: baseline;
+  text-align: center;
+}
